@@ -36,7 +36,7 @@ window.SITE = {
     subtitle: "Applied Mathematics",
     affiliation: [
       "Research Assistant · <a href='https://cosmos-vn.org/' target='_blank' rel='noopener'>COSMOS Lab</a>, VinUniversity",
-      "B.Sc. Mathematics &amp; Informatics · HUST",
+      "B.Sc. Mathematics &amp; Informatics · <a href='https://hust.edu.vn' target='_blank' rel='noopener'>Hanoi University of Science and Technology</a> (HUST)",
     ],
     location: "Hanoi, Vietnam",
     timezone: "Asia/Ho_Chi_Minh",
@@ -71,7 +71,7 @@ window.SITE = {
   /* ---------- 01 About ---------- */
   about: {
     paragraphs: [
-      "I work on optimization and nonlinear dynamical systems. I graduated in 2026 from <a href='https://hust.edu.vn' target='_blank' rel='noopener'>Hanoi University of Science and Technology (HUST)</a> with a B.Sc. in Mathematics and Informatics, as valedictorian of the <a href='https://fami.hust.edu.vn/en/' target='_blank' rel='noopener'>Faculty of Mathematics and Informatics</a>.",
+      "I work on optimization and nonlinear dynamical systems. I graduated in 2026 from HUST with a B.Sc. in Mathematics and Informatics, as valedictorian of the <a href='https://fami.hust.edu.vn/en/' target='_blank' rel='noopener'>Faculty of Mathematics and Informatics</a>.",
       "I am a Research Assistant at the <a href='https://cosmos-vn.org/' target='_blank' rel='noopener'>COSMOS Lab</a>, <a href='https://vinuni.edu.vn' target='_blank' rel='noopener'>VinUniversity</a>, where I study the stability and Hopf bifurcations of fishery models with <span class='hl'>Prof. Ali Moussaoui</span>. At HUST, I continue to work on algorithms for variational inequalities with <span class='hl'>Assoc. Prof. Thuy Thu Thi NGUYEN</span>.",
       "I am looking for a research-oriented Master's programme in applied mathematics, as a step towards a PhD.",
       "Outside research, I <a href='activities/#chap-canh'>volunteer as a mathematics teacher</a> for secondary-school students in Mu Cang Chai, a remote mountainous district of northern Vietnam.",
@@ -127,7 +127,7 @@ window.SITE = {
   education: {
     entries: [
       {
-        institution: "Hanoi University of Science and Technology (HUST)",
+        institution: "HUST",
         degree: "B.Sc. in Mathematics and Informatics",
         lines: ["GPA <mark>3.89/4.00</mark> · Excellent · ranked <b>1st of 166</b> · <span class='hl'>Graduation Valedictorian</span>"],
         when: "2022 – 2026",
@@ -166,7 +166,7 @@ window.SITE = {
         year: 2026,
         title: "A Relaxed Golden-Ratio Extragradient Method for Variational Inequalities Beyond Monotonicity",
         people: "Thuy Thu Thi NGUYEN · <b>Hai Canh LE</b> (equal contribution)",
-        venue: "Submitted to <i>Optimization</i> (Taylor &amp; Francis) · Hanoi University of Science and Technology",
+        venue: "Submitted to <i>Optimization</i> (Taylor &amp; Francis) · HUST",
         keywords: ["Variational inequality", "Dual variational inequality", "Golden-ratio extragradient method", "Alternated inertial extrapolation", "Self-adaptive stepsize", "R-linear convergence"],
         msc: "49J40 · 47J20 · 65K15 · 47J25 · 90C33",
         tags: [{ text: "Submitted · Optimization", tone: "coral" }],
@@ -184,7 +184,7 @@ window.SITE = {
         year: 2026,
         title: "A Self-Adaptive Inertial Algorithm for Split Variational Inequalities with Applications to Traffic Networks",
         people: "<b>Hai Canh LE</b> (sole author)",
-        venue: "<i>Thang Long Journal of Science: Mathematics and Mathematical Sciences</i>, 5(2), 51–82, 2026 · Hanoi University of Science and Technology",
+        venue: "<i>Thang Long Journal of Science: Mathematics and Mathematical Sciences</i>, 5(2), 51–82, 2026 · HUST",
         keywords: ["Split variational inequality", "Self-adaptive step size", "Monotone operator", "Traffic network equilibrium"],
         msc: "49J40 · 90C33 · 47H05 · 47H09",
         tags: [{ text: "Published · 2026", tone: "coral" }],
@@ -319,16 +319,16 @@ window.SITE = {
   /* ---------- Honors & Awards ---------- */
   honors: [
     { when: "2026", title: "Graduation Valedictorian", org: "<a href='https://fami.hust.edu.vn/en/' target='_blank' rel='noopener'>Faculty of Mathematics and Informatics</a>, HUST", desc: "Ranked 1st of 166 in the Mathematics and Informatics programme; GPA 3.89/4.00." },
-    { when: "2024 – 2025", title: "University Outstanding Student", org: "Hanoi University of Science and Technology" },
-    { when: "6 semesters", title: "HUST Academic Achievement Scholarship", org: "Hanoi University of Science and Technology", desc: "Awarded on academic results." },
-    { when: "7 semesters", title: "“Chap Canh Bach Khoa” Scholarship", org: "Hanoi University of Science and Technology", desc: "For outstanding students facing financial hardship." },
+    { when: "2024 – 2025", title: "University Outstanding Student", org: "HUST" },
+    { when: "6 semesters", title: "HUST Academic Achievement Scholarship", org: "HUST", desc: "Awarded on academic results." },
+    { when: "7 semesters", title: "“Chap Canh Bach Khoa” Scholarship", org: "HUST", desc: "For outstanding students facing financial hardship." },
     { when: "", title: "Outstanding Student Certificate for Academic and Research Excellence", org: "<a href='https://fami.hust.edu.vn/en/' target='_blank' rel='noopener'>Faculty of Mathematics and Informatics</a>, HUST (faculty level)" },
   ],
 
   /* ---------- Skills ---------- */
   skills: [
     { group: "Programming", items: ["Python", "MATLAB", "C/C++", "LaTeX"] },
-    { group: "Mathematics", items: ["Optimization methods", "Variational inequalities", "Stability &amp; bifurcation analysis", "Numerical analysis", "PDEs", "Probability &amp; statistics"] },
+    { group: "Mathematics", items: ["Optimization methods", "Variational inequalities", "Stability &amp; bifurcation analysis", "Numerical analysis", "Partial differential equations", "Probability &amp; statistics"] },
   ],
 
   /* ---------- Languages ---------- */
@@ -342,7 +342,7 @@ window.SITE = {
   referees: [
     {
       name: "Assoc. Prof. Thuy Thu Thi NGUYEN",
-      org: "<a href='https://fami.hust.edu.vn/en/' target='_blank' rel='noopener'>Faculty of Mathematics and Informatics</a>, Hanoi University of Science and Technology",
+      org: "<a href='https://fami.hust.edu.vn/en/' target='_blank' rel='noopener'>Faculty of Mathematics and Informatics</a>, HUST",
       relation: "Undergraduate thesis advisor and co-author",
       email: "",
     },
@@ -366,7 +366,7 @@ window.SITE = {
       { id: "dynamics", title: "Dynamical Systems" },
       { id: "modelling", title: "Mathematical Modelling" },
       { id: "numerical", title: "Numerical Analysis" },
-      { id: "control", title: "Control Theory", desc: "Notes from the lectures <i>Introduction to Control Theory</i> by <a href='https://tnguye13.math.ncsu.edu/' target='_blank' rel='noopener'>Khai T. Nguyen</a> (North Carolina State University), <a href='https://viasm.edu.vn/en/hdkh/SWOPDT-2026' target='_blank' rel='noopener'>VIASM Summer School on Optimization and Decision Theory</a>, Quy Nhon, July 2026." },
+      { id: "control", title: "Control Theory", desc: "Notes from the lectures <i>Introduction to Control Theory</i> by <a href='https://tnguye13.math.ncsu.edu/' target='_blank' rel='noopener'>Khai T. Nguyen</a> (North Carolina State University), <a href='https://viasm.edu.vn/en/hdkh/SWOPDT-2026' target='_blank' rel='noopener'>Summer School on Optimization and Decision Theory</a>, Vietnam Institute for Advanced Study in Mathematics, Quy Nhon, July 2026." },
     ],
     posts: [
       // { slug: "ten-bai", series: "optimization", part: 1, title: "...", date: "Jan 2027", summary: "..." },
@@ -384,13 +384,13 @@ window.SITE = {
     items: [
       {
         id: "viasm-2026",
-        title: "VIASM Summer School on Optimization and Decision Theory",
+        title: "Summer School on Optimization and Decision Theory",
         when: "Jul 2026",
         where: "Quy Nhon, Vietnam",
         role: "Participant",
-        photo: { src: "img/viasm-2026.jpg", w: 1600, h: 996, alt: "Participants and lecturers of the VIASM summer school standing in front of a whiteboard", caption: "Participants and lecturers, Quy Nhon." },
+        photo: { src: "img/viasm-2026.jpg", w: 1600, h: 996, alt: "Participants and lecturers of the summer school standing in front of a whiteboard", caption: "Participants and lecturers, Quy Nhon." },
         paragraphs: [
-          "A summer school organized by the Vietnam Institute for Advanced Study in Mathematics (VIASM). I followed Prof. Patrick L. Combettes's lectures on Krasnosel'skii–Mann iterations, from the fundamentals to stochastic iterations and convergence rates, and Khai T. Nguyen's lectures <i>Introduction to Control Theory</i>, which I wrote up as a series of notes.",
+          "A summer school organized by the Vietnam Institute for Advanced Study in Mathematics in Quy Nhon. I followed Prof. Patrick L. Combettes's lectures on Krasnosel'skii–Mann iterations, from the fundamentals to stochastic iterations and convergence rates, and Khai T. Nguyen's lectures <i>Introduction to Control Theory</i>, which I wrote up as a series of notes.",
         ],
         links: [
           { text: "School page", url: "https://viasm.edu.vn/en/hdkh/SWOPDT-2026" },
@@ -402,7 +402,7 @@ window.SITE = {
         title: "The “Red Journey”: Vietnam–China Youth Cultural &amp; Academic Exchange",
         when: "Nov 2025",
         where: "Wuhan and Chongqing, China",
-        role: "HUST Representative",
+        role: "Representative of Hanoi University of Science and Technology (HUST)",
         photo: { src: "img/red-journey-2025.jpg", w: 1600, h: 1082, alt: "The Vietnamese student delegation holding the study camp banner on the steps of a building in Wuhan", caption: "The delegation in Wuhan, Hubei." },
         paragraphs: [
           "A study camp for Vietnamese students in Wuhan and Chongqing. I was one of the students representing HUST, and took part in academic and cultural exchanges with Chinese universities and youth organizations.",
