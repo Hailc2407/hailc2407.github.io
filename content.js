@@ -318,11 +318,11 @@ window.SITE = {
 
   /* ---------- Honors & Awards ---------- */
   honors: [
-    { when: "2026", title: "Graduation Valedictorian", org: "<a href='https://fami.hust.edu.vn/en/' target='_blank' rel='noopener'>Faculty of Mathematics and Informatics</a>, Hanoi University of Science and Technology", desc: "Ranked 1st of 166 in the Mathematics and Informatics programme; GPA 3.89/4.00." },
+    { when: "2026", title: "Graduation Valedictorian", org: "Faculty of Mathematics and Informatics, Hanoi University of Science and Technology", desc: "Ranked 1st of 166 in the Mathematics and Informatics programme; GPA 3.89/4.00." },
     { when: "2024 – 2025", title: "University Outstanding Student", org: "Hanoi University of Science and Technology" },
     { when: "6 semesters", title: "Academic Achievement Scholarship", org: "Hanoi University of Science and Technology", desc: "Awarded on academic results." },
     { when: "7 semesters", title: "“Chap Canh Bach Khoa” Scholarship", org: "Hanoi University of Science and Technology", desc: "For outstanding students facing financial hardship." },
-    { when: "", title: "Outstanding Student Certificate for Academic and Research Excellence", org: "<a href='https://fami.hust.edu.vn/en/' target='_blank' rel='noopener'>Faculty of Mathematics and Informatics</a>, Hanoi University of Science and Technology (faculty level)" },
+    { when: "", title: "Outstanding Student Certificate for Academic and Research Excellence", org: "Faculty of Mathematics and Informatics, Hanoi University of Science and Technology (faculty level)" },
   ],
 
   /* ---------- Skills ---------- */
@@ -342,7 +342,7 @@ window.SITE = {
   referees: [
     {
       name: "Assoc. Prof. Thuy Thu Thi NGUYEN",
-      org: "<a href='https://fami.hust.edu.vn/en/' target='_blank' rel='noopener'>Faculty of Mathematics and Informatics</a>, Hanoi University of Science and Technology",
+      org: "<a href='https://fami.hust.edu.vn/en/' target='_blank' rel='noopener'>Faculty of Mathematics and Informatics</a>, <a href='https://hust.edu.vn' target='_blank' rel='noopener'>Hanoi University of Science and Technology</a>",
       relation: "Undergraduate thesis advisor and co-author",
       email: "",
     },
