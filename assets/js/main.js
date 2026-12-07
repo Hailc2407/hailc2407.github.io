@@ -287,7 +287,7 @@
       }
     });
     const ring = p.ring
-      ? `<svg class="avatar-ring" viewBox="0 0 240 240" aria-hidden="true"><defs><path id="ring-path" d="M120 120m-106 0a106 106 0 1 1 212 0a106 106 0 1 1-212 0"/></defs><text><textPath href="#ring-path" textLength="660" lengthAdjust="spacing">${p.ring}</textPath></text></svg>`
+      ? `<svg class="avatar-ring" viewBox="0 0 240 240" aria-hidden="true"><defs><path id="ring-path" d="M120 120m-106 0a106 106 0 1 1 212 0a106 106 0 1 1-212 0"/></defs><text><textPath href="#ring-path">${p.ring}</textPath></text></svg>`
       : "";
 
     $("#profile").innerHTML = `

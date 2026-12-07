@@ -35,7 +35,7 @@ window.SITE = {
     photo: "assets/img/avatar.jpg", // a square photo
     subtitle: "Applied Mathematics",
     affiliation: [
-      "Research Assistant · <a href='https://cosmos-vn.org/' target='_blank' rel='noopener'>COSMOS Lab</a>, VinUniversity",
+      "Research Assistant · <a href='https://cosmos-vn.org/' target='_blank' rel='noopener'>COSMOS Lab</a>, <a href='https://vinuni.edu.vn' target='_blank' rel='noopener'>VinUniversity</a>",
       "B.Sc. Mathematics &amp; Informatics · <a href='https://hust.edu.vn' target='_blank' rel='noopener'>Hanoi University of Science and Technology</a>",
     ],
     location: "Hanoi, Vietnam",
@@ -285,7 +285,7 @@ window.SITE = {
         {
           when: "Sep 2026 – Present",
           title: "Research Assistant",
-          org: "<a href='https://cosmos-vn.org/' target='_blank' rel='noopener'>COSMOS Lab</a>, VinUniversity",
+          org: "<a href='https://cosmos-vn.org/' target='_blank' rel='noopener'>COSMOS Lab</a>, <a href='https://vinuni.edu.vn' target='_blank' rel='noopener'>VinUniversity</a>",
           desc: "Fishery models with rarity-dependent prices: equilibria, stability, maximum sustainable yield and Hopf bifurcations. Supervisor: <span class='hl'>Prof. Ali Moussaoui</span>.",
         },
         {
@@ -348,7 +348,7 @@ window.SITE = {
     },
     {
       name: "Prof. Ali Moussaoui",
-      org: "<a href='https://cosmos-vn.org/' target='_blank' rel='noopener'>COSMOS Lab</a>, VinUniversity",
+      org: "<a href='https://cosmos-vn.org/' target='_blank' rel='noopener'>COSMOS Lab</a>, <a href='https://vinuni.edu.vn' target='_blank' rel='noopener'>VinUniversity</a>",
       relation: "Research supervisor since Sep 2026",
       email: "",
     },
