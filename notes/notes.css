@@ -124,3 +124,14 @@
   .post-nav { grid-template-columns: minmax(0, 1fr); }
   .post-nav .next { grid-column: 1; }
 }
+
+/* ---------- Activities page (activities/index.html) ---------- */
+.activity { margin-top: 40px; padding: 44px 0 8px; border-top: 1px solid var(--border-soft); scroll-margin-top: calc(var(--nav-h) + 16px); }
+.activity + .activity { margin-top: 0; }
+.activity h2 { font-family: var(--display); font-size: 22px; font-weight: 600; letter-spacing: -0.015em; line-height: 1.35; }
+.activity-meta { margin-top: 8px; color: var(--faint); font-family: var(--mono); font-size: 12.5px; }
+.activity-role { display: inline-block; margin-left: 6px; color: var(--gold); }
+.activity-photo { margin: 22px 0 18px; }
+.activity-photo img { display: block; width: 100%; height: auto; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
+.activity-photo figcaption { margin-top: 8px; color: var(--muted); font-size: 13px; }
+.activity-body p { margin: 0 0 0.9em; color: var(--text-2); font-size: 15.5px; line-height: 1.75; }

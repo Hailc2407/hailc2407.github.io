@@ -14,17 +14,20 @@
   const slug = document.body.dataset.slug || "";
   const N = S.notes || { series: [], posts: [] };
 
-  // Same menu as the homepage: its sections link back to it, Notes is active.
+  // Same menu as the homepage: its sections link back to it, this page is active.
+  // <body data-page="activities/"> marks the Activities page; Notes is the default.
+  const page = document.body.dataset.page || "notes/";
   const SECTIONS = [
     ["about", "About"], ["news", "News"], ["education", "Education"], ["research", "Research"],
-    ["experience", "Experience"], ["honors", "Honors"], ["contact", "Contact"],
+    ["experience", "Experience"], ["skills", "Skills"], ["honors", "Honors"],
+    ["referees", "Referees"], ["contact", "Contact"],
   ];
   const hidden = new Set(S.hiddenSections || []);
   $("#nav-links").innerHTML =
     SECTIONS.filter(([id]) => !hidden.has(id))
       .map(([id, label]) => `<a href="${root}#${id}">${label}</a>`).join("") +
     (S.navLinks || []).map((l) =>
-      `<a href="${root}${l.url}" class="${l.url === "notes/" ? "is-active" : ""}" aria-current="${l.url === "notes/" ? "page" : "false"}">${l.text}</a>`).join("");
+      `<a href="${root}${l.url}" class="${l.url === page ? "is-active" : ""}" aria-current="${l.url === page ? "page" : "false"}">${l.text}</a>`).join("");
   $(".brand").href = root;
 
   const seriesOf = (id) => N.series.find((s) => s.id === id) || { title: id };
@@ -71,9 +74,34 @@
       (next ? `<a class="next" href="${url(next)}"><small>Part ${next.part} →</small>${next.title}</a>` : "");
   }
 
+  /* ---------- Activities page ---------- */
+  const actEl = $("#activities-list");
+  if (actEl) {
+    const A = S.activities || { items: [] };
+    if ($("#activities-intro")) $("#activities-intro").innerHTML = A.intro || "";
+    actEl.innerHTML = (A.items || []).length ? A.items.map((a) => `
+        <article class="activity" id="${a.id}">
+          <h2>${a.title}</h2>
+          <p class="activity-meta">${[a.when, a.where].filter(Boolean).join(" · ")}${a.role ? ` <span class="activity-role">${a.role}</span>` : ""}</p>
+          ${a.photo ? `<figure class="activity-photo">
+            <img src="${a.photo.src}" alt="${a.photo.alt || ""}"${a.photo.w ? ` width="${a.photo.w}" height="${a.photo.h}"` : ""} loading="lazy" decoding="async">
+            ${a.photo.caption ? `<figcaption>${a.photo.caption}</figcaption>` : ""}
+          </figure>` : ""}
+          <div class="activity-body">${(a.paragraphs || []).map((p) => `<p>${p}</p>`).join("")}</div>
+          ${(a.links || []).length ? `<div class="tags">${a.links.map((l) =>
+            `<a class="tag link" href="${l.url}"${/^https?:/.test(l.url) ? ` target="_blank" rel="noopener"` : ""}>${l.text}</a>`).join("")}</div>` : ""}
+        </article>`).join("")
+      : `<p class="note-soon">Nothing here yet.</p>`;
+    // the list is drawn after load, so jump to #anchor once it exists
+    if (location.hash) {
+      const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      if (target) target.scrollIntoView();
+    }
+  }
+
   /* ---------- Footer ---------- */
   if ($("#footer")) $("#footer").innerHTML =
-    `<p>© ${new Date().getFullYear()} ${S.profile.name}</p><p><a href="${root}">Homepage</a> · <a href="${root}notes/">All notes</a></p>`;
+    `<p>© ${new Date().getFullYear()} ${S.profile.name}</p><p><a href="${root}">Homepage</a>${(S.navLinks || []).map((l) => ` · <a href="${root}${l.url}">${l.text}</a>`).join("")}</p>`;
 
   /* ---------- Theme toggle (same behaviour as the homepage) ---------- */
   const btn = $("#theme-toggle");

@@ -57,8 +57,10 @@
     { id: "research", title: "Research", nav: "Research" },
     { id: "interests", title: "Research Interests", group: "research" },
     { id: "experience", title: "Experience", nav: "Experience" },
+    { id: "skills", title: "Technical Skills", nav: "Skills" },
     { id: "honors", title: "Honors &amp; Awards", nav: "Honors" },
-    { id: "skills", title: "Skills", group: "honors" },
+    { id: "languages", title: "Languages", group: "honors" },
+    { id: "referees", title: "Referees", nav: "Referees" },
     { id: "contact", title: "Contact", nav: "Contact" },
   ];
 
@@ -115,6 +117,17 @@
     education() {
       const e = S.education;
       if (!e) return "";
+      // institution, degree, plain lines, italic dates and place, then bold-labelled fields
+      if (has(e.entries)) {
+        return `<div class="edu-list">${list(e.entries, (it) => `
+          <article class="edu reveal">
+            <h3 class="edu-inst">${it.institution}</h3>
+            ${it.degree ? `<div class="edu-degree">${it.degree}</div>` : ""}
+            ${list(it.lines, (l) => `<div class="edu-line">${l}</div>`)}
+            ${it.when || it.where ? `<div class="edu-when">${[it.when, it.where].filter(Boolean).map((t) => `<i>${t}</i>`).join("<br>")}</div>` : ""}
+            ${has(it.fields) ? `<div class="edu-fields">${list(it.fields, (f) => `<p><b>${f[0]}:</b> ${f[1]}</p>`)}</div>` : ""}
+          </article>`)}</div>`;
+      }
       const t = e.thesis;
       const thesis = t ? `
         <article class="thesis reveal">
@@ -216,6 +229,26 @@
           <div class="skill-name">${s.group}</div>
           <div class="chips">${list(s.items, (c) => `<span class="chip">${c}</span>`)}</div>
         </div>`)}</div>`;
+    },
+
+    languages() {
+      if (!has(S.languages)) return "";
+      return `<div class="skills reveal">${list(S.languages, (l) => `
+        <div class="skill-row">
+          <div class="skill-name">${l.name}</div>
+          <div class="lang-level">${l.level}</div>
+        </div>`)}</div>`;
+    },
+
+    referees() {
+      if (!has(S.referees)) return "";
+      return `<ul class="referees reveal">${list(S.referees, (r) => `
+        <li class="referee">
+          <div class="entry-title">${r.name}</div>
+          ${r.org ? `<div class="entry-org">${r.org}</div>` : ""}
+          ${r.relation ? `<div class="entry-desc">${r.relation}</div>` : ""}
+          ${r.email ? `<a class="referee-email" href="mailto:${r.email}">${r.email}</a>` : ""}
+        </li>`)}</ul>`;
     },
 
     contact() {

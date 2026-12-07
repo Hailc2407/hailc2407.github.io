@@ -1,4 +1,4 @@
-# Le Canh Hai: personal homepage
+# Hai Canh LE: personal homepage
 
 Source of [hailc2407.github.io](https://hailc2407.github.io): a single-page academic homepage in plain HTML, CSS and JavaScript (no build step), with interactive diagrams of my research on optimization, dynamical systems and mathematical modelling.
 
@@ -17,7 +17,9 @@ study/index.html      redirect to the study pages, which moved to the StudyToeic
 notes/index.html      Notes: list of notes grouped by series (opened from the menu)
 notes/<slug>/         one note per folder (index.html); notes/_template/ is the starting copy
 notes/notes.css       extra styles for the Notes pages
-notes/notes.js        menu, theme, note list and prev/next links for the Notes pages
+notes/notes.js        menu, theme, note list and prev/next links for the Notes pages,
+                      and the Activities list
+activities/index.html Activities page (text in content.js → activities; photos in activities/img/)
 ```
 
 ## Hướng dẫn cập nhật

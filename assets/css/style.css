@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Le Canh Hai: academic homepage
+   Hai Canh LE: academic homepage
    Layout: fixed navbar · sticky profile sidebar · single content column
    ========================================================================== */
 
@@ -526,6 +526,24 @@ mark { background: none; color: var(--gold); font-weight: 600; }
 .more-btn[aria-expanded="true"] .i { rotate: 0deg; }
 
 /* ---------- Education ---------- */
+.edu { padding: 24px 0; border-top: 1px dashed var(--border); }
+.edu:first-child { padding-top: 0; border-top: 0; }
+.edu:last-child { padding-bottom: 0; }
+.edu-inst { color: var(--text); font-size: 18px; font-weight: 650; letter-spacing: -0.01em; line-height: 1.45; }
+.edu-degree { margin-top: 6px; color: var(--text); font-size: 15.5px; font-weight: 500; }
+.edu-line { margin-top: 3px; color: var(--text-2); font-size: 14.5px; }
+.edu-when { margin-top: 8px; color: var(--muted); font-size: 14px; line-height: 1.6; }
+.edu-fields { display: grid; gap: 6px; margin-top: 12px; color: var(--text-2); font-size: 14.5px; line-height: 1.65; }
+.edu-fields p { margin: 0; }
+.edu-fields b { color: var(--text); font-weight: 650; }
+
+.lang-level { color: var(--text-2); font-size: 14.5px; line-height: 1.9; }
+
+.referees { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+.referee { padding: 16px 20px; border: 1px solid var(--border); border-radius: 13px; background: var(--surface); }
+.referee .entry-desc { margin-top: 6px; }
+.referee-email { display: inline-block; margin-top: 8px; font-family: var(--mono); font-size: 13px; }
+
 .thesis { margin-bottom: 34px; padding-bottom: 32px; border-bottom: 1px dashed var(--border); }
 .eyebrow { color: var(--coral); font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; }
 .thesis-title { margin: 12px 0 16px; color: var(--text); font-size: 18.5px; font-weight: 650; letter-spacing: -0.01em; line-height: 1.45; }

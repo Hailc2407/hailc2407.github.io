@@ -10,25 +10,28 @@
 
 window.SITE = {
   meta: {
-    lastUpdated: "October 2026",
+    lastUpdated: "December 2026",
   },
 
   /* Sections listed here are hidden (their content below is kept, so you
-     can show one again by deleting it from this list). Section ids:
-     about, prospects, news, setbacks, education, research, interests,
-     experience, honors, skills, contact */
-  hiddenSections: ["honors", "skills"],
+     can show one again by deleting it from this list). Section ids, in
+     page order: about, news, setbacks, education, research, interests,
+     experience, skills, honors, languages, referees, contact */
+  hiddenSections: ["news", "setbacks", "experience", "interests"],
 
   // Optional custom headings for sections, by id
   sectionTitles: { experience: "Research Experience" },
 
   // Extra menu items that open another page instead of scrolling this one
-  navLinks: [{ text: "Notes", url: "notes/" }],
+  navLinks: [
+    { text: "Notes", url: "notes/" },
+    { text: "Activities", url: "activities/" },
+  ],
 
   /* ---------- Left sidebar ---------- */
   profile: {
-    name: "Le Canh Hai",
-    initials: "LCH", // shown until a photo exists at the path below
+    name: "Hai Canh LE",
+    initials: "HCL", // shown until a photo exists at the path below
     photo: "assets/img/avatar.jpg", // a square photo
     subtitle: "Applied Mathematics",
     affiliation: [
@@ -46,8 +49,8 @@ window.SITE = {
     links: {
       scholar: "", // https://scholar.google.com/citations?user=...
       orcid: "", // https://orcid.org/0000-0000-0000-0000
-      github: "", // https://github.com/...
-      linkedin: "", // https://www.linkedin.com/in/...
+      github: "https://github.com/hailc2407",
+      linkedin: "https://www.linkedin.com/in/hai-lc/",
       researchgate: "",
     },
   },
@@ -69,16 +72,9 @@ window.SITE = {
   about: {
     paragraphs: [
       "I am a mathematics graduate of <a href='https://hust.edu.vn' target='_blank' rel='noopener'>Hanoi University of Science and Technology (HUST)</a>, where I completed a Bachelor's degree in <b>Mathematics and Informatics</b> (2022–2026) with a cumulative GPA of <mark>3.89/4.00</mark> and an <mark>Excellent</mark> classification. I ranked <span class='hl'>1st of 166</span> in my programme and graduated as the <span class='hl'>valedictorian of the Faculty of Mathematics and Informatics</span>.",
-      "I am currently a <span class='hl'>Research Assistant at the COSMOS Lab, <a href='https://vinuni.edu.vn' target='_blank' rel='noopener'>VinUniversity</a></span>, working with <span class='hl'>Prof. Ali Moussaoui</span> on fishery models with rarity-dependent prices: their equilibria, stability, maximum sustainable yield and Hopf bifurcations. At HUST, I continue to work with <span class='hl'>Assoc. Prof. Nguyen Thi Thu Thuy</span> on optimization algorithms for variational inequalities.",
+      "I am currently a <span class='hl'>Research Assistant at the COSMOS Lab, <a href='https://vinuni.edu.vn' target='_blank' rel='noopener'>VinUniversity</a></span>, working with <span class='hl'>Prof. Ali Moussaoui</span> on fishery models with rarity-dependent prices: when their equilibria are stable, and when a lower fishing cost makes them oscillate. At HUST, I continue to work with <span class='hl'>Assoc. Prof. Nguyen Thi Thu Thuy</span> on algorithms for variational inequalities.",
+      "Next, I plan a research-oriented Master's degree in applied mathematics, followed by a PhD. Outside research, I have <a href='activities/#chap-canh'>taught free mathematics classes</a> to secondary-school students in Mu Cang Chai, a remote mountainous district of northern Vietnam.",
     ],
-    approach: {
-      legend: "Research approach",
-      paragraphs: [
-        "My training combines analysis, optimization, differential equations and numerical methods with programming, so I like to work on a problem from both sides: <mark>prove what a method or a model guarantees, then test it numerically</mark>.",
-        "For my graduation thesis (graded <b>9.6/10</b>), I developed a self-adaptive inertial algorithm for split variational inequalities that needs <b>no prior knowledge of Lipschitz constants or operator norms</b>, and proved that it converges strongly to the minimum-norm solution. The project taught me to check carefully how the assumptions behind a proof carry over to concrete numerical examples.",
-        "I am now most interested in <mark>why a model predicts different outcomes as its parameters change</mark>, and in explaining those transitions mathematically. My interests span Optimization, Nonlinear Dynamical Systems, Mathematical Modelling and Numerical Analysis.",
-      ],
-    },
     glance: [
       { value: "3.89<small>/4</small>", label: "Cumulative GPA" },
       { value: "1st<small>/166</small>", label: "In programme · Valedictorian" },
@@ -86,16 +82,7 @@ window.SITE = {
     ],
   },
 
-  /* ---------- 02 Prospects ---------- */
-  prospects: {
-    paragraphs: [
-      "I am preparing to pursue a <b>research-oriented Master's degree in mathematics</b>, followed by doctoral study in applied mathematics. I want a broader theoretical foundation in optimization, analysis and numerical methods, while continuing to work on nonlinear dynamical systems.",
-      "Alongside research, I want to keep tutoring and mentoring students with limited access to education. The Chap Canh Bach Khoa community supported my own studies, and giving back has become a personal commitment.",
-      "I am open to research assistant positions and collaborations in optimization and dynamical systems. Feel free to reach me at <a href='mailto:hai.lc.math@gmail.com'>hai.lc.math@gmail.com</a>.",
-    ],
-  },
-
-  /* Scrolling ribbon between Prospects and News: two rows of quotes that
+  /* Scrolling ribbon after About: two rows of quotes that
      drift in opposite directions. Large row first, small row second. */
   quotes: [
     { text: "Nothing at all takes place in the universe in which some rule of maximum or minimum does not appear.", by: "Leonhard Euler" },
@@ -134,24 +121,20 @@ window.SITE = {
   setbacks: [],
 
   /* ---------- Education ---------- */
+  // Newest first. Each entry: institution, degree, lines (plain lines under
+  // the degree), when, where, fields ([bold label, text] pairs).
   education: {
-    thesis: {
-      label: "Undergraduate thesis · 9.6/10",
-      title: "A Self-Adaptive Inertial Algorithm for Split Variational Inequalities with Applications to Traffic Networks",
-      rows: [
-        ["Advisor", "Assoc. Prof. Nguyen Thi Thu Thuy"],
-        ["Presented", "43rd Student Research Conference, HUST (May 2026), as first author", "gold"],
-        ["Result", "Strong convergence to the minimum-norm solution for monotone, Lipschitz operators, with no Lipschitz constants or operator norm needed"],
-        ["Application", "Equilibrium flows in a time-dependent two-city traffic network"],
-      ],
-    },
-    timeline: [
+    entries: [
       {
+        institution: "Hanoi University of Science and Technology (HUST)",
+        degree: "B.Sc. in Mathematics and Informatics",
+        lines: ["GPA <mark>3.89/4.00</mark> · Excellent · ranked <b>1st of 166</b> · <span class='hl'>Graduation Valedictorian</span>"],
         when: "2022 – 2026",
-        title: "Bachelor's Degree in Mathematics and Informatics",
-        detail: "GPA <mark>3.89/4.00</mark> · Excellent · ranked <b>1st of 166</b> · <span class='hl'>Graduation Valedictorian</span>",
-        place: "Faculty of Mathematics and Informatics<br>Hanoi University of Science and Technology (HUST)",
-        chips: ["Optimization Methods", "Partial Differential Equations", "Probability &amp; Statistics", "Numerical Analysis", "Functional Analysis", "Complex Analysis"],
+        where: "Hanoi, Vietnam",
+        fields: [
+          ["Selected Coursework", "Optimization Methods, Functional Analysis, Partial Differential Equations, Numerical Analysis, Probability and Statistics, Complex Analysis."],
+          ["Thesis", "<i>A Self-Adaptive Inertial Algorithm for Split Variational Inequalities with Applications to Traffic Networks</i> (Grade: 9.6/10), advised by Assoc. Prof. Nguyen Thi Thu Thuy; presented as first author at the 43rd Student Research Conference, HUST (May 2026)."],
+        ],
       },
     ],
   },
@@ -166,7 +149,7 @@ window.SITE = {
       {
         year: 2026,
         title: "Maximum Sustainable Yield and Hopf Bifurcation for a Fishery with a Rarity-Dependent Price and a Marine Reserve",
-        people: "<b>Le Canh Hai</b> · supervised by Prof. Ali Moussaoui",
+        people: "<b>Hai Canh LE</b> · supervised by Prof. Ali Moussaoui",
         venue: "COSMOS Lab, VinUniversity · since Sep 2026",
         keywords: ["Rarity-dependent price", "Hopf bifurcation", "Aggregation of variables", "Marine protected area", "Maximum sustainable yield"],
         tags: [{ text: "In preparation", tone: "coral" }],
@@ -181,7 +164,7 @@ window.SITE = {
       {
         year: 2026,
         title: "A Relaxed Golden-Ratio Extragradient Method for Variational Inequalities Beyond Monotonicity",
-        people: "Nguyen Thi Thu Thuy · <b>Le Canh Hai</b> (equal contribution)",
+        people: "Nguyen Thi Thu Thuy · <b>Hai Canh LE</b> (equal contribution)",
         venue: "Submitted to <i>Optimization</i> (Taylor &amp; Francis) · Hanoi University of Science and Technology",
         keywords: ["Variational inequality", "Dual variational inequality", "Golden-ratio extragradient method", "Alternated inertial extrapolation", "Self-adaptive stepsize", "R-linear convergence"],
         msc: "49J40 · 47J20 · 65K15 · 47J25 · 90C33",
@@ -199,7 +182,7 @@ window.SITE = {
       {
         year: 2026,
         title: "A Self-Adaptive Inertial Algorithm for Split Variational Inequalities with Applications to Traffic Networks",
-        people: "<b>Le Canh Hai</b> (first author and presenter) · thesis advisor: Assoc. Prof. Nguyen Thi Thu Thuy",
+        people: "<b>Hai Canh LE</b> (first author and presenter) · thesis advisor: Assoc. Prof. Nguyen Thi Thu Thuy",
         venue: "43rd Student Research Conference, HUST (May 2026) · undergraduate thesis, graded 9.6/10",
         keywords: ["Split variational inequality", "Self-adaptive step size", "Monotone operator", "Traffic network equilibrium"],
         msc: "49J40 · 90C33 · 47H05 · 47H09",
@@ -341,7 +324,29 @@ window.SITE = {
   skills: [
     { group: "Programming", items: ["Python", "MATLAB", "C/C++", "LaTeX"] },
     { group: "Mathematics", items: ["Optimization methods", "Variational inequalities", "Stability &amp; bifurcation analysis", "Numerical analysis", "PDEs", "Probability &amp; statistics"] },
-    { group: "Languages", items: ["English: IELTS Academic 6.5 (2026)", "Vietnamese: native"] },
+  ],
+
+  /* ---------- Languages ---------- */
+  languages: [
+    { name: "Vietnamese", level: "Native" },
+    { name: "English", level: "IELTS Academic 6.5 (2026)" },
+  ],
+
+  /* ---------- Referees ---------- */
+  // email is optional: add it only after the referee agrees to have it public.
+  referees: [
+    {
+      name: "Assoc. Prof. Nguyen Thi Thu Thuy",
+      org: "Faculty of Mathematics and Informatics, Hanoi University of Science and Technology",
+      relation: "Undergraduate thesis advisor and co-author",
+      email: "",
+    },
+    {
+      name: "Prof. Ali Moussaoui",
+      org: "COSMOS Lab, VinUniversity",
+      relation: "Research supervisor since Sep 2026",
+      email: "",
+    },
   ],
 
   /* ---------- Notes (separate pages under notes/) ---------- */
@@ -363,6 +368,64 @@ window.SITE = {
       { slug: "control-systems", series: "control", part: 1, title: "Control Systems and Optimal Control Problems", date: "Dec 2026", summary: "Controlled ODEs, admissible controls, and the standard problems: minimum time, optimal harvesting, the rocket railroad car." },
       { slug: "linear-control", series: "control", part: 2, title: "Linear Control Systems: Bang-Bang Controls and Stabilization", date: "Dec 2026", summary: "Reachable sets, the bang-bang principle, controllability, and stabilization with Lyapunov functions." },
       { slug: "pontryagin", series: "control", part: 3, title: "The Bolza Problem and the Pontryagin Maximum Principle", date: "Dec 2026", summary: "Existence of trajectories and of optimal controls, and the necessary conditions of Pontryagin, worked out on the linear pendulum." },
+    ],
+  },
+
+  /* ---------- Activities (separate page: activities/) ---------- */
+  // Newest first. Photos live in activities/img/ (keep them about 1600 px wide).
+  // id is the anchor, so the homepage can link to activities/#<id>.
+  activities: {
+    intro: "Summer schools, exchanges and volunteer teaching.",
+    items: [
+      {
+        id: "viasm-2026",
+        title: "VIASM Summer School on Optimization and Decision Theory",
+        when: "Jul 2026",
+        where: "Quy Nhon, Vietnam",
+        role: "Participant",
+        photo: { src: "img/viasm-2026.jpg", w: 1600, h: 996, alt: "Participants and lecturers of the VIASM summer school standing in front of a whiteboard", caption: "Participants and lecturers, Quy Nhon." },
+        paragraphs: [
+          "A summer school organized by the Vietnam Institute for Advanced Study in Mathematics (VIASM). I followed Prof. Patrick L. Combettes's lectures on Krasnosel'skii–Mann iterations, from the fundamentals to stochastic iterations and convergence rates, and Khai T. Nguyen's lectures <i>Introduction to Control Theory</i>, which I wrote up as a series of notes.",
+        ],
+        links: [
+          { text: "School page", url: "https://viasm.edu.vn/en/hdkh/SWOPDT-2026" },
+          { text: "My notes: Control Theory", url: "../notes/#control" },
+        ],
+      },
+      {
+        id: "red-journey-2025",
+        title: "The “Red Journey”: Vietnam–China Youth Cultural &amp; Academic Exchange",
+        when: "Nov 2025",
+        where: "Wuhan and Chongqing, China",
+        role: "HUST Representative",
+        photo: { src: "img/red-journey-2025.jpg", w: 1600, h: 1082, alt: "The Vietnamese student delegation holding the study camp banner on the steps of a building in Wuhan", caption: "The delegation in Wuhan, Hubei." },
+        paragraphs: [
+          "A study camp for Vietnamese students in Wuhan and Chongqing. I was one of the students representing HUST, and took part in academic and cultural exchanges with Chinese universities and youth organizations.",
+        ],
+      },
+      {
+        id: "kaist-2025",
+        title: "KAIST International Summer School for Advanced Undergraduate Students",
+        when: "Jul 2025",
+        where: "Daejeon, South Korea",
+        role: "Fully funded participant",
+        photo: { src: "img/kaist-2025.jpg", w: 1600, h: 1386, alt: "Closing slide showing a group photo of the summer school class in a KAIST classroom", caption: "The closing slide, with our class photo." },
+        paragraphs: [
+          "A summer school at KAIST for undergraduate students from several Asian countries. I completed advanced courses in partial differential equations, stochastic analysis, financial mathematics, algebra and statistics.",
+        ],
+      },
+      {
+        id: "chap-canh",
+        title: "Chap Canh Bach Khoa",
+        when: "2022 – present",
+        where: "Hanoi and Mu Cang Chai, Vietnam",
+        role: "Scholarship recipient · Volunteer tutor, then coordinator",
+        photo: { src: "img/chap-canh.jpg", w: 1600, h: 1067, alt: "Scholarship recipients holding certificates in front of building C1 at HUST", caption: "Chap Canh Bach Khoa scholarship recipients at HUST." },
+        paragraphs: [
+          "Chap Canh Bach Khoa supports HUST students with strong academic results who face financial hardship. I received its scholarship for seven semesters.",
+          "Alongside the fund, I taught free mathematics classes to more than 50 secondary-school students in Mu Cang Chai, a remote mountainous district of northern Vietnam, and later coordinated the volunteer tutors, schedules and contact with local schools.",
+        ],
+      },
     ],
   },
 
