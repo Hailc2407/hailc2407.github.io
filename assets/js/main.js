@@ -57,11 +57,11 @@
     { id: "research", title: "Research", nav: "Research" },
     { id: "interests", title: "Research Interests", group: "research" },
     { id: "experience", title: "Experience", nav: "Experience" },
-    { id: "skills", title: "Technical Skills", nav: "Skills" },
-    { id: "honors", title: "Honors &amp; Awards", nav: "Honors" },
+    { id: "skills", title: "Technical Skills" },
+    { id: "honors", title: "Honors &amp; Awards" },
     { id: "languages", title: "Languages", group: "honors" },
-    { id: "referees", title: "Referees", nav: "Referees" },
-    { id: "contact", title: "Contact", nav: "Contact" },
+    { id: "referees", title: "Referees" },
+    { id: "contact", title: "Contact" },
   ];
 
   const entry = (it) => `

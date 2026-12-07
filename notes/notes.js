@@ -17,11 +17,8 @@
   // Same menu as the homepage: its sections link back to it, this page is active.
   // <body data-page="activities/"> marks the Activities page; Notes is the default.
   const page = document.body.dataset.page || "notes/";
-  const SECTIONS = [
-    ["about", "About"], ["news", "News"], ["education", "Education"], ["research", "Research"],
-    ["experience", "Experience"], ["skills", "Skills"], ["honors", "Honors"],
-    ["referees", "Referees"], ["contact", "Contact"],
-  ];
+  // keep in step with the sections that have `nav` in assets/js/main.js
+  const SECTIONS = [["about", "About"], ["education", "Education"], ["research", "Research"]];
   const hidden = new Set(S.hiddenSections || []);
   $("#nav-links").innerHTML =
     SECTIONS.filter(([id]) => !hidden.has(id))

@@ -133,7 +133,7 @@ window.SITE = {
         where: "Hanoi, Vietnam",
         fields: [
           ["Selected Coursework", "Optimization Methods, Functional Analysis, Partial Differential Equations, Numerical Analysis, Probability and Statistics, Complex Analysis."],
-          ["Thesis", "<i>A Self-Adaptive Inertial Algorithm for Split Variational Inequalities with Applications to Traffic Networks</i> (Grade: 9.6/10), advised by Assoc. Prof. Nguyen Thi Thu Thuy; presented as first author at the 43rd Student Research Conference, HUST (May 2026)."],
+          ["Thesis", "<i>A Self-Adaptive Inertial Algorithm for Split Variational Inequalities with Applications to Traffic Networks</i> (Grade: 9.6/10), advised by Assoc. Prof. Nguyen Thi Thu Thuy; presented at the 43rd Student Research Conference, HUST (May 2026), and published in <i>Thang Long Journal of Science</i> (2026)."],
         ],
       },
     ],
@@ -182,12 +182,16 @@ window.SITE = {
       {
         year: 2026,
         title: "A Self-Adaptive Inertial Algorithm for Split Variational Inequalities with Applications to Traffic Networks",
-        people: "<b>Hai Canh LE</b> (first author and presenter) · thesis advisor: Assoc. Prof. Nguyen Thi Thu Thuy",
-        venue: "43rd Student Research Conference, HUST (May 2026) · undergraduate thesis, graded 9.6/10",
+        people: "<b>Hai Canh LE</b> (sole author)",
+        venue: "<i>Thang Long Journal of Science: Mathematics and Mathematical Sciences</i>, 5(2), 51–82, 2026 · Hanoi University of Science and Technology",
         keywords: ["Split variational inequality", "Self-adaptive step size", "Monotone operator", "Traffic network equilibrium"],
         msc: "49J40 · 90C33 · 47H05 · 47H09",
-        tags: [{ text: "Conference paper", tone: "gold" }, { text: "Thesis · 9.6/10", tone: "paper" }],
-        links: [],
+        tags: [{ text: "Published · 2026", tone: "coral" }],
+        links: [
+          { text: "Article", url: "https://science.thanglong.edu.vn/index.php/volc/article/view/361" },
+          { text: "PDF", url: "https://science.thanglong.edu.vn/index.php/volc/article/view/361/285" },
+        ],
+        abstract: "This paper investigates the split variational inequality problem in real Hilbert spaces. We propose a novel iterative algorithm that combines Tseng's modified forward–backward splitting method with an inertial extrapolation technique and self-adaptive step sizes. The proposed method requires only monotonicity and Lipschitz continuity of the operators, without assuming co-coerciveness. A key feature of the algorithm is that the step sizes are updated at each iteration via simple computations, eliminating the need for prior knowledge of the norm of the transfer operator or the Lipschitz constants. Strong convergence of the generated sequence is established under standard conditions. As an application, we model traffic network equilibrium as a split variational inequality problem and present numerical experiments to demonstrate the efficiency and practical implementability of the proposed method.",
         abstract: "This paper investigates the split variational inequality problem in real Hilbert spaces. We propose a novel iterative algorithm that combines Tseng's modified forward–backward splitting method with an inertial extrapolation technique and self-adaptive step sizes. The proposed method requires only monotonicity and Lipschitz continuity of the operators, without assuming co-coerciveness. A key feature of the algorithm is that the step sizes are updated at each iteration via simple computations, eliminating the need for prior knowledge of the norm of the transfer operator or the Lipschitz constants. Strong convergence of the generated sequence is established under standard conditions. As an application, we model traffic network equilibrium as a split variational inequality problem and present numerical experiments to demonstrate the efficiency and practical implementability of the proposed method.",
         bullets: [
           "Combines Tseng's forward–backward–forward splitting with a <b>one-step inertial extrapolation</b> that builds the viscosity anchor into the inertial step: <span class='m'>w<sub>k</sub> = (1 − α<sub>k</sub>)x<sub>k</sub> + θ<sub>k</sub>(x<sub>k</sub> − x<sub>k−1</sub>)</span>.",
@@ -287,7 +291,7 @@ window.SITE = {
           when: "Feb 2025 – Present",
           title: "Research Assistant",
           org: "Faculty of Mathematics and Informatics, HUST",
-          desc: "Optimization algorithms for variational inequalities: a relaxed golden-ratio extragradient method (submitted to <i>Optimization</i>) and a self-adaptive inertial algorithm for split variational inequalities (conference paper and thesis). Supervisor: <span class='hl'>Assoc. Prof. Nguyen Thi Thu Thuy</span>.",
+          desc: "Optimization algorithms for variational inequalities: a relaxed golden-ratio extragradient method (submitted to <i>Optimization</i>) and a self-adaptive inertial algorithm for split variational inequalities (published in <i>Thang Long Journal of Science</i>, 2026). Supervisor: <span class='hl'>Assoc. Prof. Nguyen Thi Thu Thuy</span>.",
         },
       ],
     },
