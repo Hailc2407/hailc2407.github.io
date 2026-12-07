@@ -35,7 +35,7 @@ window.SITE = {
     photo: "assets/img/avatar.jpg", // a square photo
     subtitle: "Applied Mathematics",
     affiliation: [
-      "Research Assistant · COSMOS Lab, VinUniversity",
+      "Research Assistant · <a href='https://cosmos-vn.org/' target='_blank' rel='noopener'>COSMOS Lab</a>, VinUniversity",
       "B.Sc. Mathematics &amp; Informatics · HUST",
     ],
     location: "Hanoi, Vietnam",
@@ -71,14 +71,15 @@ window.SITE = {
   /* ---------- 01 About ---------- */
   about: {
     paragraphs: [
-      "I am a mathematics graduate of <a href='https://hust.edu.vn' target='_blank' rel='noopener'>Hanoi University of Science and Technology (HUST)</a>, where I completed a Bachelor's degree in <b>Mathematics and Informatics</b> (2022–2026) with a cumulative GPA of <mark>3.89/4.00</mark> and an <mark>Excellent</mark> classification. I ranked <span class='hl'>1st of 166</span> in my programme and graduated as the <span class='hl'>valedictorian of the Faculty of Mathematics and Informatics</span>.",
-      "I am currently a <span class='hl'>Research Assistant at the COSMOS Lab, <a href='https://vinuni.edu.vn' target='_blank' rel='noopener'>VinUniversity</a></span>, working with <span class='hl'>Prof. Ali Moussaoui</span> on fishery models with rarity-dependent prices: when their equilibria are stable, and when a lower fishing cost makes them oscillate. At HUST, I continue to work with <span class='hl'>Assoc. Prof. Nguyen Thi Thu Thuy</span> on algorithms for variational inequalities.",
-      "Next, I plan a research-oriented Master's degree in applied mathematics, followed by a PhD. Outside research, I have <a href='activities/#chap-canh'>taught free mathematics classes</a> to secondary-school students in Mu Cang Chai, a remote mountainous district of northern Vietnam.",
+      "I work on optimization and nonlinear dynamical systems. I graduated in 2026 from <a href='https://hust.edu.vn' target='_blank' rel='noopener'>Hanoi University of Science and Technology (HUST)</a> with a B.Sc. in Mathematics and Informatics, as valedictorian of the <a href='https://fami.hust.edu.vn/en/' target='_blank' rel='noopener'>Faculty of Mathematics and Informatics</a>.",
+      "I am a Research Assistant at the <a href='https://cosmos-vn.org/' target='_blank' rel='noopener'>COSMOS Lab</a>, <a href='https://vinuni.edu.vn' target='_blank' rel='noopener'>VinUniversity</a>, where I study the stability and Hopf bifurcations of fishery models with <span class='hl'>Prof. Ali Moussaoui</span>. At HUST, I continue to work on algorithms for variational inequalities with <span class='hl'>Assoc. Prof. Thuy Thu Thi NGUYEN</span>.",
+      "I am looking for a research-oriented Master's programme in applied mathematics, as a step towards a PhD.",
+      "Outside research, I <a href='activities/#chap-canh'>volunteer as a mathematics teacher</a> for secondary-school students in Mu Cang Chai, a remote mountainous district of northern Vietnam.",
     ],
     glance: [
       { value: "3.89<small>/4</small>", label: "Cumulative GPA" },
       { value: "1st<small>/166</small>", label: "In programme · Valedictorian" },
-      { value: "03", label: "Research projects" },
+      { value: "02", label: "Papers · 1 published" },
     ],
   },
 
@@ -102,14 +103,14 @@ window.SITE = {
   news: {
     initial: 6,
     items: [
-      { date: "Nov 2026", key: true, text: "Submitted our paper <b>“A Relaxed Golden-Ratio Extragradient Method for Variational Inequalities Beyond Monotonicity”</b>, with Assoc. Prof. Nguyen Thi Thu Thuy, to the journal <i>Optimization</i>." },
-      { date: "Sep 2026", key: true, text: "Joined the <b>COSMOS Lab, VinUniversity</b> as a Research Assistant, working with Prof. Ali Moussaoui on fishery models with rarity-dependent prices." },
-      { date: "Aug 2026", key: true, text: "Graduated from HUST with a B.Sc. in Mathematics and Informatics: GPA 3.89/4.00, ranked 1st of 166 in my programme, and <b>valedictorian of the Faculty of Mathematics and Informatics</b>." },
+      { date: "Nov 2026", key: true, text: "Submitted our paper <b>“A Relaxed Golden-Ratio Extragradient Method for Variational Inequalities Beyond Monotonicity”</b>, with Assoc. Prof. Thuy Thu Thi NGUYEN, to the journal <i>Optimization</i>." },
+      { date: "Sep 2026", key: true, text: "Joined the <b><a href='https://cosmos-vn.org/' target='_blank' rel='noopener'>COSMOS Lab</a>, VinUniversity</b> as a Research Assistant, working with Prof. Ali Moussaoui on fishery models with rarity-dependent prices." },
+      { date: "Aug 2026", key: true, text: "Graduated from HUST with a B.Sc. in Mathematics and Informatics: GPA 3.89/4.00, ranked 1st of 166 in my programme, and <b>valedictorian of the <a href='https://fami.hust.edu.vn/en/' target='_blank' rel='noopener'>Faculty of Mathematics and Informatics</a></b>." },
       { date: "Jul 2026", text: "Attended the <b><a href='https://viasm.edu.vn/en/hdkh/SWOPDT-2026' target='_blank' rel='noopener'>VIASM Summer School on Optimization and Decision Theory</a></b> in Quy Nhon, with lectures by Prof. Patrick L. Combettes on Krasnosel'skii–Mann iterations." },
       { date: "May 2026", key: true, text: "Presented my paper on split variational inequalities, as first author, at the <b>43rd Student Research Conference</b>, HUST." },
       { date: "Nov 2025", text: "Represented HUST at the <b>“Red Journey”</b> Vietnam–China Youth Cultural &amp; Academic Exchange in Wuhan and Chongqing." },
       { date: "Jul 2025", key: true, text: "Took part in the <b>KAIST International Summer School for Advanced Undergraduate Students</b> in Daejeon as a fully funded participant." },
-      { date: "Feb 2025", text: "Started as a Research Assistant at HUST with Assoc. Prof. Nguyen Thi Thu Thuy, working on algorithms for variational inequalities." },
+      { date: "Feb 2025", text: "Started as a Research Assistant at HUST with Assoc. Prof. Thuy Thu Thi NGUYEN, working on algorithms for variational inequalities." },
       { date: "2024", text: "Took over coordination of the Chap Canh Bach Khoa tutoring programme for students in Mu Cang Chai." },
       { date: "2023", text: "Started teaching free mathematics lessons to secondary-school students in Mu Cang Chai." },
       { date: "2022", text: "Started my B.Sc. in Mathematics and Informatics at HUST." },
@@ -133,7 +134,7 @@ window.SITE = {
         where: "Hanoi, Vietnam",
         fields: [
           ["Selected Coursework", "Optimization Methods, Functional Analysis, Partial Differential Equations, Numerical Analysis, Probability and Statistics, Complex Analysis."],
-          ["Thesis", "<i>A Self-Adaptive Inertial Algorithm for Split Variational Inequalities with Applications to Traffic Networks</i> (Grade: 9.6/10), advised by Assoc. Prof. Nguyen Thi Thu Thuy; presented at the 43rd Student Research Conference, HUST (May 2026), and published in <i>Thang Long Journal of Science</i> (2026)."],
+          ["Thesis", "<i>A Self-Adaptive Inertial Algorithm for Split Variational Inequalities with Applications to Traffic Networks</i> (Grade: 9.6/10), advised by Assoc. Prof. Thuy Thu Thi NGUYEN; presented at the 43rd Student Research Conference, HUST (May 2026), and published in <i>Thang Long Journal of Science</i> (2026)."],
         ],
       },
     ],
@@ -150,7 +151,7 @@ window.SITE = {
         year: 2026,
         title: "Maximum Sustainable Yield and Hopf Bifurcation for a Fishery with a Rarity-Dependent Price and a Marine Reserve",
         people: "<b>Hai Canh LE</b> · supervised by Prof. Ali Moussaoui",
-        venue: "COSMOS Lab, VinUniversity · since Sep 2026",
+        venue: "<a href='https://cosmos-vn.org/' target='_blank' rel='noopener'>COSMOS Lab</a>, VinUniversity · since Sep 2026",
         keywords: ["Rarity-dependent price", "Hopf bifurcation", "Aggregation of variables", "Marine protected area", "Maximum sustainable yield"],
         tags: [{ text: "In preparation", tone: "coral" }],
         links: [{ text: "manuscript coming soon" }],
@@ -164,7 +165,7 @@ window.SITE = {
       {
         year: 2026,
         title: "A Relaxed Golden-Ratio Extragradient Method for Variational Inequalities Beyond Monotonicity",
-        people: "Nguyen Thi Thu Thuy · <b>Hai Canh LE</b> (equal contribution)",
+        people: "Thuy Thu Thi NGUYEN · <b>Hai Canh LE</b> (equal contribution)",
         venue: "Submitted to <i>Optimization</i> (Taylor &amp; Francis) · Hanoi University of Science and Technology",
         keywords: ["Variational inequality", "Dual variational inequality", "Golden-ratio extragradient method", "Alternated inertial extrapolation", "Self-adaptive stepsize", "R-linear convergence"],
         msc: "49J40 · 47J20 · 65K15 · 47J25 · 90C33",
@@ -284,14 +285,14 @@ window.SITE = {
         {
           when: "Sep 2026 – Present",
           title: "Research Assistant",
-          org: "COSMOS Lab, VinUniversity",
+          org: "<a href='https://cosmos-vn.org/' target='_blank' rel='noopener'>COSMOS Lab</a>, VinUniversity",
           desc: "Fishery models with rarity-dependent prices: equilibria, stability, maximum sustainable yield and Hopf bifurcations. Supervisor: <span class='hl'>Prof. Ali Moussaoui</span>.",
         },
         {
           when: "Feb 2025 – Present",
           title: "Research Assistant",
-          org: "Faculty of Mathematics and Informatics, HUST",
-          desc: "Optimization algorithms for variational inequalities: a relaxed golden-ratio extragradient method (submitted to <i>Optimization</i>) and a self-adaptive inertial algorithm for split variational inequalities (published in <i>Thang Long Journal of Science</i>, 2026). Supervisor: <span class='hl'>Assoc. Prof. Nguyen Thi Thu Thuy</span>.",
+          org: "<a href='https://fami.hust.edu.vn/en/' target='_blank' rel='noopener'>Faculty of Mathematics and Informatics</a>, HUST",
+          desc: "Optimization algorithms for variational inequalities: a relaxed golden-ratio extragradient method (submitted to <i>Optimization</i>) and a self-adaptive inertial algorithm for split variational inequalities (published in <i>Thang Long Journal of Science</i>, 2026). Supervisor: <span class='hl'>Assoc. Prof. Thuy Thu Thi NGUYEN</span>.",
         },
       ],
     },
@@ -317,11 +318,11 @@ window.SITE = {
 
   /* ---------- Honors & Awards ---------- */
   honors: [
-    { when: "2026", title: "Graduation Valedictorian", org: "Faculty of Mathematics and Informatics, HUST", desc: "Ranked 1st of 166 in the Mathematics and Informatics programme; GPA 3.89/4.00." },
+    { when: "2026", title: "Graduation Valedictorian", org: "<a href='https://fami.hust.edu.vn/en/' target='_blank' rel='noopener'>Faculty of Mathematics and Informatics</a>, HUST", desc: "Ranked 1st of 166 in the Mathematics and Informatics programme; GPA 3.89/4.00." },
     { when: "2024 – 2025", title: "University Outstanding Student", org: "Hanoi University of Science and Technology" },
     { when: "6 semesters", title: "HUST Academic Achievement Scholarship", org: "Hanoi University of Science and Technology", desc: "Awarded on academic results." },
     { when: "7 semesters", title: "“Chap Canh Bach Khoa” Scholarship", org: "Hanoi University of Science and Technology", desc: "For outstanding students facing financial hardship." },
-    { when: "", title: "Outstanding Student Certificate for Academic and Research Excellence", org: "Faculty of Mathematics and Informatics, HUST (faculty level)" },
+    { when: "", title: "Outstanding Student Certificate for Academic and Research Excellence", org: "<a href='https://fami.hust.edu.vn/en/' target='_blank' rel='noopener'>Faculty of Mathematics and Informatics</a>, HUST (faculty level)" },
   ],
 
   /* ---------- Skills ---------- */
@@ -340,14 +341,14 @@ window.SITE = {
   // email is optional: add it only after the referee agrees to have it public.
   referees: [
     {
-      name: "Assoc. Prof. Nguyen Thi Thu Thuy",
-      org: "Faculty of Mathematics and Informatics, Hanoi University of Science and Technology",
+      name: "Assoc. Prof. Thuy Thu Thi NGUYEN",
+      org: "<a href='https://fami.hust.edu.vn/en/' target='_blank' rel='noopener'>Faculty of Mathematics and Informatics</a>, Hanoi University of Science and Technology",
       relation: "Undergraduate thesis advisor and co-author",
       email: "",
     },
     {
       name: "Prof. Ali Moussaoui",
-      org: "COSMOS Lab, VinUniversity",
+      org: "<a href='https://cosmos-vn.org/' target='_blank' rel='noopener'>COSMOS Lab</a>, VinUniversity",
       relation: "Research supervisor since Sep 2026",
       email: "",
     },
