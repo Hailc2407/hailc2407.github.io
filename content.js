@@ -22,6 +22,9 @@ window.SITE = {
   // Optional custom headings for sections, by id
   sectionTitles: { experience: "Research Experience" },
 
+  // Extra menu items that open another page instead of scrolling this one
+  navLinks: [{ text: "Notes", url: "notes/" }],
+
   /* ---------- Left sidebar ---------- */
   profile: {
     name: "Le Canh Hai",
@@ -112,9 +115,10 @@ window.SITE = {
   news: {
     initial: 6,
     items: [
+      { date: "Nov 2026", key: true, text: "Submitted our paper <b>“A Relaxed Golden-Ratio Extragradient Method for Variational Inequalities Beyond Monotonicity”</b>, with Assoc. Prof. Nguyen Thi Thu Thuy, to the journal <i>Optimization</i>." },
       { date: "Sep 2026", key: true, text: "Joined the <b>COSMOS Lab, VinUniversity</b> as a Research Assistant, working with Prof. Ali Moussaoui on fishery models with rarity-dependent prices." },
       { date: "Aug 2026", key: true, text: "Graduated from HUST with a B.Sc. in Mathematics and Informatics: GPA 3.89/4.00, ranked 1st of 166 in my programme, and <b>valedictorian of the Faculty of Mathematics and Informatics</b>." },
-      { date: "Jul 2026", text: "Attended the <b>VIASM Summer School on Optimization and Decision Theory</b> in Quy Nhon, with lectures by Prof. Patrick L. Combettes on Krasnosel'skii–Mann iterations." },
+      { date: "Jul 2026", text: "Attended the <b><a href='https://viasm.edu.vn/en/hdkh/SWOPDT-2026' target='_blank' rel='noopener'>VIASM Summer School on Optimization and Decision Theory</a></b> in Quy Nhon, with lectures by Prof. Patrick L. Combettes on Krasnosel'skii–Mann iterations." },
       { date: "May 2026", key: true, text: "Presented my paper on split variational inequalities, as first author, at the <b>43rd Student Research Conference</b>, HUST." },
       { date: "Nov 2025", text: "Represented HUST at the <b>“Red Journey”</b> Vietnam–China Youth Cultural &amp; Academic Exchange in Wuhan and Chongqing." },
       { date: "Jul 2025", key: true, text: "Took part in the <b>KAIST International Summer School for Advanced Undergraduate Students</b> in Daejeon as a fully funded participant." },
@@ -176,17 +180,21 @@ window.SITE = {
       },
       {
         year: 2026,
-        title: "A Relaxed Golden-Ratio Extragradient Algorithm for Variational Inequalities without Monotonicity",
-        people: "<b>Le Canh Hai</b> · joint work supervised by Assoc. Prof. Nguyen Thi Thu Thuy",
-        venue: "Hanoi University of Science and Technology",
-        keywords: ["Variational inequality", "Golden-ratio extragradient", "Non-monotone operators", "Alternated inertia", "Error bound"],
-        tags: [{ text: "In preparation", tone: "coral" }],
-        links: [],
+        title: "A Relaxed Golden-Ratio Extragradient Method for Variational Inequalities Beyond Monotonicity",
+        people: "Nguyen Thi Thu Thuy · <b>Le Canh Hai</b> (equal contribution)",
+        venue: "Submitted to <i>Optimization</i> (Taylor &amp; Francis) · Hanoi University of Science and Technology",
+        keywords: ["Variational inequality", "Dual variational inequality", "Golden-ratio extragradient method", "Alternated inertial extrapolation", "Self-adaptive stepsize", "R-linear convergence"],
+        msc: "49J40 · 47J20 · 65K15 · 47J25 · 90C33",
+        tags: [{ text: "Submitted · Optimization", tone: "coral" }],
+        links: [{ text: "Dataset (Zenodo)", url: "https://doi.org/10.5281/zenodo.20525554" }],
+        abstract: "We study variational inequality problems in real Hilbert spaces without assuming monotonicity, pseudomonotonicity, or quasimonotonicity of the underlying operator. Our analysis is developed within the dual variational inequality framework, whose nonempty solution set is closed and convex. We propose a relaxed golden-ratio extragradient algorithm that combines alternated inertial extrapolation with an explicit self-adaptive stepsize rule requiring no prior knowledge of the Lipschitz constant. The extrapolation parameter is allowed to take any value greater than one, thereby including the classical golden-ratio choice as a special case. Under a gap-type characterization of the dual solution set and a sequential weak-limit condition on the associated gap function, we establish weak convergence of the entire generated sequence to a solution of the dual variational inequality. Furthermore, we obtain an R-linear convergence rate under a global error-bound condition formulated in terms of the natural projection residual. We show that strong pseudomonotonicity is sufficient, but not necessary, for this error bound. Numerical experiments on finite-dimensional and infinite-dimensional problems, together with an application to demand-side management, illustrate the applicability and computational performance of the proposed algorithm.",
         bullets: [
-          "Co-developed a golden-ratio extragradient method with <b>alternated inertia</b> and adaptive step sizes that need no Lipschitz constant, for problems without monotonicity.",
-          "Weak convergence proved via the dual variational inequality, and an <b>R-linear rate</b> under an error bound.",
-          "In numerical experiments the method needed fewer iterations and less CPU time than several compared algorithms, and it was applied to smart-grid demand-side management.",
+          "A golden-ratio extragradient method for variational inequalities with <b>no monotonicity-type assumption</b>, analysed on the dual solution set <span class='m'>S<sup>D</sup></span>, which stays closed and convex even when the primal solution set is not.",
+          "<b>Alternated inertia</b>: the average <span class='m'>w<sub>k</sub> = ((θ − 1)/θ)x<sub>k</sub> + (1/θ)w<sub>k−1</sub></span> is taken on odd steps only, for any θ &gt; 1 (the golden ratio φ is one choice). Step sizes adapt without a Lipschitz constant.",
+          "Proves <b>weak convergence</b> of the whole sequence, and an <b>R-linear rate</b> under a residual error bound that strong pseudomonotonicity implies but does not require.",
+          "Tested on a pseudomonotone benchmark, a non-quasimonotone Volterra problem in <span class='m'>L<sup>2</sup>[0, 1]</span>, and a <b>demand-side management game</b> for 300 households built from smart-meter data, where it needed the fewest iterations and the least CPU time in every case.",
         ],
+        diagram: "golden",
       },
       {
         year: 2026,
@@ -296,7 +304,7 @@ window.SITE = {
           when: "Feb 2025 – Present",
           title: "Research Assistant",
           org: "Faculty of Mathematics and Informatics, HUST",
-          desc: "Optimization algorithms for variational inequalities: a relaxed golden-ratio extragradient method (in preparation) and a self-adaptive inertial algorithm for split variational inequalities (conference paper and thesis). Supervisor: <span class='hl'>Assoc. Prof. Nguyen Thi Thu Thuy</span>.",
+          desc: "Optimization algorithms for variational inequalities: a relaxed golden-ratio extragradient method (submitted to <i>Optimization</i>) and a self-adaptive inertial algorithm for split variational inequalities (conference paper and thesis). Supervisor: <span class='hl'>Assoc. Prof. Nguyen Thi Thu Thuy</span>.",
         },
       ],
     },
@@ -335,6 +343,28 @@ window.SITE = {
     { group: "Mathematics", items: ["Optimization methods", "Variational inequalities", "Stability &amp; bifurcation analysis", "Numerical analysis", "PDEs", "Probability &amp; statistics"] },
     { group: "Languages", items: ["English: IELTS Academic 6.5 (2026)", "Vietnamese: native"] },
   ],
+
+  /* ---------- Notes (separate pages under notes/) ---------- */
+  // Each post lives in notes/<slug>/index.html (copy notes/_template/ to start).
+  // A series only shows on the Notes page once it has a post.
+  // series: one of the ids below; part: its number inside the series;
+  // summary and desc are optional.
+  notes: {
+    intro: "Notes on the mathematics I work with.",
+    series: [
+      { id: "optimization", title: "Optimization &amp; Variational Inequalities" },
+      { id: "dynamics", title: "Dynamical Systems" },
+      { id: "modelling", title: "Mathematical Modelling" },
+      { id: "numerical", title: "Numerical Analysis" },
+      { id: "control", title: "Control Theory", desc: "Notes from the lectures <i>Introduction to Control Theory</i> by <a href='https://tnguye13.math.ncsu.edu/' target='_blank' rel='noopener'>Khai T. Nguyen</a> (North Carolina State University), <a href='https://viasm.edu.vn/en/hdkh/SWOPDT-2026' target='_blank' rel='noopener'>VIASM Summer School on Optimization and Decision Theory</a>, Quy Nhon, July 2026." },
+    ],
+    posts: [
+      // { slug: "ten-bai", series: "optimization", part: 1, title: "...", date: "Jan 2027", summary: "..." },
+      { slug: "control-systems", series: "control", part: 1, title: "Control Systems and Optimal Control Problems", date: "Dec 2026", summary: "Controlled ODEs, admissible controls, and the standard problems: minimum time, optimal harvesting, the rocket railroad car." },
+      { slug: "linear-control", series: "control", part: 2, title: "Linear Control Systems: Bang-Bang Controls and Stabilization", date: "Dec 2026", summary: "Reachable sets, the bang-bang principle, controllability, and stabilization with Lyapunov functions." },
+      { slug: "pontryagin", series: "control", part: 3, title: "The Bolza Problem and the Pontryagin Maximum Principle", date: "Dec 2026", summary: "Existence of trajectories and of optimal controls, and the necessary conditions of Pontryagin, worked out on the linear pendulum." },
+    ],
+  },
 
   /* ---------- Contact ---------- */
   contact: {

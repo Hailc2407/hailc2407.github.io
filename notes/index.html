@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Notes | Le Canh Hai</title>
+  <meta name="description" content="Notes by Le Canh Hai on applied mathematics.">
+  <meta name="author" content="Le Canh Hai">
+  <meta name="theme-color" content="#0b0e15">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Notes | Le Canh Hai">
+  <meta property="og:description" content="Notes by Le Canh Hai on applied mathematics.">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("theme");
+        if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="notes.css">
+</head>
+<body class="notes-page" data-root="../">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="progress" aria-hidden="true"></div>
+
+  <header class="navbar">
+    <div class="navbar-inner">
+      <a class="brand" href="../">Le Canh Hai</a>
+      <nav class="nav-links" id="nav-links" aria-label="Site"></nav>
+      <div class="nav-tools">
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch theme">
+          <span class="thumb">
+            <svg class="i moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <svg class="i sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v2.2M12 20.3v2.2M4.6 4.6l1.5 1.5M17.9 17.9l1.5 1.5M1.5 12h2.2M20.3 12h2.2M4.6 19.4l1.5-1.5M17.9 6.1l1.5-1.5"/></svg>
+          </span>
+        </button>
+        <button class="menu-btn" id="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links">
+          <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="l1" d="M3 7h18"/><path class="l2" d="M3 12h18"/><path class="l3" d="M3 17h18"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="notes-main" id="main">
+    <p class="crumbs"><a href="../">Home</a> / Notes</p>
+    <h1 class="notes-title">Notes</h1>
+    <p class="notes-intro" id="notes-intro"></p>
+    <div id="notes-list"></div>
+    <footer class="footer" id="footer"></footer>
+  </main>
+
+  <script src="../content.js"></script>
+  <script src="notes.js"></script>
+</body>
+</html>

@@ -1,0 +1,797 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Control Systems and Optimal Control Problems | Notes | Le Canh Hai</title>
+  <meta name="description" content="Notes on the first lecture of an introduction to control theory: controlled ODEs, admissible controls, and the standard optimal control problems.">
+  <meta name="author" content="Le Canh Hai">
+  <meta name="theme-color" content="#0b0e15">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Control Systems and Optimal Control Problems">
+  <meta property="og:description" content="Notes on the first lecture of an introduction to control theory: controlled ODEs, admissible controls, and the standard optimal control problems.">
+  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("theme");
+        if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <link rel="stylesheet" href="../notes.css">
+  <style>
+    .fig-btns .sep { width: 1px; margin: 2px 4px; background: var(--border); }
+    .fig-btn:disabled { opacity: 0.45; cursor: default; }
+    .fig-ctrl input:disabled { opacity: 0.4; }
+    /* The site's .tag pill style also matches KaTeX equation numbers; undo it here. */
+    .post-body .katex .tag { gap: 0; padding: 0; border: 0; border-radius: 0; font-family: inherit; font-size: inherit; font-weight: inherit; letter-spacing: 0; line-height: inherit; text-transform: none; color: var(--muted); }
+    @media (max-width: 600px) {
+      .post-body .katex-display { font-size: 0.9em; }
+      .post-body .katex-display > .katex > .katex-html > .tag { position: static; display: block; text-align: right; margin-top: -2px; }
+      #fig-fish-canvas { aspect-ratio: 4 / 5; }
+      #fig-rocket-canvas { aspect-ratio: 1 / 1; }
+    }
+  </style>
+</head>
+<body class="notes-page" data-root="../../" data-slug="control-systems">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="progress" aria-hidden="true"></div>
+
+  <header class="navbar">
+    <div class="navbar-inner">
+      <a class="brand" href="../../">Le Canh Hai</a>
+      <nav class="nav-links" id="nav-links" aria-label="Site"></nav>
+      <div class="nav-tools">
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch theme">
+          <span class="thumb">
+            <svg class="i moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <svg class="i sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v2.2M12 20.3v2.2M4.6 4.6l1.5 1.5M17.9 17.9l1.5 1.5M1.5 12h2.2M20.3 12h2.2M4.6 19.4l1.5-1.5M17.9 6.1l1.5-1.5"/></svg>
+          </span>
+        </button>
+        <button class="menu-btn" id="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links">
+          <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="l1" d="M3 7h18"/><path class="l2" d="M3 12h18"/><path class="l3" d="M3 17h18"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="notes-main" id="main">
+    <article>
+      <p class="crumbs" id="crumbs"><a href="../">Notes</a></p>
+      <h1 class="notes-title" id="post-title">Control Systems and Optimal Control Problems</h1>
+      <div class="post-meta" id="post-meta"></div>
+
+      <div class="post-body">
+
+        <p class="post-source">Part 1 of my notes from the lectures <em>Introduction to Control Theory</em> by <a href='https://tnguye13.math.ncsu.edu/' target='_blank' rel='noopener'>Khai T. Nguyen</a> (North Carolina State University) at the <a href='https://viasm.edu.vn/en/hdkh/SWOPDT-2026' target='_blank' rel='noopener'>VIASM Summer School on Optimization and Decision Theory</a>, Quy Nhon, July 2026. This part covers Lecture 1.</p>
+
+        <p>The first lecture fixes the language of the course. It says what a control system is, which controls are allowed, and which questions one asks about such a system. The second half is a list of model problems: minimum time, Bolza and Mayer problems, a minimal surface of revolution, and the harvesting of a fish population. The rocket railroad car from this list is the main example of Lecture 2.</p>
+
+        <h2>Controlled dynamical systems</h2>
+
+        <p>An ordinary differential equation $\dot x = g(x)$ describes a system that evolves on its own. In many applications an external agent can also act on the dynamics through some parameters. The model is then a <strong>controlled dynamical system</strong></p>
+        $$\dot x(t) = f(x,u), \qquad x(0) = x_0. \tag{1.1}$$
+        <p>Here $x(t)\in\mathbb{R}^d$ is the state of the system at time $t$ and $x_0\in\mathbb{R}^d$ is the initial condition. Moreover,</p>
+        <ul>
+          <li>the map $f:\mathbb{R}^d\times U\to\mathbb{R}^d$ describes the dynamics, that is, how the state evolves under the action of the control;</li>
+          <li>the set $U\subset\mathbb{R}^m$ is the <strong>control set</strong>, the set of values the control may take;</li>
+          <li>$u:[0,+\infty[\,\to U$ is a <strong>control function</strong>, chosen by the controller in order to influence the trajectory.</li>
+        </ul>
+
+        <div class="thm"><span class="thm-label">Remark 1.1</span>
+          <p>Define the set-valued map $F(x) = f(x,U) := \{ f(x,u) : u\in U\}$. Then (1.1) can be rewritten as the <strong>differential inclusion</strong></p>
+          $$\dot x(t)\in F(x(t)), \qquad x(0) = x_0. \tag{1.2}$$
+          <p>In this form the control variable is eliminated. Its effect is contained in the set-valued right-hand side $F(x)$.</p>
+        </div>
+
+        <p>The lecture illustrates the difference with two pictures. For an ODE there is one velocity vector $f(x)$ at each point and one trajectory through $x_0$. For a control system there is a whole set $F(x)$ of possible velocities at each point, and from $x_0$ there is a bundle of trajectories, one for each choice of control. Several questions below (which states can be reached, for instance) depend only on the sets $F(x)$ and not on how they are parametrised by $u$. This is the reason to keep (1.2) in mind.</p>
+
+        <h2>Example: a boat on a river</h2>
+
+        <div class="thm"><span class="thm-label">Example 1.1 (Boat on a river)</span>
+          <p>Let $x(t)\in\mathbb{R}^2$ be the position of a boat on a river, $v(x)$ the velocity of the water at the point $x$, and $M$ the maximum speed of the boat relative to the water. The dynamics is</p>
+          $$\dot x = f(x,u(t)) = v(x) + u(t),$$
+          <p>with $u(t)\in U = \{\omega\in\mathbb{R}^2 : |\omega|\le M\}$.</p>
+          <p>Goal: find a good way to cross the river from a point $A$ to a point $B$.</p>
+        </div>
+
+        <p>Here $F(x) = v(x) + \overline{B}(0,M)$ is the closed disc of radius $M$ centred at $v(x)$. Where the current is slower than the boat, $|v(x)|&lt;M$, the disc contains $0$ in its interior and the boat can move in every direction. Where $|v(x)|&gt;M$ it cannot: every admissible velocity has a positive component downstream.</p>
+
+        <p>In the figure the river is the strip $0\le x_2\le 1$, the water flows in the $x_1$ direction with the parabolic profile $v(x) = (4V x_2(1-x_2),\,0)$, and $V = 1.2$, $M=1$. So the current is faster than the boat in the middle of the river and slow near the banks. Two simple strategies are compared.</p>
+        <ul>
+          <li><em>Constant heading.</em> The boat keeps $u = M(\cos\varphi,\sin\varphi)$, where $\varphi$ is the angle measured from the downstream direction. Then $\dot x_2 = M\sin\varphi$, the crossing takes time $1/(M\sin\varphi)$, and integrating $\dot x_1$ gives the landing point $\big(\bar v + M\cos\varphi\big)/(M\sin\varphi)$ downstream of $B$, where $\bar v = \int_0^1 4Vs(1-s)\,ds = 2V/3 = 0.8$ is the mean speed of the current. The boat lands at $B$ exactly when $\cos\varphi = -\bar v/M$, which here gives $\varphi\approx 143.1^\circ$.</li>
+          <li><em>Aim at $B$.</em> At each instant the boat points at the target, $u = M\,(B-x)/|B-x|$. In the middle of the river it is carried downstream, and it works its way back near the far bank, where the current is weak. This is the shape of the curves drawn in the lecture.</li>
+        </ul>
+
+        <figure class="figure wide" id="fig-boat">
+          <canvas class="wide" id="fig-boat-canvas" width="720" height="405" aria-label="A river flowing left to right with a boat crossing from A on the lower bank to B on the upper bank; the disc of admissible velocities is drawn at the boat."></canvas>
+          <div class="fig-ctrl"><label for="boat-phi">heading φ</label><input type="range" id="boat-phi" min="30" max="160" step="1" value="90"><output id="boat-phi-out" for="boat-phi">90°</output></div>
+          <div class="fig-btns">
+            <button class="fig-btn on" type="button" id="boat-mode-const">Constant heading</button>
+            <button class="fig-btn" type="button" id="boat-mode-aim">Aim at B</button>
+            <span class="sep" aria-hidden="true"></span>
+            <button class="fig-btn" type="button" id="boat-play">Play</button>
+            <button class="fig-btn" type="button" id="boat-reset">Reset</button>
+          </div>
+          <p class="fig-status" id="boat-status" aria-live="polite"></p>
+          <figcaption class="fig-caption">Arrows show the water velocity $v(x)$. The lilac disc at the boat is the velocity set $F(x) = v(x) + \overline{B}(0,M)$; the lilac arrow is the chosen $u$ and the mint arrow is $\dot x = v + u$. Constant-heading paths use the exact formula; the aim-at-$B$ path is integrated with RK4.</figcaption>
+        </figure>
+
+        <p>With these numbers the constant heading $\varphi\approx143^\circ$ needs time $1/\sin\varphi = 5/3\approx 1.67$, while aiming at $B$ needs about $1.75$. Neither strategy is claimed to be optimal. The point is that a reasonable-looking rule is not automatically the fastest one, and that the two rules are of different kinds: the first is a function of time, the second a function of the state. This distinction is made precise below.</p>
+
+        <h2>Example: fishery management</h2>
+
+        <div class="thm"><span class="thm-label">Example 1.2 (Fishery management)</span>
+          <p>Let $x(t)$ be the size of a fish population at time $t$, subject to harvesting. It evolves by</p>
+          $$\dot x = \alpha x(M-x) - bxu,$$
+          <p>with $u(t)\in[0,u_{\max}]$. Here $M$ is the carrying capacity of the habitat, $\alpha$ the intrinsic reproduction rate, and $b$ measures the efficiency of the harvesting effort. The control $u(t)$ is the fishing effort, and the product $bx(t)u(t)$ is the harvest rate (fish caught per unit time).</p>
+          <p>Question: determine an optimal harvesting strategy.</p>
+        </div>
+
+        <p>Without fishing ($u=0$) this is the logistic equation, and every positive solution tends to $M$. To get a feeling for the control, fix a constant effort $u$. The equation becomes</p>
+        $$\dot x = x\big(\alpha M - bu - \alpha x\big),$$
+        <p>again a logistic equation. If $bu &lt; \alpha M$, every solution with $x(0)&gt;0$ converges to the equilibrium $x^* = M - bu/\alpha$, and the catch per unit time converges to $bux^* = bu\,(M - bu/\alpha)$. If $bu\ge\alpha M$, the population dies out. Among constant efforts, the long-run catch is largest at $u = \alpha M/(2b)$. This is only a first look: the optimal harvesting problem of Example 1.5 below also involves a price, a cost of effort and a discount rate, and the effort is allowed to depend on time or on the state.</p>
+
+        <figure class="figure wide" id="fig-fish">
+          <canvas class="wide" id="fig-fish-canvas" width="720" height="405" aria-label="Left: population x(t) for three initial sizes under a constant fishing effort, converging to an equilibrium. Right: long-run catch as a function of the effort."></canvas>
+          <div class="fig-ctrl"><label for="fish-u">effort u</label><input type="range" id="fish-u" min="0" max="1" step="0.01" value="0.3"><output id="fish-u-out" for="fish-u">0.30</output></div>
+          <div class="fig-btns">
+            <button class="fig-btn" type="button" id="fish-play">Play</button>
+            <button class="fig-btn" type="button" id="fish-reset">Reset</button>
+          </div>
+          <p class="fig-status" id="fish-status" aria-live="polite"></p>
+          <figcaption class="fig-caption">Here $\alpha = M = b = 1$ and $u_{\max} = 1$. Left: $x(t)$ from $x(0) = 0.1,\ 0.55,\ 1.3$ under the constant effort $u$ (RK4), with the equilibrium $x^* = M - bu/\alpha$ dashed. Right: the long-run catch $bu\,x^*$ as a function of $u$.</figcaption>
+        </figure>
+
+        <h2>Open-loop and closed-loop controls</h2>
+
+        <p>There are two basic types of control function for (1.1).</p>
+        <ul>
+          <li>If $u = u(t)$ is given as a function of time, $u$ is an <strong>open-loop control</strong>.</li>
+          <li>If $u = u(x)$ is given as a function of the state, $u$ is a <strong>closed-loop</strong> (or <strong>feedback</strong>) control.</li>
+        </ul>
+        <p>In the boat example, the constant heading is open-loop and "aim at $B$" is a feedback. A feedback reacts to where the system actually is, which is what one wants in engineering when the model is not exact. Substituting $u = u(x)$ into (1.1) gives an autonomous ODE $\dot x = f(x,u(x))$. If the feedback is discontinuous in $x$, this ODE has a discontinuous right-hand side, and even the existence of solutions needs care.</p>
+
+        <p>The lecture first considers open-loop controls. In coordinates,</p>
+        $$f(x,u) = \begin{pmatrix} f_1(x,u)\\ \vdots\\ f_d(x,u)\end{pmatrix},$$
+        $$x(t) = \begin{pmatrix} x^1(t)\\ \vdots\\ x^d(t)\end{pmatrix}, \qquad u(t) = \begin{pmatrix} u_1(t)\\ \vdots\\ u_m(t)\end{pmatrix}.$$
+        <p>The set of <strong>admissible controls</strong> is</p>
+        $$\mathcal{U}_{ad} := \big\{ u:[0,+\infty[\,\to U \text{ measurable}\big\}. \tag{1.3}$$
+        <p>Only measurability is required, not continuity. Controls that jump between extreme values of $U$ appear naturally (the rocket car below is an example), and measurable functions are the setting in which the existence theory for optimal controls works.</p>
+
+        <p>Unlike for an ODE, a solution of (1.1) depends on two data: the initial state $x_0$ and the choice of the control $u$.</p>
+
+        <div class="thm"><span class="thm-label">Definition 1.1</span>
+          <p>Given $x_0\in\mathbb{R}^d$ and $u\in\mathcal{U}_{ad}$, a solution of (1.1), denoted by $y^{x_0,u}(\cdot)$, is called a <strong>trajectory</strong> of (1.1) starting from $x_0$ associated with the control $u$.</p>
+        </div>
+
+        <div class="callout">
+          <span class="callout-label">What "solution" means here</span>
+          <p>Lecture 1 does not spell this out, so I add the standard convention. Since $u$ is only measurable, $t\mapsto f(x(t),u(t))$ need not be continuous and a trajectory cannot be expected to be $C^1$. A solution is an absolutely continuous function with $x(0)=x_0$ that satisfies (1.1) for almost every $t$; equivalently $x(t) = x_0 + \int_0^t f(x(s),u(s))\,ds$ (solution in the sense of Carathéodory). A usual set of assumptions is: $U$ compact, $f$ continuous, and $|f(x,u)-f(y,u)|\le L|x-y|$ for all $u\in U$. Then for every $u\in\mathcal{U}_{ad}$ there is a unique trajectory, defined for all $t\ge0$. Existence of trajectories is treated in Lecture 3.</p>
+        </div>
+
+        <h2>Three basic problems</h2>
+
+        <p>Three classes of problems arise naturally from (1.1). The first concerns the set of states that can be reached with admissible controls. The second is the design of feedback laws that stabilize the system at an equilibrium. The third is the choice, among all admissible controls, of one that optimizes a given criterion.</p>
+
+        <p><strong>1. Reachability.</strong> For $T&gt;0$, the <strong>reachable set</strong> at time $T$ from $x_0$ is</p>
+        $$\begin{aligned} R(T) = \Big\{ x(T) :\ &amp;\dot x(t) = f\big(x(t),u(t)\big),\ x(0) = x_0,\\ &amp;\text{for some measurable } u:[0,T]\to U\Big\}. \end{aligned}$$
+        <p>Its geometry says what the system can and cannot do. Typical questions:</p>
+        <ul>
+          <li>Is $R(T)$ closed? Is it bounded?</li>
+          <li>(Local controllability) Does $R(T)$ contain a neighbourhood of $x_0$ for every $T&gt;0$?</li>
+          <li>(Global controllability) Can every point of $\mathbb{R}^d$ be reached from $x_0$? Equivalently, $\bigcup_{T\ge0}R(T) = \mathbb{R}^d$.</li>
+        </ul>
+
+        <p><strong>2. Asymptotic stabilization.</strong> Assume the origin is an equilibrium of the uncontrolled system, $f(0,0) = 0$. The aim is to find a feedback $u = u(x)\in U$ such that every solution of $\dot x = f(x,u(x))$ starting close enough to the origin satisfies $\lim_{t\to\infty}x(t) = 0$. The lecture's picture shows a saddle for $\dot x = f(x,0)$, where most trajectories leave the origin, next to a spiral sink for $\dot x = f(x,u(x))$. Feedback is used in this way to compensate for disturbances and modelling errors.</p>
+
+        <p><strong>3. Optimal control.</strong> Suppose each admissible control is assigned a cost $P[x_0,u,y^{x_0,u}]$. The aim is to find $u^*\in\mathcal{U}_{ad}$ with</p>
+        $$P[x_0,u^*,y^{x_0,u^*}] \le P[x_0,u,y^{x_0,u}]$$
+        <p>for all $u\in\mathcal{U}_{ad}$.</p>
+        <p>The corresponding <strong>value function</strong> is</p>
+        $$V(T,x_0) := \inf_{u\in\mathcal{U}_{ad}} P[x_0,u,y^{x_0,u}].$$
+        <p>The questions are: (i) does an optimal control exist; (ii) how can it be characterized; (iii) how can it be computed or approximated; (iv) what regularity does $V$ have, for example is it continuous, Lipschitz, or semiconcave. They are often hard. The standard tools are dynamic programming, the Hamilton–Jacobi–Bellman equation, and the Pontryagin Maximum Principle (Lecture 3).</p>
+
+        <h2>The minimum time problem</h2>
+
+        <p>Section 1.1 of the notes collects standard optimal control problems. The first is to reach a given closed <strong>target set</strong> $\mathcal{T}\subset\mathbb{R}^d$ as fast as possible. For $x_0\in\mathbb{R}^d\setminus\mathcal{T}$ and $u\in\mathcal{U}_{ad}$ let</p>
+        $$\theta(x_0,u) := \min\{t\ge0 : y^{x_0,u}(t)\in\mathcal{T}\},$$
+        <p>with $\theta = +\infty$ if the trajectory never meets $\mathcal{T}$. Since $\mathcal{T}$ is closed and the trajectory is continuous, the set of such times is closed, so the minimum is attained whenever the set is non-empty. The <strong>minimum time</strong> to reach $\mathcal{T}$ from $x_0$ is</p>
+        $$T(x_0) = \inf_{u\in\mathcal{U}_{ad}} \theta(x_0,u). \tag{1.4}$$
+        <p>In general $T(x_0)$ can be $+\infty$: the point $x_0$ may not be able to reach the target at all. For $t&gt;0$ set</p>
+        $$\mathcal{R}(t) = \{x\in\mathbb{R}^d : T(x)\le t\},$$
+        <p>and</p>
+        $$\mathcal{R} = \bigcup_{t&gt;0}\mathcal{R}(t).$$
+        <p>$\mathcal{R}(t)$ is the set of points that can reach the target within time $t$, and $\mathcal{R}$ is the set of points that can reach it in finite time. It is also called the reachable set.</p>
+
+        <div class="callout gold">
+          <span class="callout-label">Two reachable sets</span>
+          <p>$R(T)$ in the previous section is a set of <em>end points</em>: where one can go from a fixed $x_0$. $\mathcal{R}(t)$ here is a set of <em>starting points</em>: from where one can reach the fixed target. The notes use the name "reachable set" for both, so it helps to check which one is meant.</p>
+        </div>
+
+        <p>Basic questions:</p>
+        <ul>
+          <li>(Controllability) Given $x_0\in\mathbb{R}^d\setminus\mathcal{T}$, is $x_0\in\mathcal{R}$?</li>
+          <li>(Existence and uniqueness) Given $x_0\in\mathcal{R}$, is there an admissible $u^*$ with $\theta(x_0,u^*) = T(x_0)$? Such a $u^*$ is an optimal control steering $x_0$ to $\mathcal{T}$ in minimum time. Is it unique?</li>
+          <li>(Necessary conditions) Can one derive necessary conditions that single out optimal controls, and use them to compute $T$?</li>
+          <li>(Regularity) What are the regularity properties of the minimum time function $T$?</li>
+        </ul>
+
+        <h2>The rocket railroad car</h2>
+
+        <div class="thm"><span class="thm-label">Example 1.3 (Rocket railroad car)</span>
+          <p>A railroad car is powered by rocket engines on each side. Let $x(t)$ be its position on the track, $y(t)$ its velocity, and $u(t)$ the force from the engines, with $-1\le u(t)\le 1$; the sign of $u$ depends on which engine is firing. The goal is to choose $u(\cdot)$ so that the car reaches the origin with zero velocity in minimum time.</p>
+        </div>
+
+        <p>By Newton's law, a car of mass $m$ satisfies $\ddot x = u/m$ (1.5). Take $m=1$. The motion is</p>
+        $$\begin{cases} \ddot x(t) = u(t),\\ x(0) = x_0, \quad y(0) = y_0, \end{cases} \tag{1.6}$$
+        <p>with $u(\cdot)\in U = [-1,1]$. With</p>
+        $$z(t) = \begin{pmatrix} x(t)\\ y(t)\end{pmatrix}, \qquad A = \begin{pmatrix} 0 &amp; 1\\ 0 &amp; 0\end{pmatrix}, \qquad b = \begin{pmatrix} 0\\ 1\end{pmatrix}, \tag{1.7}$$
+        <p>this becomes the first-order linear control system</p>
+        $$\begin{cases} \dot z(t) = A z(t) + u(t)\, b,\\ z(0) = z_0 = (x_0,y_0)^T. \end{cases} \tag{1.8}$$
+        <p>Let $\theta(z_0,u)$ be the first time with $z(\theta) = (0,0)^T$. The cost is $P[z_0,u(\cdot)] = \int_0^{\theta(z_0,u)}1\,ds = \theta$, so this is a minimum time problem with target $\mathcal{T} = \{0\}$.</p>
+
+        <p>A simple computation shows that the target can be reached at least from some points. Start at rest at $x_0&gt;0$. Brake with $u=-1$ on $[0,\tau]$, then push with $u=+1$ on $[\tau,2\tau]$. In the first phase $y = -t$ and $x = x_0 - t^2/2$. In the second phase, with $s = t-\tau$, $y = -\tau + s$ and $x = x_0 - \tau^2/2 - \tau s + s^2/2$. At $s = \tau$ the car is at rest at</p>
+        $$x(2\tau) = x_0 - \tau^2 .$$
+        <p>So among these controls exactly one switching time, $\tau = \sqrt{x_0}$, brings the car to rest at the origin, at time $2\sqrt{x_0}$. In the phase plane the trajectories with $u\equiv-1$ are the parabolas $x + y^2/2 = \text{const}$ and those with $u\equiv+1$ are $x - y^2/2 = \text{const}$; a control taking only the values $\pm1$ moves along pieces of these parabolas. Whether $2\sqrt{x_0}$ is the minimum time is not decided here. That, and the full picture for all initial states, is the subject of Lecture 2.</p>
+
+        <figure class="figure wide" id="fig-rocket">
+          <canvas class="wide" id="fig-rocket-canvas" width="720" height="405" aria-label="Top: the car on its track. Bottom: its trajectory in the phase plane, position x against velocity y, under brake-then-push control."></canvas>
+          <div class="fig-ctrl"><label for="rocket-tau">switch τ</label><input type="range" id="rocket-tau" min="0.5" max="2.1" step="0.05" value="1"><output id="rocket-tau-out" for="rocket-tau">1.00</output></div>
+          <div class="fig-btns">
+            <button class="fig-btn" type="button" id="rocket-play">Play</button>
+            <button class="fig-btn" type="button" id="rocket-reset">Reset</button>
+          </div>
+          <p class="fig-status" id="rocket-status" aria-live="polite"></p>
+          <figcaption class="fig-caption">Start at rest at $x_0 = 2.25$, so $\sqrt{x_0} = 1.5$. The control is $u=-1$ up to the switching time $\tau$ and $u=+1$ until the car stops at time $2\tau$. The phase-plane curve is drawn from the exact formulas; the two axes share the horizontal scale of the track.</figcaption>
+        </figure>
+
+        <p>Before the optimal control problem one should study controllability and reachability for (1.8):</p>
+        <ul>
+          <li>(Controllability) Given $z_0\in\mathbb{R}^2$, is there a control steering $z_0$ to the origin in finite time, $\theta(z_0,u)&lt;\infty$?</li>
+          <li>(Reachability) What is the set $\mathcal{R} = \bigcup_{t\ge0}\mathcal{R}(t)$, where $\mathcal{R}(t) = \{z_0\in\mathbb{R}^2 : \theta(z_0,u)\le t \text{ for some } u\}$?</li>
+          <li>(Optimality) Find $u^*\in\mathcal{U}_{ad}$ with $P[z_0,u^*(\cdot)]\le P[z_0,u(\cdot)]$ for all $u\in\mathcal{U}_{ad}$. Then $P[z_0,u^*(\cdot)] = T(z_0)$, the minimum time to steer $z_0$ to $(0,0)^T$.</li>
+        </ul>
+        <p>The notes list four problems for this example: (1) prove that $\mathcal{R}(t)$ is convex and compact; (2) identify $\mathcal{R}$; (3) for $z\in\mathbb{R}^2\setminus\{0\}$, is the optimal control unique; (4) compute the minimum time function $T$.</p>
+
+        <h2>Bolza and Mayer problems</h2>
+
+        <p>The second standard problem has a fixed time horizon. Given $x_0\in\mathbb{R}^d$ and $u\in\mathcal{U}_{ad}$, consider the cost</p>
+        $$P[x_0,u,T] := \int_0^T r\big(u(t),y^{x_0,u}(t)\big)\,dt + \Psi\big(y^{x_0,u}(T)\big), \tag{1.9}$$
+        <p>where $r:U\times\mathbb{R}^d\to\mathbb{R}$ is the <strong>running cost</strong>, $\Psi:\mathbb{R}^d\to\mathbb{R}$ is the <strong>terminal cost</strong>, and $T$ is the terminal time. The problem</p>
+        $$\text{minimize}_{u\in\mathcal{U}_{ad}}\ P[x_0,u,T] \quad\text{subject to (1.1)} \tag{BP}$$
+        <p>is called a <strong>Bolza problem</strong>. If $r\equiv0$ it becomes</p>
+        $$\text{minimize}_{u\in\mathcal{U}_{ad}}\ \Psi\big(y^{x_0,u}(T)\big) \quad\text{subject to (1.1)}, \tag{MP}$$
+        <p>a <strong>Mayer problem</strong>. So every Mayer problem is a Bolza problem. Problem 5 of the notes asks for the converse (see the exercises at the end). For given $x_0$ and $T&gt;0$, the goal is an optimal control $u^*$ minimizing $P[x_0,u,T]$.</p>
+
+        <h2>Minimal surfaces of revolution</h2>
+
+        <div class="thm"><span class="thm-label">Example 1.4 (Minimal surfaces of revolution)</span>
+          <p>In $\mathbb{R}^3$ consider the two circles</p>
+          $$\begin{cases} z^2+y^2 = R_1^2,\\ x = a_1,\end{cases} \qquad\text{and}\qquad \begin{cases} z^2+y^2 = R_2^2,\\ x = a_2,\end{cases} \tag{1.10}$$
+          <p>with $a_1&lt;a_2$. Let $\mathcal{A}_{ad}$ be the set of curves $\xi(x) = (x,0,r(x))^T$, $x\in[a_1,a_2]$, where $r:[a_1,a_2]\to\mathbb{R}^+$ is smooth with $r(a_1) = R_1$ and $r(a_2) = R_2$. The surface of revolution generated by $\xi$ is</p>
+          $$S_\xi = \big\{(x,y,z)^T : a_1\le x\le a_2,\ z^2+y^2 = r(x)^2\big\}, \tag{1.11}$$
+          <p>with area</p>
+          $$\operatorname{Area}(S_\xi) = 2\pi\int_{a_1}^{a_2} r(x)\sqrt{r'(x)^2+1}\,dx. \tag{1.12}$$
+          <p>Goal: find $\xi^*\in\mathcal{A}_{ad}$ with $\operatorname{Area}(S_{\xi^*})\le\operatorname{Area}(S_\xi)$ for all $\xi\in\mathcal{A}_{ad}$ (1.13).</p>
+        </div>
+
+        <p>This classical problem of the calculus of variations becomes a control problem if one treats $x$ as the time variable and the slope as the control:</p>
+        $$\dot r(t) = u(t), \qquad r(a_1) = R_1, \tag{1.14}$$
+        $$\mathcal{U}_{ad} = \Big\{ u\in C^1([a_1,a_2]) : \int_{a_1}^{a_2}u(s)\,ds = R_2 - R_1\Big\}, \tag{1.15}$$
+        $$P[u(\cdot)] = 2\pi\int_{a_1}^{a_2} r(s)\sqrt{1+u^2(s)}\,ds, \tag{1.16}$$
+        <p>and one looks for $u^*\in\mathcal{U}_{ad}$ with $P[u^*(\cdot)]\le P[u(\cdot)]$ for all $u\in\mathcal{U}_{ad}$ (1.17). The integral constraint in (1.15) is just $r(a_2) = R_2$. So this is a Bolza problem with running cost $2\pi r\sqrt{1+u^2}$, no terminal cost, and a constraint on the end point.</p>
+        <p>Three small corrections to the printed notes: the radii in (1.10) and (1.11) should be squared, the integral in (1.16) runs over $[a_1,a_2]$ rather than $[R_1,R_2]$, and I read the condition $\mathbb{R}^+$ in (1.15) as positivity of $r$, since the slope $u = r'$ must be allowed to be negative when $R_2&lt;R_1$.</p>
+
+        <h2>Optimal harvesting</h2>
+
+        <div class="thm"><span class="thm-label">Example 1.5 (Optimal harvesting of renewable resources)</span>
+          <p>The fish population of Example 1.2 evolves by $\dot x = \alpha x(M-x) - bxu$, $u(t)\in[0,u_{\max}]$, where $bx(t)u(t)$ is the actual catch at time $t$. Consider the problem on an infinite time horizon with exponential discount:</p>
+          $$\text{maximize}\quad \int_0^\infty e^{-\gamma t}\big[p\,x(t) - c\,u(t)\big]\,dt,$$
+          <p>where $p$ is the market price of fish and $c$ is the unit cost of the harvesting effort.</p>
+        </div>
+
+        <p>(As printed, the revenue term is $p\,x(t)$. If $p$ is the price per fish caught, one would expect the catch $bx(t)u(t)$ in its place; I keep the notes' formula.) The main questions are:</p>
+        <ul>
+          <li>What is the best strategy? More precisely, how should the effort $u = u(x)$ depend on the current population, so as to maximize profit over time? The answer is sought as a feedback.</li>
+          <li>What happens to the population as $t\to\infty$ under the optimal policy, and how does the limit depend on $\alpha$, $\gamma$ and $c$?</li>
+        </ul>
+        <p>The notes suggest first removing constants by rescaling (Problem 6), and then writing an ODE for the value function $V(y)$, the maximum payoff obtainable from the initial population $x(0) = y$, and solving it (Problem 7). This last step is dynamic programming in one dimension.</p>
+
+        <h2>Exercises</h2>
+        <ol>
+          <li>(Problem 5) Can a Bolza problem be rewritten as a Mayer problem?</li>
+          <li>(Problem 6) Set $y = c_1x$, $\tau = c_2t$, $v = c_3u$. Choose $c_1,c_2,c_3$ so that the fishery equation becomes $\dfrac{d}{d\tau}y = y(1-y) - yv$, $v\in[0,v_{\max}] = [0,c_3u_{\max}]$.</li>
+          <li>(Problem 1) For the rocket railroad car, prove that $\mathcal{R}(t)$ is convex and compact.</li>
+        </ol>
+
+        <h2>References</h2>
+        <ul class="refs">
+          <li><a href='https://tnguye13.math.ncsu.edu/' target='_blank' rel='noopener'>Khai T. Nguyen</a>, <em>Introduction to control theory</em>, lecture notes, <a href='https://viasm.edu.vn/en/hdkh/SWOPDT-2026' target='_blank' rel='noopener'>VIASM Summer School on Optimization and Decision Theory</a>, Quy Nhon, July 2026 (Section 1).</li>
+          <li>A. Bressan and B. Piccoli, <em>Introduction to the Mathematical Theory of Control</em>, AIMS Series on Applied Mathematics, vol. 2, American Institute of Mathematical Sciences, 2007.</li>
+        </ul>
+
+      </div>
+
+      <nav class="post-nav" id="post-nav" aria-label="More notes"></nav>
+    </article>
+    <footer class="footer" id="footer"></footer>
+  </main>
+
+  <script src="../../content.js"></script>
+  <script src="../notes.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.querySelector('.post-body'), { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false })"></script>
+  <script>
+  (function () {
+    "use strict";
+    var REDUCE = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+    function colors() {
+      var s = getComputedStyle(document.documentElement);
+      function g(n) { return s.getPropertyValue(n).trim(); }
+      return { coral: g("--coral"), gold: g("--gold"), text: g("--text"), text2: g("--text-2"), muted: g("--muted"),
+        faint: g("--faint"), border: g("--border"), borderSoft: g("--border-soft"), bg: g("--bg"), surface: g("--surface") };
+    }
+    function fit(canvas) {
+      var w = canvas.clientWidth, h = canvas.clientHeight;
+      if (!w || !h) return null;
+      var dpr = window.devicePixelRatio || 1;
+      var W = Math.round(w * dpr), H = Math.round(h * dpr);
+      if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+      var ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      return { ctx: ctx, w: w, h: h };
+    }
+    function font(w) { return (w < 480 ? 11 : 12) + 'px "JetBrains Mono", monospace'; }
+    function arrow(ctx, x0, y0, x1, y1, color, lw, head) {
+      var dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy);
+      if (L < 0.5) return;
+      head = Math.min(head || 7, L * 0.6);
+      ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = lw || 1.5;
+      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1 - dx / L * head * 0.6, y1 - dy / L * head * 0.6); ctx.stroke();
+      var a = Math.atan2(dy, dx);
+      ctx.beginPath(); ctx.moveTo(x1, y1);
+      ctx.lineTo(x1 - head * Math.cos(a - 0.4), y1 - head * Math.sin(a - 0.4));
+      ctx.lineTo(x1 - head * Math.cos(a + 0.4), y1 - head * Math.sin(a + 0.4));
+      ctx.closePath(); ctx.fill();
+    }
+    function dot(ctx, x, y, r, color) { ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI); ctx.fill(); }
+    function alpha(ctx, a, fn) { var o = ctx.globalAlpha; ctx.globalAlpha = a; fn(); ctx.globalAlpha = o; }
+
+    // Animation loop: runs only while playing and on screen.
+    function makeLoop(el, tick, onState) {
+      var running = false, visible = true, raf = 0, last = 0;
+      function frame(ts) {
+        raf = 0;
+        if (!running) return;
+        if (!visible) { last = 0; return; }
+        var dt = last ? Math.min(0.05, (ts - last) / 1000) : 0;
+        last = ts;
+        if (tick(dt) === false) { running = false; last = 0; onState(false); return; }
+        raf = requestAnimationFrame(frame);
+      }
+      function kick() { if (running && visible && !raf) { last = 0; raf = requestAnimationFrame(frame); } }
+      if ("IntersectionObserver" in window) {
+        visible = false;
+        new IntersectionObserver(function (es) { visible = es[0].isIntersecting; kick(); }).observe(el);
+      }
+      return {
+        play: function () { running = true; onState(true); kick(); },
+        pause: function () { running = false; onState(false); },
+        running: function () { return running; }
+      };
+    }
+    function onRedraw(fn) {
+      window.addEventListener("themechange", fn);
+      var t = 0;
+      window.addEventListener("resize", function () { cancelAnimationFrame(t); t = requestAnimationFrame(fn); });
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(fn);
+    }
+
+    /* ---------------- Figure 1: boat on a river ---------------- */
+    (function () {
+      var canvas = document.getElementById("fig-boat-canvas");
+      if (!canvas) return;
+      var slider = document.getElementById("boat-phi"), out = document.getElementById("boat-phi-out");
+      var bConst = document.getElementById("boat-mode-const"), bAim = document.getElementById("boat-mode-aim");
+      var bPlay = document.getElementById("boat-play"), bReset = document.getElementById("boat-reset");
+      var status = document.getElementById("boat-status");
+      var V = 1.2, M = 1, K = 0.17; // K: drawing length (river widths) per unit speed
+      function vel(y) { return y <= 0 || y >= 1 ? 0 : 4 * V * y * (1 - y); }
+      var mode = "const", path = null, t = 0;
+
+      function compute() {
+        var phi = slider.value * Math.PI / 180, P = { t: [], x: [], y: [], ux: [], uy: [] };
+        if (mode === "const") {
+          var s = M * Math.sin(phi), c = M * Math.cos(phi), T = 1 / s, N = 400;
+          for (var i = 0; i <= N; i++) {
+            var tt = T * i / N;
+            P.t.push(tt); P.y.push(s * tt);
+            P.x.push(4 * V * (s * tt * tt / 2 - s * s * tt * tt * tt / 3) + c * tt);
+            P.ux.push(c); P.uy.push(s);
+          }
+          P.T = T; P.land = P.x[N];
+        } else {
+          var x = 0, y = 0, h = 0.002, tt2 = 0, maxx = 0;
+          var f = function (px, py) { var dx = -px, dy = 1 - py, r = Math.hypot(dx, dy) || 1; return [vel(py) + M * dx / r, M * dy / r]; };
+          var k = 0;
+          while (Math.hypot(x, 1 - y) > 0.004 && tt2 < 20) {
+            if (k++ % 5 === 0) {
+              var r0 = Math.hypot(x, 1 - y) || 1;
+              P.t.push(tt2); P.x.push(x); P.y.push(y); P.ux.push(-M * x / r0); P.uy.push(M * (1 - y) / r0);
+            }
+            var k1 = f(x, y), k2 = f(x + h / 2 * k1[0], y + h / 2 * k1[1]), k3 = f(x + h / 2 * k2[0], y + h / 2 * k2[1]), k4 = f(x + h * k3[0], y + h * k3[1]);
+            x += h / 6 * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]); y += h / 6 * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]);
+            tt2 += h; maxx = Math.max(maxx, x);
+          }
+          P.t.push(tt2); P.x.push(0); P.y.push(1); P.ux.push(0); P.uy.push(M);
+          P.T = tt2; P.drift = maxx;
+        }
+        path = P;
+      }
+      function idx(tt) {
+        var a = path.t, lo = 0, hi = a.length - 1;
+        if (tt >= a[hi]) return hi;
+        while (hi - lo > 1) { var m = (lo + hi) >> 1; if (a[m] <= tt) lo = m; else hi = m; }
+        return lo;
+      }
+      function setStatus() {
+        if (mode === "const") {
+          var L = path.land, where;
+          if (Math.abs(L) < 0.005) where = "lands at B";
+          else if (L > 0) where = "lands " + L.toFixed(2) + " downstream of B";
+          else where = "lands " + (-L).toFixed(2) + " upstream of B";
+          status.textContent = "Heading " + slider.value + "°: crossing takes " + path.T.toFixed(2) + " and the boat " + where + ".";
+        } else {
+          status.textContent = "Aim at B (feedback): the boat drifts up to " + path.drift.toFixed(2) + " downstream and reaches B at time " + path.T.toFixed(2) + ".";
+        }
+      }
+
+      function draw() {
+        var F = fit(canvas); if (!F) return;
+        var ctx = F.ctx, w = F.w, h = F.h, C = colors(), narrow = w < 480;
+        var padT = narrow ? 22 : 30, padB = narrow ? 22 : 30;
+        var S = h - padT - padB, ox = w * 0.3;
+        function X(x) { return ox + x * S; }
+        function Y(y) { return h - padB - y * S; }
+        ctx.font = font(w); ctx.textBaseline = "middle";
+        // river
+        alpha(ctx, 0.07, function () { ctx.fillStyle = C.coral; ctx.fillRect(0, Y(1), w, S); });
+        ctx.strokeStyle = C.muted; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(0, Y(0)); ctx.lineTo(w, Y(0)); ctx.moveTo(0, Y(1)); ctx.lineTo(w, Y(1)); ctx.stroke();
+        // flow arrows
+        var rows = [0.12, 0.3, 0.5, 0.7, 0.88], step = 0.5;
+        for (var r = 0; r < rows.length; r++) {
+          var yy = rows[r], L = K * vel(yy) * S;
+          for (var xx = -2 + (r % 2) * 0.25; X(xx) < w + 10; xx += step) {
+            if (X(xx) < -10) continue;
+            alpha(ctx, 0.75, function () { arrow(ctx, X(xx) - L / 2, Y(yy), X(xx) + L / 2, Y(yy), C.faint, 1.2, 6); });
+          }
+        }
+        ctx.fillStyle = C.faint; ctx.textAlign = "left";
+        ctx.fillText("v(x)", 6, Y(0.5) - (narrow ? 11 : 14));
+        // A and B
+        dot(ctx, X(0), Y(0), 4, C.text); dot(ctx, X(0), Y(1), 4, C.gold);
+        ctx.textAlign = "center"; ctx.fillStyle = C.text;
+        ctx.fillText("A", X(0), Y(0) + padB / 2 + 1);
+        ctx.fillStyle = C.gold; ctx.fillText("B", X(0), Y(1) - padT / 2);
+        // planned path (dashed) and travelled part
+        var n = path.t.length, i, j = idx(t);
+        ctx.setLineDash([4, 4]); ctx.strokeStyle = C.faint; ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        for (i = 0; i < n; i++) { if (i) ctx.lineTo(X(path.x[i]), Y(path.y[i])); else ctx.moveTo(X(path.x[i]), Y(path.y[i])); }
+        ctx.stroke(); ctx.setLineDash([]);
+        ctx.strokeStyle = C.coral; ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        for (i = 0; i <= j; i++) { if (i) ctx.lineTo(X(path.x[i]), Y(path.y[i])); else ctx.moveTo(X(path.x[i]), Y(path.y[i])); }
+        ctx.stroke();
+        // landing mark (constant heading)
+        if (mode === "const") {
+          var lx = X(path.land);
+          if (lx > 4 && lx < w - 4) {
+            ctx.strokeStyle = C.coral; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(lx, Y(1) - 6); ctx.lineTo(lx, Y(1) + 6); ctx.stroke();
+            if (Math.abs(path.land) > 0.12) { ctx.fillStyle = C.coral; ctx.textAlign = "center"; ctx.fillText("lands", lx, Y(1) - padT / 2); }
+          } else if (lx >= w - 4) {
+            ctx.fillStyle = C.coral; ctx.textAlign = "right"; ctx.fillText("lands off the picture \u2192", w - 6, Y(1) - padT / 2);
+          }
+        }
+        // boat, velocity set, arrows
+        var bx = path.x[j], by = path.y[j], ux = path.ux[j], uy = path.uy[j], vv = vel(by);
+        var cx = X(bx + K * vv), cy = Y(by), R = K * M * S;
+        alpha(ctx, 0.16, function () { ctx.fillStyle = C.gold; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 2 * Math.PI); ctx.fill(); });
+        ctx.strokeStyle = C.gold; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 2 * Math.PI); ctx.stroke();
+        arrow(ctx, X(bx), Y(by), cx, cy, C.muted, 1.4, 6);
+        arrow(ctx, cx, cy, cx + K * ux * S, cy - K * uy * S, C.gold, 1.8, 7);
+        arrow(ctx, X(bx), Y(by), cx + K * ux * S, cy - K * uy * S, C.coral, 2, 8);
+        ctx.fillStyle = C.gold; ctx.textAlign = "left";
+        ctx.fillText("F(x)", cx + R * 0.72 + 4, cy - R * 0.72 - 4);
+        dot(ctx, X(bx), Y(by), 4.5, C.text);
+        ctx.fillStyle = C.muted; ctx.textAlign = "right";
+        ctx.fillText("t = " + path.t[j].toFixed(2), w - 6, h - padB / 2);
+      }
+      var loop = makeLoop(canvas, function (dt) {
+        t += dt * 0.7;
+        if (t >= path.T) { t = path.T; draw(); return false; }
+        draw();
+      }, function (on) { bPlay.textContent = on ? "Pause" : "Play"; bPlay.classList.toggle("on", on); });
+
+      function restart(autoplay) {
+        compute(); setStatus();
+        t = (REDUCE && !autoplay) ? path.T : 0;
+        draw();
+        if (autoplay || !REDUCE) loop.play(); else loop.pause();
+      }
+      function setMode(m) {
+        mode = m;
+        bConst.classList.toggle("on", m === "const"); bAim.classList.toggle("on", m === "aim");
+        slider.disabled = m !== "const";
+        restart(loop.running());
+      }
+      slider.addEventListener("input", function () { out.textContent = slider.value + "\u00b0"; restart(false); });
+      bConst.addEventListener("click", function () { setMode("const"); });
+      bAim.addEventListener("click", function () { setMode("aim"); });
+      bPlay.addEventListener("click", function () {
+        if (loop.running()) { loop.pause(); return; }
+        if (t >= path.T) t = 0;
+        loop.play();
+      });
+      bReset.addEventListener("click", function () { loop.pause(); t = 0; draw(); });
+      onRedraw(draw);
+      compute(); setStatus();
+      t = REDUCE ? path.T : 0;
+      draw();
+      if (!REDUCE) loop.play();
+    })();
+
+    /* ---------------- Figure 2: fishery with constant effort ---------------- */
+    (function () {
+      var canvas = document.getElementById("fig-fish-canvas");
+      if (!canvas) return;
+      var slider = document.getElementById("fish-u"), out = document.getElementById("fish-u-out");
+      var bPlay = document.getElementById("fish-play"), bReset = document.getElementById("fish-reset");
+      var status = document.getElementById("fish-status");
+      var A = 1, MM = 1, B = 1, TMAX = 12, H = 0.02, X0 = [0.1, 0.55, 1.3];
+      var curves = null, t = 0;
+      function compute() {
+        var u = +slider.value;
+        var f = function (x) { return A * x * (MM - x) - B * x * u; };
+        curves = X0.map(function (x0) {
+          var xs = [x0], x = x0;
+          for (var k = 0; k < Math.round(TMAX / H); k++) {
+            var k1 = f(x), k2 = f(x + H / 2 * k1), k3 = f(x + H / 2 * k2), k4 = f(x + H * k3);
+            x += H / 6 * (k1 + 2 * k2 + 2 * k3 + k4); xs.push(x);
+          }
+          return xs;
+        });
+      }
+      function xstar(u) { return Math.max(0, MM - B * u / A); }
+      function setStatus() {
+        var u = +slider.value, xs = xstar(u);
+        if (xs > 0) status.textContent = "u = " + u.toFixed(2) + ": x(t) \u2192 x* = " + xs.toFixed(2) + ", long-run catch b\u00b7u\u00b7x* = " + (B * u * xs).toFixed(3) + ".";
+        else status.textContent = "u = " + u.toFixed(2) + ": bu \u2265 \u03b1M, so x(t) \u2192 0 and the fishery collapses.";
+      }
+      function axes(ctx, C, x0, y0, x1, y1) {
+        ctx.strokeStyle = C.muted; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x0, y1); ctx.moveTo(x0, y1); ctx.lineTo(x1, y1); ctx.stroke();
+      }
+      function draw() {
+        var F = fit(canvas); if (!F) return;
+        var ctx = F.ctx, w = F.w, h = F.h, C = colors(), u = +slider.value, narrow = w < 480;
+        var stacked = h / w > 0.8;
+        ctx.font = font(w); ctx.textBaseline = "middle";
+        var L, R; // panel rects {x0,y0,x1,y1}
+        if (stacked) {
+          L = { x0: 40, y0: 24, x1: w - 24, y1: h * 0.52 };
+          R = { x0: 40, y0: h * 0.62, x1: w - 24, y1: h - 30 };
+        } else {
+          L = { x0: 46, y0: 28, x1: w * 0.58, y1: h - 34 };
+          R = { x0: w * 0.66 + 10, y0: 28, x1: w - 24, y1: h - 34 };
+        }
+        // ---- left: x(t)
+        var XM = 1.4;
+        function lx(tt) { return L.x0 + (L.x1 - L.x0) * tt / TMAX; }
+        function ly(x) { return L.y1 - (L.y1 - L.y0) * Math.min(x, XM) / XM; }
+        axes(ctx, C, L.x0, L.y0, L.x1, L.y1);
+        ctx.fillStyle = C.faint; ctx.textAlign = "right";
+        [0, 0.5, 1].forEach(function (v) { ctx.fillText(v === 1 ? "M" : String(v), L.x0 - 6, ly(v)); });
+        ctx.strokeStyle = C.borderSoft; ctx.setLineDash([2, 4]);
+        ctx.beginPath(); ctx.moveTo(L.x0, ly(1)); ctx.lineTo(L.x1, ly(1)); ctx.stroke(); ctx.setLineDash([]);
+        ctx.textAlign = "center";
+        [0, 4, 8, 12].forEach(function (v) { ctx.fillText(String(v), lx(v), L.y1 + 12); });
+        ctx.fillStyle = C.muted; ctx.textAlign = "left"; ctx.fillText("t", L.x1 + 8, L.y1);
+        ctx.textAlign = "left"; ctx.fillText("x(t)", L.x0 + 6, L.y0 - 12);
+        var xs = xstar(u);
+        ctx.strokeStyle = C.gold; ctx.lineWidth = 1.5; ctx.setLineDash([6, 4]);
+        ctx.beginPath(); ctx.moveTo(L.x0, ly(xs)); ctx.lineTo(L.x1, ly(xs)); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = C.gold; ctx.textAlign = "right";
+        var lab = narrow ? "x*" : "x* = M \u2212 bu/\u03b1";
+        ctx.fillText(lab, L.x1, ly(xs) + (xs > 1.15 ? 12 : -10));
+        var n = Math.min(curves[0].length - 1, Math.round(t / H));
+        curves.forEach(function (xsArr) {
+          ctx.strokeStyle = C.coral; ctx.lineWidth = 2;
+          ctx.beginPath();
+          for (var k = 0; k <= n; k++) { var px = lx(k * H), py = ly(xsArr[k]); if (k) ctx.lineTo(px, py); else ctx.moveTo(px, py); }
+          ctx.stroke();
+          dot(ctx, lx(n * H), ly(xsArr[n]), 3.5, C.coral);
+        });
+        // ---- right: long-run catch vs effort
+        var YM = 0.3;
+        function rx(v) { return R.x0 + (R.x1 - R.x0) * v; }
+        function ry(c) { return R.y1 - (R.y1 - R.y0) * c / YM; }
+        axes(ctx, C, R.x0, R.y0, R.x1, R.y1);
+        ctx.fillStyle = C.faint; ctx.textAlign = "center";
+        [0, 0.5, 1].forEach(function (v) { ctx.fillText(String(v), rx(v), R.y1 + 12); });
+        ctx.textAlign = "right";
+        [0, 0.25].forEach(function (v) { ctx.fillText(String(v), R.x0 - 6, ry(v)); });
+        ctx.fillStyle = C.muted; ctx.textAlign = "left"; ctx.fillText("u", R.x1 + 8, R.y1);
+        ctx.textAlign = "left"; ctx.fillText(narrow ? "b u x*" : "long-run catch b u x*", R.x0 + 6, R.y0 - 12);
+        ctx.strokeStyle = C.text2; ctx.lineWidth = 1.8; ctx.beginPath();
+        for (var k = 0; k <= 100; k++) { var v = k / 100, c = B * v * xstar(v); if (k) ctx.lineTo(rx(v), ry(c)); else ctx.moveTo(rx(v), ry(c)); }
+        ctx.stroke();
+        ctx.strokeStyle = C.borderSoft; ctx.setLineDash([2, 4]);
+        ctx.beginPath(); ctx.moveTo(rx(0.5), R.y1); ctx.lineTo(rx(0.5), ry(0.25)); ctx.stroke(); ctx.setLineDash([]);
+        ctx.strokeStyle = C.gold; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(rx(u), R.y1); ctx.lineTo(rx(u), ry(B * u * xs)); ctx.stroke();
+        dot(ctx, rx(u), ry(B * u * xs), 5, C.gold);
+      }
+      var loop = makeLoop(canvas, function (dt) {
+        t += dt * 3;
+        if (t >= TMAX) { t = TMAX; draw(); return false; }
+        draw();
+      }, function (on) { bPlay.textContent = on ? "Pause" : "Play"; bPlay.classList.toggle("on", on); });
+      slider.addEventListener("input", function () {
+        out.textContent = (+slider.value).toFixed(2);
+        compute(); setStatus();
+        if (REDUCE && !loop.running()) { t = TMAX; draw(); } else { t = 0; draw(); loop.play(); }
+      });
+      bPlay.addEventListener("click", function () {
+        if (loop.running()) { loop.pause(); return; }
+        if (t >= TMAX) t = 0;
+        loop.play();
+      });
+      bReset.addEventListener("click", function () { loop.pause(); t = 0; draw(); });
+      onRedraw(draw);
+      compute(); setStatus();
+      t = REDUCE ? TMAX : 0;
+      draw();
+      if (!REDUCE) loop.play();
+    })();
+
+    /* ---------------- Figure 3: rocket railroad car ---------------- */
+    (function () {
+      var canvas = document.getElementById("fig-rocket-canvas");
+      if (!canvas) return;
+      var slider = document.getElementById("rocket-tau"), out = document.getElementById("rocket-tau-out");
+      var bPlay = document.getElementById("rocket-play"), bReset = document.getElementById("rocket-reset");
+      var status = document.getElementById("rocket-status");
+      var X0 = 2.25, XMIN = -2.6, XMAX = 2.9, YMIN = -2.3, YMAX = 0.5;
+      var t = 0;
+      function tau() { return +slider.value; }
+      function state(tt) {
+        var s = tau();
+        if (tt <= s) return { x: X0 - tt * tt / 2, y: -tt, u: -1 };
+        var r = Math.min(tt, 2 * s) - s;
+        return { x: X0 - s * s / 2 - s * r + r * r / 2, y: -s + r, u: tt >= 2 * s ? 0 : 1 };
+      }
+      function setStatus() {
+        var s = tau(), xf = X0 - s * s;
+        if (Math.abs(xf) < 1e-9) status.textContent = "Switch at \u03c4 = " + s.toFixed(2) + " = \u221ax\u2080: the car comes to rest exactly at the origin at time " + (2 * s).toFixed(2) + ".";
+        else status.textContent = "Switch at \u03c4 = " + s.toFixed(2) + ": the car comes to rest at x = " + xf.toFixed(2) + " at time " + (2 * s).toFixed(2) + ", " + (xf > 0 ? "short of" : "past") + " the origin.";
+      }
+      function draw() {
+        var F = fit(canvas); if (!F) return;
+        var ctx = F.ctx, w = F.w, h = F.h, C = colors(), narrow = w < 480;
+        ctx.font = font(w); ctx.textBaseline = "middle";
+        var trackH = Math.max(62, h * 0.27), padX = 14;
+        function X(x) { return padX + (w - 2 * padX) * (x - XMIN) / (XMAX - XMIN); }
+        var p0 = trackH + 22, p1 = h - 14;
+        function Y(y) { return p1 - (p1 - p0) * (y - YMIN) / (YMAX - YMIN); }
+        var s = tau(), T = 2 * s, cur = state(Math.min(t, T));
+        // ---- track
+        var ty = trackH - 16;
+        ctx.strokeStyle = C.muted; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(padX, ty); ctx.lineTo(w - padX, ty); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(X(0), ty); ctx.lineTo(X(0), ty + 7); ctx.stroke();
+        ctx.fillStyle = C.text2; ctx.textAlign = "center"; ctx.fillText("0", X(0), ty + 15);
+        ctx.fillStyle = C.faint; ctx.textAlign = "left"; ctx.fillText("x\u2080", X(X0) - 6, ty + 15);
+        ctx.beginPath(); ctx.moveTo(X(X0), ty); ctx.lineTo(X(X0), ty + 5); ctx.strokeStyle = C.faint; ctx.stroke();
+        var cw = Math.min(70, w * 0.13), ch = Math.max(12, cw * 0.22), cx = X(cur.x), wr = Math.max(5, cw * 0.1);
+        var cyTop = ty - 2 * wr - ch - 1;
+        ctx.strokeStyle = C.coral; ctx.lineWidth = 1.6;
+        alpha(ctx, 0.18, function () { ctx.fillStyle = C.coral; ctx.fillRect(cx - cw / 2, cyTop, cw, ch); });
+        ctx.strokeRect(cx - cw / 2, cyTop, cw, ch);
+        [-0.28, 0.28].forEach(function (o) {
+          ctx.strokeStyle = C.text2; ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.arc(cx + o * cw, ty - wr, wr, 0, 2 * Math.PI); ctx.stroke();
+          dot(ctx, cx + o * cw, ty - wr, wr * 0.5, C.text2);
+        });
+        // velocity arrow inside the body, thrust arrow beside it
+        var vs = (w - 2 * padX) / (XMAX - XMIN) * 0.22;
+        if (Math.abs(cur.y) > 0.02) arrow(ctx, cx, cyTop + ch / 2, cx + cur.y * vs, cyTop + ch / 2, C.text, 1.5, 6);
+        if (cur.u !== 0) {
+          var ax0 = cx + cur.u * (cw / 2 + 4), ax1 = ax0 + cur.u * Math.min(34, cw * 0.55);
+          arrow(ctx, ax0, cyTop + ch / 2, ax1, cyTop + ch / 2, C.gold, 2, 7);
+          ctx.fillStyle = C.gold; ctx.textAlign = "center";
+          ctx.fillText("u = " + (cur.u > 0 ? "+1" : "\u22121"), (ax0 + ax1) / 2, cyTop - 10);
+        }
+        ctx.fillStyle = C.muted; ctx.textAlign = "right";
+        ctx.fillText("t = " + Math.min(t, T).toFixed(2), w - padX, 12);
+        // ---- phase plane
+        ctx.strokeStyle = C.border; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(padX, Y(0)); ctx.lineTo(w - padX, Y(0)); ctx.moveTo(X(0), Y(YMAX)); ctx.lineTo(X(0), Y(YMIN)); ctx.stroke();
+        ctx.fillStyle = C.faint; ctx.textAlign = "center";
+        [-2, -1, 1, 2].forEach(function (v) {
+          ctx.beginPath(); ctx.moveTo(X(v), Y(0) - 3); ctx.lineTo(X(v), Y(0) + 3); ctx.strokeStyle = C.border; ctx.stroke();
+          ctx.fillText(String(v), X(v), Y(0) - 11);
+        });
+        ctx.textAlign = "left";
+        [-2, -1].forEach(function (v) {
+          ctx.beginPath(); ctx.moveTo(X(0) - 3, Y(v)); ctx.lineTo(X(0) + 3, Y(v)); ctx.strokeStyle = C.border; ctx.stroke();
+          ctx.fillText(String(v), X(0) + 6, Y(v));
+        });
+        ctx.fillStyle = C.muted;
+        ctx.textAlign = "right"; ctx.fillText("x", w - padX, Y(0) - 11);
+        ctx.textAlign = "left"; ctx.fillText("y = \u1e8b", X(0) + 6, Y(YMAX) + 2);
+        // target
+        ctx.strokeStyle = C.gold; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(X(0), Y(0), 7, 0, 2 * Math.PI); ctx.stroke();
+        // planned trajectory (dashed) and travelled part
+        var N = 200, k, st;
+        ctx.setLineDash([4, 4]); ctx.strokeStyle = C.faint; ctx.lineWidth = 1.2; ctx.beginPath();
+        for (k = 0; k <= N; k++) { st = state(T * k / N); if (k) ctx.lineTo(X(st.x), Y(st.y)); else ctx.moveTo(X(st.x), Y(st.y)); }
+        ctx.stroke(); ctx.setLineDash([]);
+        var tc = Math.min(t, T);
+        ctx.strokeStyle = C.coral; ctx.lineWidth = 2.2; ctx.beginPath();
+        for (k = 0; k <= N; k++) { st = state(tc * k / N); if (k) ctx.lineTo(X(st.x), Y(st.y)); else ctx.moveTo(X(st.x), Y(st.y)); }
+        ctx.stroke();
+        var sw = state(s);
+        dot(ctx, X(sw.x), Y(sw.y), 4.5, C.gold);
+        ctx.fillStyle = C.gold; ctx.textAlign = sw.x > 0 ? "left" : "right";
+        ctx.fillText("switch", X(sw.x) + (sw.x > 0 ? 9 : -9), Y(sw.y) + 2);
+        if (!narrow) {
+          var a1 = state(s * 0.55), a2 = state(s * 1.5);
+          ctx.fillStyle = C.faint; ctx.textAlign = "left";
+          ctx.fillText("u = \u22121", X(a1.x) + 10, Y(a1.y));
+          ctx.textAlign = "right"; ctx.fillText("u = +1", X(a2.x) - 10, Y(a2.y));
+        }
+        dot(ctx, X(X0), Y(0), 3.5, C.text2);
+        ctx.fillStyle = C.text2; ctx.textAlign = "left"; ctx.fillText("z\u2080", X(X0) + 7, Y(0) + 11);
+        dot(ctx, X(cur.x), Y(cur.y), 5, C.coral);
+      }
+      var loop = makeLoop(canvas, function (dt) {
+        t += dt * 1.1;
+        var T = 2 * tau();
+        if (t >= T) { t = T; draw(); return false; }
+        draw();
+      }, function (on) { bPlay.textContent = on ? "Pause" : "Play"; bPlay.classList.toggle("on", on); });
+      slider.addEventListener("input", function () {
+        out.textContent = (+slider.value).toFixed(2);
+        setStatus();
+        if (REDUCE && !loop.running()) { t = 2 * tau(); draw(); } else { t = 0; draw(); loop.play(); }
+      });
+      bPlay.addEventListener("click", function () {
+        if (loop.running()) { loop.pause(); return; }
+        if (t >= 2 * tau()) t = 0;
+        loop.play();
+      });
+      bReset.addEventListener("click", function () { loop.pause(); t = 0; draw(); });
+      onRedraw(draw);
+      setStatus();
+      t = REDUCE ? 2 * tau() : 0;
+      draw();
+      if (!REDUCE) loop.play();
+    })();
+  })();
+  </script>
+</body>
+</html>

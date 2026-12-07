@@ -329,7 +329,8 @@
     $("#nav-links").innerHTML = SECTIONS
       .filter((s) => s.nav && rendered.has(s.id))
       .map((s) => `<a href="#${s.id}" data-target="${s.id}">${s.nav}</a>`)
-      .join("");
+      .join("") +
+      list(S.navLinks, (l) => `<a href="${l.url}" class="nav-page">${l.text}<span aria-hidden="true">↗</span></a>`);
   }
 
   function renderFooter() {

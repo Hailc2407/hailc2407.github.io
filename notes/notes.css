@@ -1,0 +1,126 @@
+/* ==========================================================================
+   notes.css: extra styles for the Notes pages (list + posts).
+   Loaded after assets/css/style.css, so all colours and fonts come from there.
+   ========================================================================== */
+
+.notes-main {
+  width: 100%;
+  max-width: calc(var(--content-w) + 2 * var(--gutter));
+  margin: 0 auto;
+  padding: calc(var(--nav-h) + 48px) var(--gutter) 0;
+}
+
+/* The menu has no sidebar column on these pages */
+.notes-page .navbar-inner { grid-template-columns: auto minmax(0, 1fr) auto; padding: 0 24px; gap: 24px; }
+.notes-page .brand { justify-self: start; }
+
+.crumbs { margin-bottom: 14px; color: var(--faint); font-family: var(--mono); font-size: 12px; letter-spacing: 0.06em; }
+.crumbs a { color: var(--muted); }
+
+.notes-title { font-family: var(--display); font-size: clamp(32px, 5vw, 44px); font-weight: 600; letter-spacing: -0.025em; }
+.notes-intro { max-width: 640px; margin-top: 14px; color: var(--text-2); }
+
+/* ---------- List page ---------- */
+.series { padding: 44px 0 8px; border-top: 1px solid var(--border-soft); margin-top: 40px; }
+.series + .series { margin-top: 0; }
+.series-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 6px; }
+.series-head h2 { font-family: var(--display); font-size: 22px; font-weight: 600; letter-spacing: -0.015em; }
+.series-count { color: var(--faint); font-family: var(--mono); font-size: 12px; white-space: nowrap; }
+.series-desc { color: var(--muted); font-size: 14.5px; }
+
+.note-card {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 18px;
+  margin-top: 16px;
+  padding: 18px 20px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  color: inherit;
+  transition: border-color 0.2s, transform 0.2s;
+}
+.note-card:hover { border-color: var(--coral); transform: translateY(-2px); text-decoration: none; }
+.note-part { color: var(--coral); font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; line-height: 2; }
+.note-card h3 { color: var(--text); font-size: 17px; font-weight: 600; line-height: 1.45; }
+.note-card p { margin: 6px 0 8px; color: var(--text-2); font-size: 14.5px; }
+.note-meta { color: var(--faint); font-family: var(--mono); font-size: 12px; }
+.note-soon { margin-top: 14px; color: var(--faint); font-size: 14px; font-style: italic; }
+
+/* ---------- Post page ---------- */
+.post-meta { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 16px; color: var(--faint); font-family: var(--mono); font-size: 12.5px; }
+.post-meta .series-tag { color: var(--gold); }
+
+.post-body { margin-top: 36px; padding-top: 32px; border-top: 1px solid var(--border-soft); color: var(--text-2); font-size: 16.5px; line-height: 1.8; }
+.post-body h2 { margin: 40px 0 14px; color: var(--text); font-family: var(--display); font-size: 23px; font-weight: 600; letter-spacing: -0.015em; }
+.post-body strong { color: var(--text); }
+.post-body ul, .post-body ol { padding-left: 1.3em; margin: 0 0 1.1em; }
+.post-body li { margin-bottom: 0.4em; }
+.post-body .katex-display { margin: 1.2em 0; overflow-x: auto; overflow-y: hidden; padding: 4px 0; }
+/* KaTeX equation numbers (\tag) use class "tag", which style.css styles as a pill. Undo that here. */
+.post-body .katex .tag {
+  display: inline; gap: 0; padding: 0; border: 0; border-radius: 0; background: none;
+  color: var(--muted); font: inherit; letter-spacing: normal; line-height: inherit; text-transform: none;
+}
+
+.callout { margin: 24px 0; padding: 16px 20px; border-left: 2px solid var(--coral); border-radius: 0 12px 12px 0; background: var(--coral-soft); }
+.callout.gold { border-left-color: var(--gold); background: var(--gold-soft); }
+.callout p:last-child { margin-bottom: 0; }
+.callout-label { display: block; margin-bottom: 4px; color: var(--coral); font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
+.callout.gold .callout-label { color: var(--gold); }
+
+/* Interactive figure */
+.figure { margin: 28px 0; padding: 18px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
+.figure canvas { width: 100%; height: auto; aspect-ratio: 1 / 1; max-width: 420px; margin: 0 auto; border-radius: 10px; background: var(--bg); }
+.fig-ctrl { display: flex; align-items: center; gap: 12px; max-width: 420px; margin: 14px auto 0; font-family: var(--mono); font-size: 13px; }
+.fig-ctrl input { flex: 1; accent-color: var(--coral); }
+.fig-ctrl output { min-width: 64px; color: var(--coral); text-align: right; }
+.fig-status { max-width: 420px; margin: 8px auto 0; color: var(--muted); font-size: 13.5px; text-align: center; }
+.fig-caption { margin: 12px 0 0; color: var(--faint); font-size: 13px; text-align: center; }
+
+/* Wide figures (animations along a line, two panels side by side) */
+.figure canvas.wide { aspect-ratio: 16 / 9; max-width: 100%; }
+.figure.wide .fig-ctrl, .figure.wide .fig-status { max-width: 100%; }
+
+/* Buttons under a figure: Play / Pause / Reset */
+.fig-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 12px; }
+.fig-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 14px;
+  border: 1px solid var(--border); border-radius: 999px;
+  background: var(--surface-2); color: var(--text-2);
+  font-family: var(--mono); font-size: 12px; font-weight: 600;
+  cursor: pointer; transition: border-color 0.2s, color 0.2s;
+}
+.fig-btn:hover { border-color: var(--coral); color: var(--text); }
+.fig-btn.on { border-color: var(--coral); color: var(--coral); }
+
+/* Theorem-like blocks */
+.thm { margin: 24px 0; padding: 16px 20px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+.thm-label { display: block; margin-bottom: 6px; color: var(--gold); font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
+.thm p:last-child { margin-bottom: 0; }
+
+/* Source line at the top of a note */
+.post-source { margin: 0 0 24px; padding: 2px 0 2px 14px; border-left: 2px solid var(--border); color: var(--muted); font-size: 14.5px; }
+
+.refs { font-size: 14.5px; }
+
+.post-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 48px; }
+.post-nav a, .post-nav span { padding: 14px 18px; border: 1px solid var(--border); border-radius: 12px; color: var(--text-2); font-size: 14.5px; }
+.post-nav a:hover { border-color: var(--coral); color: var(--text); text-decoration: none; }
+.post-nav small { display: block; color: var(--faint); font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }
+.post-nav .next { text-align: right; grid-column: 2; }
+.post-nav span { color: var(--faint); border-style: dashed; }
+
+@media (max-width: 1100px) {
+  .notes-page .navbar-inner { grid-template-columns: minmax(0, 1fr) auto; padding: 0 16px 0 24px; }
+}
+
+@media (max-width: 720px) {
+  .notes-main { padding-top: calc(var(--nav-h) + 32px); }
+  .note-card { grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 16px; }
+  .post-body { font-size: 16px; }
+  .figure { padding: 12px; }
+  .post-nav { grid-template-columns: minmax(0, 1fr); }
+  .post-nav .next { grid-column: 1; }
+}

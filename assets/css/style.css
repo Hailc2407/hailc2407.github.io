@@ -172,6 +172,8 @@ mark { background: none; color: var(--gold); font-weight: 600; }
 .nav-links a:hover { color: var(--text); text-decoration: none; }
 .nav-links a.is-active { color: var(--coral); }
 .nav-links a.is-active::after { transform: scaleX(1); }
+/* Menu items that open another page (e.g. Notes) */
+.nav-links a.nav-page span { margin-left: 3px; color: var(--coral); font-size: 0.85em; }
 
 .nav-tools { display: flex; align-items: center; gap: 10px; }
 
@@ -725,6 +727,12 @@ mark { background: none; color: var(--gold); font-weight: 600; }
 .hopf-presets sub { font-size: 0.75em; }
 .hopf-status { min-height: 1.6em; margin: 8px auto 0; color: var(--text-2); font-size: 13.5px; text-align: center; }
 .hopf-status b { color: var(--gold); font-family: var(--mono); font-weight: 700; }
+.hopf-presets button[aria-pressed="true"] { border-color: var(--coral); color: var(--coral); }
+.gr-phase { cursor: crosshair; }
+.dg.dsm { max-width: 560px; }
+.dg.mid { max-width: 380px; }
+.dg .dsm-bar { fill: var(--muted); opacity: 0.45; }
+.dg .dsm-bar.peak { fill: var(--coral); opacity: 0.9; }
 
 /* ---------- Flows (interest & algorithm diagrams) ---------- */
 .flow { display: flex; align-items: flex-start; justify-content: center; padding: 18px 0 4px; }

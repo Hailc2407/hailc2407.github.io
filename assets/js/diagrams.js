@@ -66,6 +66,8 @@
     boat: '<path d="M3.5 20h25l-4.5 6.5H8z"/><path d="M15.5 20V4.5l9 11.5h-9"/>',
     net: '<path d="M5 6h22l-3 9a8 8 0 0 1-16 0z"/><path d="M7 11h18M9.5 17h13M12 6l2 16M20 6l-2 16M16 6v17"/>',
     mpa: '<circle cx="16" cy="16" r="11.5" stroke-dasharray="3 2.6"/><path d="M16 9.5c2.6 1.4 4.6 1.6 6 1.6 0 5.6-2.3 9-6 10.9-3.7-1.9-6-5.3-6-10.9 1.4 0 3.4-.2 6-1.6z"/>',
+    golden: '<path d="M5 23 27 9" stroke-dasharray="1.8 2.2" opacity=".6"/><circle class="dot" cx="5" cy="23" r="2.2"/><circle class="hole" cx="27" cy="9" r="2.4"/><circle class="dot" cx="13.4" cy="17.7" r="3.1"/>',
+    halfspace: '<path d="M4 28 28 4"/><path d="M10 22 6 18M16 16l-4-4M22 10l-4-4" opacity=".45"/><path d="M26 23 18.5 15.5" stroke-dasharray="1.8 2.2"/><circle class="dot" cx="26" cy="23" r="1.9"/><circle class="dot" cx="17.5" cy="14.5" r="2.4"/>',
   };
 
   const icon = (name) => `<svg viewBox="0 0 32 32" aria-hidden="true">${ICONS[name] || ""}</svg>`;
@@ -839,6 +841,477 @@
     animateIterates(el.querySelector(".iter-svg"), minNormIterates());
   }
 
+  /* ======================================================================
+     Method panel 3: relaxed golden-ratio extragradient method (Algorithm 1
+     of the manuscript submitted to Optimization). Notation follows the
+     paper: w_k, y_k, x_k, lambda_k, theta, the dual solution set S^D.
+     ====================================================================== */
+
+  // Primal vs dual solutions for C = [-1, 1], F(x) = x^2 (Section 1 of the paper).
+  function dualSVG() {
+    const X = (x) => 150 + 112 * x;
+    const Y = (f) => 128 - 92 * f;
+    const curve = Array.from({ length: 41 }, (_, i) => {
+      const x = -1 + i / 20;
+      return `${i ? "L" : "M"}${X(x).toFixed(1)} ${Y(x * x).toFixed(1)}`;
+    }).join(" ");
+    // arrows of -F along C: the field pushes every point to the left, vanishing at 0
+    const arrows = [-0.75, -0.45, 0.45, 0.75, 0.95].map((x) => {
+      const len = 30 * x * x + 4;
+      return `<path class="line-2" d="M${X(x).toFixed(1)} 146h${(-len).toFixed(1)}" marker-end="url(#gr-ah)"/>`;
+    }).join("");
+    return `<svg class="dg mid" viewBox="0 0 300 196" role="img" aria-label="For F(x) = x squared on C = [-1, 1], the primal solutions are -1 and 0, a non-convex set, while the only dual solution is -1.">
+      <defs><marker id="gr-ah" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="fill-muted" d="M0 0 10 5 0 10z"/></marker></defs>
+      <path class="line" d="M${X(-1.25)} 128H${X(1.25)}M150 14V136"/>
+      <path class="line-coral" d="M${X(-1)} 128H${X(1)}" stroke-width="3.2"/>
+      <path class="line-coral" d="M${X(-1) + 5} 121h-5v14h5M${X(1) - 5} 121h5v14h-5"/>
+      <path class="line-text" d="${curve}"/>
+      <text x="${X(0.78)}" y="${Y(0.95)}" class="math sm" text-anchor="end">F(x) = x²</text>
+      ${arrows}
+      <text x="${X(1.05)}" y="150" class="t-faint" font-size="10">−F</text>
+      <text x="${X(1) + 2}" y="118" class="math sm t-coral">C</text>
+      <circle class="fill-coral" cx="${X(-1)}" cy="128" r="5.5"/>
+      <circle class="node gold" cx="${X(0)}" cy="128" r="5"/>
+      <text x="${X(-1)}" y="174" text-anchor="middle" class="t-coral">−1</text>
+      <text x="${X(-1)}" y="188" text-anchor="middle" class="t-faint" font-size="10">in S and Sᴰ</text>
+      <text x="${X(0)}" y="174" text-anchor="middle" class="t-gold">0</text>
+      <text x="${X(0)}" y="188" text-anchor="middle" class="t-faint" font-size="10">in S only</text>
+      <text x="${X(1)}" y="174" text-anchor="middle" class="t-faint">1</text>
+    </svg>`;
+  }
+
+  // A 2-D analogue of Example 4.2: C is the unit disk, u+ = (0, 1),
+  //   F(u) = g(u) (M(u - u+) - tau u+),  g(u) = 1 + c / (1 + |M(u - u+)|^2),
+  // with M = [[-al, ka], [-ka, be]]. Since al < tau/2, <F(u), u - u+> >= g (tau/2 - al)|u - u+|^2,
+  // so S^D = {u+}; but x = (1, 0), y = (-1, 0) give <F(y), x - y> > 0 > <F(x), x - y>,
+  // so F is not quasimonotone (hence neither pseudomonotone nor monotone).
+  const GP = { al: 0.2, ka: 0.15, be: 0.3, tau: 0.5, c: 0.5 };
+  const USOL = [0, 1];
+  const GR_PHI = (1 + Math.sqrt(5)) / 2;
+  const GR_TOL = 1e-6;
+
+  function grF(u) {
+    const h0 = u[0] - USOL[0], h1 = u[1] - USOL[1];
+    const m0 = -GP.al * h0 + GP.ka * h1, m1 = -GP.ka * h0 + GP.be * h1;
+    const g = 1 + GP.c / (1 + m0 * m0 + m1 * m1);
+    return [g * (m0 - GP.tau * USOL[0]), g * (m1 - GP.tau * USOL[1])];
+  }
+  const diskProj = (z) => {
+    const n = Math.hypot(z[0], z[1]);
+    return n <= 1 ? z : [z[0] / n, z[1] / n];
+  };
+  const residual = (x) => {
+    const f = grF(x), p = diskProj([x[0] - f[0], x[1] - f[1]]);
+    return Math.hypot(x[0] - p[0], x[1] - p[1]);
+  };
+
+  // Algorithm 1 with the parameters of Table 1 (lambda_1 = 1, a = 0.625, a_k, delta_k, xi_k).
+  function grRun(theta, start, maxIter = 400) {
+    const a = 0.625;
+    let x = start, wPrev = start, lam = 1;
+    const steps = [];
+    const R0 = residual(start);
+    for (let k = 1; k <= maxIter; k++) {
+      const ak = 0.3 / (k + 1) ** 0.25, dk = 1 + 1 / (k + 0.5) ** 1.5, xk = 0.075 / (k + 0.5) ** 2;
+      const odd = k % 2 === 1;
+      const w = odd ? [((theta - 1) / theta) * x[0] + wPrev[0] / theta, ((theta - 1) / theta) * x[1] + wPrev[1] / theta] : x;
+      const Fw = grF(w);
+      const y = diskProj([w[0] - lam * Fw[0], w[1] - lam * Fw[1]]);
+      const Fy = grF(y);
+      const dF = Math.hypot(Fw[0] - Fy[0], Fw[1] - Fy[1]);
+      const next = dF > 0 ? Math.min(((a + ak) * Math.hypot(w[0] - y[0], w[1] - y[1])) / dF, lam * dk + xk) : lam * dk + xk;
+      // projection of z = w - lam F(y) onto the half-space C_k = {z : <w - lam F(w) - y, z - y> <= 0}
+      const v = [w[0] - lam * Fw[0] - y[0], w[1] - lam * Fw[1] - y[1]];
+      const z = [w[0] - lam * Fy[0], w[1] - lam * Fy[1]];
+      const s = (z[0] - y[0]) * v[0] + (z[1] - y[1]) * v[1], vv = v[0] * v[0] + v[1] * v[1];
+      const xNew = s > 0 && vv > 0 ? [z[0] - (s / vv) * v[0], z[1] - (s / vv) * v[1]] : z;
+      const R = residual(xNew);
+      steps.push({ k, odd, xk: x, wPrev, w, y, x: xNew, lam, R });
+      wPrev = w;
+      x = xNew;
+      lam = next;
+      if (R <= GR_TOL) break;
+    }
+    return { R0, steps, lam };
+  }
+
+  function grResidualSVG() {
+    return `<svg class="dg gr-res" viewBox="0 0 300 240" role="img" aria-label="Natural residual of Algorithm 1 against the iteration count, on a logarithmic scale.">
+      <path class="line" d="M40 14V206H290"/>
+      <path class="line dash-s" d="M40 ${(14 + (7 / 8) * 192).toFixed(1)}H290"/>
+      <text x="286" y="${(14 + (7 / 8) * 192 - 5).toFixed(1)}" text-anchor="end" class="t-faint" font-size="10">tolerance 10⁻⁶</text>
+      <text x="34" y="${(14 + (1 / 8) * 192 + 4).toFixed(1)}" text-anchor="end" class="t-faint">10⁰</text>
+      <text x="34" y="${(14 + (4 / 8) * 192 + 4).toFixed(1)}" text-anchor="end" class="t-faint">10⁻³</text>
+      <text x="34" y="${(14 + (7 / 8) * 192 + 4).toFixed(1)}" text-anchor="end" class="t-faint">10⁻⁶</text>
+      <text x="44" y="12" class="math sm">R(x<tspan baseline-shift="sub" font-size="9">k</tspan>)</text>
+      <text x="294" y="236" class="math sm" text-anchor="end">k</text>
+      <g class="gr-ticks"></g>
+      <path class="line-2 dash gr-ref" d=""/>
+      <path class="line-coral gr-cur" d=""/>
+      <g class="gr-dots"></g>
+      <text class="t-faint halo gr-ref-label" font-size="10"></text>
+    </svg>`;
+  }
+
+  function initGoldenDynamics(root) {
+    const canvas = root.querySelector(".gr-phase");
+    const ctx = canvas.getContext("2d");
+    const input = root.querySelector(".gr-ctrl input");
+    const output = root.querySelector(".gr-ctrl output");
+    const status = root.querySelector(".gr-status");
+    const svg = root.querySelector(".gr-res");
+    const STEP = 420, HOLD = 2600, DOM = 1.25;
+    let theta = parseFloat(input.value), start = [-0.85, -0.35];
+    let run = null, ref = null, shown = 0, size = 0, pad = 0, timer = 0, running = false, C = {};
+
+    const readColors = () => {
+      C = { border: css("--border"), faint: css("--faint"), coral: css("--coral"), coralSoft: css("--coral-soft"), gold: css("--gold"), text: css("--text-2"), bg: css("--bg") };
+    };
+    const X = (u) => pad + ((u + DOM) / (2 * DOM)) * (size - 2 * pad);
+    const Y = (u) => size - pad - ((u + DOM) / (2 * DOM)) * (size - 2 * pad);
+    const dot = (p, r, fill, stroke) => {
+      ctx.beginPath();
+      ctx.arc(X(p[0]), Y(p[1]), r, 0, Math.PI * 2);
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.stroke(); }
+    };
+
+    function drawPhase() {
+      if (!size || !run) return;
+      ctx.clearRect(0, 0, size, size);
+      const r = X(1) - X(0);
+
+      // feasible set C: the unit disk
+      ctx.beginPath();
+      ctx.arc(X(0), Y(0), r, 0, Math.PI * 2);
+      ctx.fillStyle = C.coralSoft; ctx.fill();
+      ctx.lineWidth = 1.4; ctx.strokeStyle = C.coral; ctx.globalAlpha = 0.7; ctx.stroke(); ctx.globalAlpha = 1;
+      ctx.fillStyle = C.coral;
+      ctx.font = `italic 15px ${css("--serif")}`;
+      ctx.fillText("C", X(-0.86), Y(-0.86));
+
+      // direction field of -F
+      const n = 11, len = ((size - 2 * pad) / n) * 0.38;
+      ctx.globalAlpha = 0.5;
+      ctx.strokeStyle = C.faint; ctx.fillStyle = C.faint; ctx.lineWidth = 1;
+      for (let i = 0; i < n; i++) {
+        for (let j = 0; j < n; j++) {
+          const u = [-DOM + ((i + 0.5) * 2 * DOM) / n, -DOM + ((j + 0.5) * 2 * DOM) / n];
+          const f = grF(u), m = Math.hypot(f[0], f[1]) || 1;
+          const dx = (-f[0] / m) * len, dy = (f[1] / m) * len, px = X(u[0]), py = Y(u[1]);
+          ctx.beginPath(); ctx.moveTo(px - dx / 2, py - dy / 2); ctx.lineTo(px + dx / 2, py + dy / 2); ctx.stroke();
+          ctx.beginPath(); ctx.arc(px + dx / 2, py + dy / 2, 1.2, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      ctx.globalAlpha = 1;
+
+      // solution u+ (the unique dual solution)
+      ctx.lineWidth = 1.6;
+      dot(USOL, 8, null, C.text);
+      ctx.fillStyle = C.text;
+      ctx.font = `italic 14px ${css("--serif")}`;
+      ctx.fillText("u†", X(USOL[0]) + 11, Y(USOL[1]) - 8);
+
+      const steps = run.steps.slice(0, shown);
+      // earlier golden averages w_k (odd k), faint
+      ctx.lineWidth = 1.2;
+      ctx.globalAlpha = 0.45;
+      steps.slice(0, -1).forEach((s) => { if (s.odd) dot(s.w, 3, null, C.coral); });
+      ctx.globalAlpha = 1;
+
+      // the construction of the latest step
+      const cur = steps[steps.length - 1];
+      if (cur) {
+        if (cur.odd) {
+          ctx.setLineDash([3, 3]); ctx.strokeStyle = C.coral; ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.moveTo(X(cur.xk[0]), Y(cur.xk[1])); ctx.lineTo(X(cur.wPrev[0]), Y(cur.wPrev[1])); ctx.stroke();
+          ctx.setLineDash([]);
+          dot(cur.wPrev, 2.5, C.faint);
+        }
+        ctx.strokeStyle = C.coral; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(X(cur.w[0]), Y(cur.w[1])); ctx.lineTo(X(cur.y[0]), Y(cur.y[1])); ctx.stroke();
+        ctx.lineWidth = 1.6;
+        dot(cur.w, 4.5, C.bg, C.coral);
+        dot(cur.y, 3, C.coral);
+      }
+
+      // iterates x_k
+      const xs = [start, ...steps.map((s) => s.x)];
+      ctx.strokeStyle = C.gold; ctx.lineWidth = 1.6; ctx.lineJoin = "round"; ctx.globalAlpha = 0.85;
+      ctx.beginPath();
+      xs.forEach((p, i) => (i ? ctx.lineTo(X(p[0]), Y(p[1])) : ctx.moveTo(X(p[0]), Y(p[1]))));
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+      xs.forEach((p, i) => dot(p, i === xs.length - 1 ? 3.6 : i ? 2.3 : 3.4, C.gold));
+      ctx.fillStyle = C.gold;
+      ctx.font = `italic 13px ${css("--serif")}`;
+      ctx.font = `11px ${css("--mono")}`;
+      ctx.fillText("start", X(start[0]) + 7, Y(start[1]) + 14);
+    }
+
+    // residual plot: the run for the current theta and, for reference, theta = phi
+    function drawResidual() {
+      const n = run.steps.length, nRef = ref ? ref.steps.length : 0;
+      const kMax = Math.max(10, Math.ceil(Math.max(n, nRef) / 10) * 10);
+      const RX = (k) => 40 + (k / kMax) * 250;
+      const RY = (R) => 14 + ((1 - Math.log10(Math.max(R, 1e-7))) / 8) * 192;
+      const line = (r) => [`M${RX(0).toFixed(1)} ${RY(r.R0).toFixed(1)}`, ...r.steps.map((s) => `L${RX(s.k).toFixed(1)} ${RY(s.R).toFixed(1)}`)].join(" ");
+      const ticks = [];
+      for (let k = 0; k <= kMax; k += kMax <= 30 ? 5 : 10) ticks.push(`<path class="line" d="M${RX(k).toFixed(1)} 206v5"/><text x="${RX(k).toFixed(1)}" y="224" text-anchor="middle">${k}</text>`);
+      svg.querySelector(".gr-ticks").innerHTML = ticks.join("");
+      svg.querySelector(".gr-cur").setAttribute("d", line(run));
+      const refPath = svg.querySelector(".gr-ref"), refLabel = svg.querySelector(".gr-ref-label");
+      if (ref) {
+        refPath.setAttribute("d", line(ref));
+        const last = ref.steps[ref.steps.length - 1];
+        refLabel.setAttribute("x", (RX(last.k) - 4).toFixed(1));
+        refLabel.setAttribute("y", (RY(last.R) - 30).toFixed(1));
+        refLabel.setAttribute("text-anchor", "end");
+        refLabel.textContent = "θ = φ";
+      } else {
+        refPath.setAttribute("d", "");
+        refLabel.textContent = "";
+      }
+      const sk = run.steps.slice(0, shown);
+      svg.querySelector(".gr-dots").innerHTML = sk.length
+        ? `<circle class="fill-coral" cx="${RX(sk[sk.length - 1].k).toFixed(1)}" cy="${RY(sk[sk.length - 1].R).toFixed(1)}" r="3.5"/>`
+        : "";
+    }
+
+    function compute() {
+      run = grRun(theta, start);
+      ref = Math.abs(theta - GR_PHI) > 0.01 ? grRun(GR_PHI, start) : null;
+      output.textContent = theta.toFixed(3);
+      const n = run.steps.length, done = run.steps[n - 1].R <= GR_TOL;
+      const cmp = ref ? ` (θ = φ: ${ref.steps.length})` : "";
+      status.innerHTML = done
+        ? `<b>θ = ${theta.toFixed(3)}</b> · R(x<sub>k</sub>) ≤ 10⁻⁶ after <b>${n}</b> iterations${cmp}; final step size λ ≈ ${run.lam.toFixed(2)}, found without knowing L.`
+        : `<b>θ = ${theta.toFixed(3)}</b> · tolerance not reached in ${n} iterations.`;
+    }
+
+    function frame() {
+      drawPhase();
+      drawResidual();
+    }
+
+    function play() {
+      clearTimeout(timer);
+      if (!running) { shown = run.steps.length; frame(); return; }
+      shown = 0;
+      const tick = () => {
+        frame();
+        if (shown < run.steps.length) { shown += 1; timer = setTimeout(tick, STEP); }
+        else timer = setTimeout(play, HOLD);
+      };
+      tick();
+    }
+
+    function resize() {
+      const w = canvas.clientWidth;
+      if (!w) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      size = w;
+      pad = Math.round(w * 0.05);
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(w * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawPhase();
+    }
+
+    let pending = 0;
+    const restart = () => {
+      cancelAnimationFrame(pending);
+      pending = requestAnimationFrame(() => { compute(); play(); });
+    };
+    const setTheta = (value) => {
+      theta = Math.min(8, Math.max(1.1, value));
+      input.value = String(theta);
+      restart();
+    };
+    input.addEventListener("input", () => setTheta(parseFloat(input.value)));
+    root.querySelectorAll("[data-theta]").forEach((btn) => btn.addEventListener("click", () => setTheta(parseFloat(btn.dataset.theta))));
+    canvas.addEventListener("click", (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const u = [((e.clientX - rect.left - pad) / (size - 2 * pad)) * 2 * DOM - DOM, DOM - ((e.clientY - rect.top - pad) / (size - 2 * pad)) * 2 * DOM];
+      const p = diskProj(u);
+      if (Math.hypot(p[0] - USOL[0], p[1] - USOL[1]) < 0.05) return;
+      start = p;
+      restart();
+    });
+
+    readColors();
+    compute();
+    shown = run.steps.length;
+    resize();
+    drawResidual();
+    if ("ResizeObserver" in window) new ResizeObserver(resize).observe(canvas);
+    window.addEventListener("themechange", () => { readColors(); frame(); });
+    whenVisible(canvas, () => { running = true; play(); }, () => { running = false; clearTimeout(timer); shown = run.steps.length; frame(); });
+  }
+
+  // Example 4.3: aggregate hourly load of 300 Fluvius households (kWh), read from Figure 5 of the paper.
+  const DSM = {
+    measured: { label: "measured, 5 April", par: "1.545", peak: "307.61", bill: "966.81",
+      L: [83.46, 73.67, 61.54, 54.46, 55.09, 65.15, 72.01, 91.05, 99.32, 98.74, 97.43, 113.0, 117.36, 103.65, 98.97, 100.02, 108.07, 147.22, 156.96, 150.64, 133.44, 122.36, 126.23, 108.01] },
+    q: { label: "preferred schedule q", par: "1.447", peak: "290.73", bill: "956.21",
+      L: [85.18, 72.79, 65.53, 62.5, 60.51, 66.52, 84.93, 96.7, 96.3, 97.55, 100.21, 108.02, 113.43, 101.29, 96.35, 95.56, 102.14, 129.03, 146.94, 143.79, 139.79, 131.15, 131.28, 110.34] },
+    eq: { label: "equilibrium x†", par: "1.157", peak: "232.63", bill: "882.76",
+      L: [98.58, 96.15, 94.07, 92.89, 92.09, 94.5, 98.53, 100.42, 100.36, 100.55, 100.96, 102.17, 103.02, 101.13, 100.37, 100.25, 101.26, 105.64, 117.56, 115.05, 107.64, 106.03, 106.09, 102.53] },
+  };
+  const DSM_LREF = 2437.91 / 24;
+  const DX = (t) => 46 + (t * 404) / 24;
+  const DY = (L) => 196 - L;
+
+  function dsmSVG() {
+    const q = DSM.q.L;
+    const qLine = q.map((L, t) => `${t ? "L" : "M"}${DX(t).toFixed(1)} ${DY(L).toFixed(1)}H${DX(t + 1).toFixed(1)}`).join(" ");
+    const bars = DSM.eq.L.map((L, t) =>
+      `<rect class="dsm-bar${t === 18 || t === 19 ? " peak" : ""}" x="${(DX(t) + 2.6).toFixed(1)}" width="11.6" y="${DY(L).toFixed(1)}" height="${L.toFixed(1)}" rx="1.5"/>`
+    ).join("");
+    const yt = [0, 50, 100, 150].map((v) => `<text x="40" y="${DY(v) + 4}" text-anchor="end" class="t-faint">${v}</text><path class="line" d="M42 ${DY(v)}h4"/>`).join("");
+    const xt = [0, 3, 6, 9, 12, 15, 18, 21].map((t) => `<text x="${(DX(t) + 8.4).toFixed(1)}" y="212" text-anchor="middle" class="t-faint">${t}</text>`).join("");
+    return `<svg class="dg dsm" viewBox="0 0 460 226" role="img" aria-label="Hourly aggregate load of 300 households. At the equilibrium the evening peak from 18:00 to 20:00 is lowered and load moves to the night hours.">
+      <rect class="fill-coral-soft" x="${DX(18)}" y="22" width="${(DX(20) - DX(18)).toFixed(1)}" height="${DY(0) - 22}"/>
+      <text x="${((DX(18) + DX(20)) / 2).toFixed(1)}" y="18" text-anchor="middle" class="t-coral" font-size="10">peak tariff</text>
+      <path class="line" d="M46 22V${DY(0)}H450"/>
+      ${yt}${xt}
+      <text x="448" y="224" text-anchor="end" class="t-faint" font-size="10">hour</text>
+      <text x="50" y="16" class="t-faint" font-size="10">kWh</text>
+      <g class="dsm-bars">${bars}</g>
+      <path class="line dash-s" d="M46 ${DY(DSM_LREF).toFixed(1)}H450"/>
+      <text x="452" y="${(DY(DSM_LREF) + 3).toFixed(1)}" class="t-faint" font-size="9.5">avg</text>
+      <path class="line-gold dash" d="${qLine}" stroke-width="1.6"/>
+      <text x="${DX(22.2).toFixed(1)}" y="${(DY(q[22]) - 6).toFixed(1)}" text-anchor="middle" class="t-gold halo" font-size="11">q</text>
+    </svg>`;
+  }
+
+  function initDSM(root) {
+    const bars = Array.from(root.querySelectorAll(".dsm-bar"));
+    const buttons = Array.from(root.querySelectorAll("[data-profile]"));
+    const info = root.querySelector(".dsm-info");
+    let heights = DSM.eq.L.slice(), raf = 0;
+
+    const setBars = (Ls) => bars.forEach((b, t) => {
+      b.setAttribute("y", DY(Ls[t]).toFixed(1));
+      b.setAttribute("height", Math.max(0, Ls[t]).toFixed(1));
+    });
+
+    function show(key) {
+      const p = DSM[key];
+      buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.profile === key)));
+      info.innerHTML = `<b>${p.label}</b> · peak-to-average ratio <b>${p.par}</b> · 18:00–20:00 load ${p.peak} kWh · daily bill ${p.bill} EUR`;
+      cancelAnimationFrame(raf);
+      const from = heights.slice(), to = p.L;
+      if (motion.matches) { heights = to.slice(); setBars(heights); return; }
+      const t0 = performance.now(), dur = 650;
+      const stepFn = (now) => {
+        const s = Math.min(1, (now - t0) / dur), e = 1 - (1 - s) ** 3;
+        heights = from.map((h, i) => h + (to[i] - h) * e);
+        setBars(heights);
+        if (s < 1) raf = requestAnimationFrame(stepFn);
+      };
+      raf = requestAnimationFrame(stepFn);
+    }
+    buttons.forEach((b) => b.addEventListener("click", () => show(b.dataset.profile)));
+    show("eq");
+  }
+
+  // Iterations to reach R <= 1e-6 (Tables 2, 3 and 5 of the paper).
+  const BENCH = [
+    { name: "Ex. 4.1 · strongly pseudomonotone, n = 500", v: [236, 669, 491] },
+    { name: "Ex. 4.2 · Volterra in L²[0, 1], case a", v: [105, 301, 182] },
+    { name: "Ex. 4.3 · demand-side management, case a", v: [223, 290, 317] },
+  ];
+
+  function benchSVG() {
+    const W = (n) => (n / 700) * 300;
+    const tones = ["fill-coral", "fill-gold", "fill-muted"];
+    const rows = BENCH.map((b, g) => {
+      const y0 = 26 + g * 66;
+      return `<text x="0" y="${y0}" class="t-strong" font-size="11">${b.name}</text>` +
+        b.v.map((n, i) => {
+          const y = y0 + 8 + i * 15;
+          return `<rect class="${tones[i]} bench-bar" x="0" y="${y}" width="${W(n).toFixed(1)}" height="11" rx="2" opacity="${i ? 0.75 : 1}"/>` +
+            `<text x="${(W(n) + 6).toFixed(1)}" y="${y + 9.5}" class="${i ? "t-faint" : "t-coral"}" font-size="10.5">${n}</text>`;
+        }).join("");
+    }).join("");
+    return `<svg class="dg wide" viewBox="0 -4 420 242" role="img" aria-label="Iterations needed to reach the tolerance: the proposed algorithm needs 236, 105 and 223 iterations on the three examples, fewer than both compared methods.">
+      ${rows}
+      <rect class="fill-coral" x="0" y="222" width="10" height="10" rx="2"/><text x="15" y="231" font-size="10.5">Algorithm 1 (ours)</text>
+      <rect class="fill-gold" x="140" y="222" width="10" height="10" rx="2" opacity=".75"/><text x="155" y="231" font-size="10.5">Thong et al. 2025</text>
+      <rect class="fill-muted" x="280" y="222" width="10" height="10" rx="2" opacity=".75"/><text x="295" y="231" font-size="10.5">Thong 2025</text>
+    </svg>`;
+  }
+
+  function golden(el) {
+    const id = uid();
+    el.innerHTML = `
+      <div class="mp-row">
+        <div class="mp-title">Problem · primal vs dual solutions</div>
+        ${dualSVG()}
+        <div class="mp-formula">
+          <div>primal: find <i>u</i>† ∈ <i>C</i> with ⟨<i>Fu</i>†, <i>u</i> − <i>u</i>†⟩ ≥ 0 for all <i>u</i> ∈ <i>C</i> <span class="sep">→</span> <i>S</i> = {−1, 0}</div>
+          <div>dual: find <i>u</i>† ∈ <i>C</i> with ⟨<i>Fu</i>, <i>u</i> − <i>u</i>†⟩ ≥ 0 for all <i>u</i> ∈ <i>C</i> <span class="sep">→</span> <i>S</i>ᴰ = {−1}</div>
+        </div>
+        <p class="mp-caption">Without monotonicity the primal solution set can be non-convex, as here with <i>C</i> = [−1, 1] and <i>F</i>(<i>x</i>) = <i>x</i>². The dual set <i>S</i>ᴰ is always closed and convex, so the analysis targets <i>S</i>ᴰ, using a gap condition (C2) to identify its points and a weak-limit condition (C4) on <i>F</i>.</p>
+      </div>
+      <div class="mp-row">
+        <div class="mp-title">Algorithm 1 · one iteration</div>
+        ${flow([
+          { icon: "golden", label: "golden average", sub: "→ w<sub>k</sub>, odd k only", tone: "gold" },
+          { icon: "projection", label: "projection onto C", sub: "→ y<sub>k</sub>", tone: "coral" },
+          { icon: "halfspace", label: "half-space step", sub: "→ x<sub>k+1</sub>" },
+          { icon: "step", label: "adaptive step", sub: "→ λ<sub>k+1</sub>", tone: "paper" },
+        ], { cls: "algo" })}
+        <div class="mp-formula small">
+          <div><i>w<sub>k</sub></i> = <sup>θ−1</sup>⁄<sub>θ</sub> <i>x<sub>k</sub></i> + <sup>1</sup>⁄<sub>θ</sub> <i>w</i><sub>k−1</sub> (k odd), <i>w<sub>k</sub></i> = <i>x<sub>k</sub></i> (k even) <span class="sep">·</span> <i>y<sub>k</sub></i> = <i>P<sub>C</sub></i>(<i>w<sub>k</sub></i> − λ<sub>k</sub><i>Fw<sub>k</sub></i>)</div>
+          <div><i>x</i><sub>k+1</sub> = <i>P</i><sub><i>C<sub>k</sub></i></sub>(<i>w<sub>k</sub></i> − λ<sub>k</sub><i>Fy<sub>k</sub></i>) <span class="sep">·</span> λ<sub>k+1</sub> = min{(a + a<sub>k</sub>)‖<i>w<sub>k</sub></i> − <i>y<sub>k</sub></i>‖ / ‖<i>Fw<sub>k</sub></i> − <i>Fy<sub>k</sub></i>‖, λ<sub>k</sub>δ<sub>k</sub> + ξ<sub>k</sub>}</div>
+        </div>
+        <div class="mp-chips">
+          <span class="grp"><span class="k">needs no</span><span class="chip strike">monotonicity</span><span class="chip strike">pseudo- / quasimonotonicity</span><span class="chip strike">Lipschitz constant L</span></span>
+          <span class="grp"><span class="k">proves</span><span class="chip ok">weak convergence</span><span class="chip ok">R-linear rate</span></span>
+        </div>
+        <p class="mp-caption">Any θ &gt; 1 is allowed; θ = φ = (1 + √5)/2 is the classical golden ratio. Averaging only on odd steps keeps inertial effects from piling up. <i>C<sub>k</sub></i> is a half-space containing <i>S</i>ᴰ, so the second projection has a closed form. The R-linear rate holds under a residual error bound, which strong pseudomonotonicity implies but does not require.</p>
+      </div>
+      <div class="mp-row">
+        <div class="mp-title">Algorithm 1 live · a non-quasimonotone field on the disk</div>
+        <div class="hopf">
+          <figure><canvas class="hopf-phase gr-phase" role="img" aria-label="Iterates of Algorithm 1 in the unit disk converging to the solution u dagger; click to choose another starting point"></canvas><figcaption>iterates in C · click to restart</figcaption></figure>
+          <figure>${grResidualSVG()}<figcaption>natural residual, log scale</figcaption></figure>
+        </div>
+        <div class="hopf-ctrl gr-ctrl">
+          <label for="${id}-t">θ</label>
+          <input id="${id}-t" type="range" min="1.1" max="8" step="0.001" value="${GR_PHI.toFixed(3)}" aria-describedby="${id}-status">
+          <output for="${id}-t">${GR_PHI.toFixed(3)}</output>
+        </div>
+        <div class="hopf-presets" role="group" aria-label="Preset values of theta">
+          <button type="button" data-theta="1.2">θ = 1.2</button>
+          <button type="button" data-theta="${GR_PHI.toFixed(4)}">golden ratio φ</button>
+          <button type="button" data-theta="4">θ = 4 (paper)</button>
+        </div>
+        <p class="hopf-status gr-status" id="${id}-status" aria-live="polite"></p>
+        <p class="mp-caption">A two-dimensional analogue of Example 4.2: <span class="m">F(u) = g(u)(M(u − u†) − τu†)</span> on the unit disk with <span class="m">u† = (0, 1)</span>, <span class="m">M = [[−0.2, 0.15], [−0.15, 0.3]]</span>, τ = 0.5 and <span class="m">g(u) = 1 + 0.5/(1 + ‖M(u − u†)‖²)</span>. The points (1, 0) and (−1, 0) break the quasimonotone implication, yet <i>S</i>ᴰ = {<i>u</i>†}. Gold: iterates <i>x<sub>k</sub></i>; coral rings: golden averages <i>w<sub>k</sub></i>; coral dots: <i>y<sub>k</sub></i>. Parameters follow Table 1 of the paper. On this small example larger θ is slightly faster; the paper's benchmarks use θ = 4.</p>
+      </div>
+      <div class="mp-row">
+        <div class="mp-title">Example 4.3 · demand-side management, 300 households</div>
+        ${dsmSVG()}
+        <div class="hopf-presets dsm-toggle" role="group" aria-label="Load profile">
+          <button type="button" data-profile="measured">measured, 5 April</button>
+          <button type="button" data-profile="q">preferred q</button>
+          <button type="button" data-profile="eq">equilibrium x†</button>
+        </div>
+        <p class="hopf-status dsm-info" aria-live="polite"></p>
+        <p class="mp-caption">Households share one load-dependent price that jumps during 18:00–20:00, and each trades its bill against deviation from its preferred schedule <i>q</i>, built from Fluvius smart-meter data (April 2022). The game operator is not quasimonotone, yet the VI has a unique solution, which is the Nash equilibrium, and Algorithm 1 converges to it R-linearly. At equilibrium the peak-window load is about 20% below the preferred schedule, and the modelled daily bill is 8.69% below that of the measured schedule.</p>
+      </div>
+      <div class="mp-row">
+        <div class="mp-title">Numerical comparison · iterations to R ≤ 10⁻⁶</div>
+        ${benchSVG()}
+        <p class="mp-caption">Fewest iterations and lowest median CPU time (25 runs) in every case of the three examples. On Example 4.1 three further golden-ratio and relaxed methods were also compared and needed between 545 and 1534 iterations.</p>
+      </div>`;
+    initGoldenDynamics(el);
+    initDSM(el);
+  }
+
   // Freeze SVG (SMIL) animations for visitors who prefer reduced motion.
   function syncSMIL(root = document) {
     root.querySelectorAll("svg").forEach((svg) => {
@@ -849,5 +1322,5 @@
   }
   if (motion.addEventListener) motion.addEventListener("change", () => syncSMIL());
 
-  window.Diagrams = { flow, icon, monogram, heroField, heroLoop, syncSMIL, method: { fishery, svi } };
+  window.Diagrams = { flow, icon, monogram, heroField, heroLoop, syncSMIL, method: { fishery, svi, golden } };
 })();

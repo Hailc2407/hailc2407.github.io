@@ -1,0 +1,875 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Bolza Problem and the Pontryagin Maximum Principle | Notes | Le Canh Hai</title>
+  <meta name="description" content="Lecture notes on the Bolza problem: existence of trajectories and of optimal controls, needle variations, and the Pontryagin maximum principle applied to the linear pendulum.">
+  <meta name="author" content="Le Canh Hai">
+  <meta name="theme-color" content="#0b0e15">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="The Bolza Problem and the Pontryagin Maximum Principle">
+  <meta property="og:description" content="Lecture notes on the Bolza problem: existence of trajectories and of optimal controls, needle variations, and the Pontryagin maximum principle applied to the linear pendulum.">
+  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("theme");
+        if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <link rel="stylesheet" href="../notes.css">
+  <style>
+    @media (max-width: 600px) {
+      .figure canvas.wide.tall-sm { aspect-ratio: 4 / 3; }
+      .figure canvas.wide.square-sm { aspect-ratio: 1 / 1; }
+    }
+    .fig-ctrl + .fig-ctrl { margin-top: 8px; }
+  </style>
+</head>
+<body class="notes-page" data-root="../../" data-slug="pontryagin">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="progress" aria-hidden="true"></div>
+
+  <header class="navbar">
+    <div class="navbar-inner">
+      <a class="brand" href="../../">Le Canh Hai</a>
+      <nav class="nav-links" id="nav-links" aria-label="Site"></nav>
+      <div class="nav-tools">
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch theme">
+          <span class="thumb">
+            <svg class="i moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <svg class="i sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v2.2M12 20.3v2.2M4.6 4.6l1.5 1.5M17.9 17.9l1.5 1.5M1.5 12h2.2M20.3 12h2.2M4.6 19.4l1.5-1.5M17.9 6.1l1.5-1.5"/></svg>
+          </span>
+        </button>
+        <button class="menu-btn" id="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links">
+          <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="l1" d="M3 7h18"/><path class="l2" d="M3 12h18"/><path class="l3" d="M3 17h18"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="notes-main" id="main">
+    <article>
+      <p class="crumbs" id="crumbs"><a href="../">Notes</a></p>
+      <h1 class="notes-title" id="post-title">The Bolza Problem and the Pontryagin Maximum Principle</h1>
+      <div class="post-meta" id="post-meta"></div>
+
+      <div class="post-body">
+
+        <p class="post-source">Part 3 of my notes from the lectures <em>Introduction to Control Theory</em> by <a href='https://tnguye13.math.ncsu.edu/' target='_blank' rel='noopener'>Khai T. Nguyen</a> (North Carolina State University) at the <a href='https://viasm.edu.vn/en/hdkh/SWOPDT-2026' target='_blank' rel='noopener'>VIASM Summer School on Optimization and Decision Theory</a>, Quy Nhon, July 2026. This part covers Lecture 3.</p>
+
+        <p>The first two parts were about control systems $\dot x = f(x,u)$ with $u(t) \in U$, and in particular about linear systems $\dot x = Ax + Bu$: reachable sets, bang-bang controls and stabilization. This part follows Section 3 of the lecture notes. A cost is now attached to each control, and the two questions are whether an optimal control exists and which conditions it must satisfy.</p>
+
+        <h2>The Bolza problem</h2>
+
+        <p>Given an initial time $s$ and an initial state $y$, the <strong>Bolza problem</strong> is</p>
+        $$\text{minimize:}\quad J^{(s,y)}[u] \doteq \int_s^T L\big(x(t),u(t)\big)\,dt + \psi\big(x(T)\big), \qquad(3.1)$$
+        $$\text{subject to:}\quad \dot x = f(x,u), \qquad x(s) = y. \qquad(3.2)$$
+        <p>Here $L$ is the running cost and $\psi$ the terminal cost. The <strong>value function</strong> is</p>
+        $$V(s,y) \doteq \inf_{u \in \mathcal U_{ad}} J^{(s,y)}[u]. \qquad(3.3)$$
+        <p>Under standard assumptions $V$ is bounded and Lipschitz continuous, and it satisfies Bellman's Dynamic Programming Principle: writing $x(t;s,y,u)$ for the solution of (3.2) at time $t$, for every $\tau \in [s,T]$</p>
+        $$V(s,y) = \inf_{u(\cdot)\in\mathcal U_{ad}} \left\{ \int_s^\tau L\big(x(t;s,y,u),u(t)\big)\,dt + V\big(\tau, x(\tau;s,y,u)\big) \right\}.$$
+        <p>In words: an optimal strategy from $(s,y)$ runs until time $\tau$ and then continues optimally from wherever it is. From this principle one shows that $V$ is the unique viscosity solution of the Hamilton–Jacobi equation</p>
+        $$-V_t(t,x) - \min_{\omega\in U}\big\{ \nabla V(t,x)\cdot f(x,\omega) + L(x,\omega) \big\} = 0, \qquad V(T,x) = \psi(x).$$
+        <p>The lecture states these facts as background. The rest of the section reviews two things needed later for the study of conjugate points and of the singular set of $V$: the existence of optimal controls and the necessary conditions for optimality.</p>
+
+        <h2>Existence and uniqueness of trajectories</h2>
+
+        <p>Consider the system</p>
+        $$\dot x(t) = f(x,u), \qquad x(0) = x_0. \qquad(3.4)$$
+        <p>Admissible controls are only measurable in $t$, so the equation is read in integral form.</p>
+
+        <div class="thm"><span class="thm-label">Definition 3.1</span>
+          <p>A map $x:[0,T]\to\mathbb R^d$ is a <strong>trajectory</strong> of (3.4) if it is a Carathéodory solution, that is,
+          $$x(t) = x_0 + \int_0^t f\big(x(s),u(s)\big)\,ds, \qquad t \in [0,T].$$</p>
+        </div>
+
+        <p>The standing assumptions are:</p>
+        <ul>
+          <li><strong>(A1)</strong> The set $U \subset \mathbb R^m$ of control values is compact.</li>
+          <li><strong>(A2)</strong> $f$ is continuous on $\mathbb R^d\times U$, continuously differentiable in $x$, and $|f(x,u)| \le C_1$, $|D_x f(x,u)| \le C_2$ for all $x,u$.</li>
+        </ul>
+        <p>The bound on $f$ rules out blow-up in finite time, and the bound on $D_xf$ makes $f$ Lipschitz in $x$ uniformly in $u$, which gives uniqueness. Solutions are built with the contraction mapping theorem, in a version with a parameter.</p>
+
+        <div class="thm"><span class="thm-label">Theorem 3.2 (Banach contraction mapping theorem)</span>
+          <p>Let $Y$ be a Banach space, $\Lambda$ a metric space, and $\Phi:\Lambda\times Y\to Y$ continuous with, for some $\kappa &lt; 1$,
+          $$\|\Phi(\lambda,y_2) - \Phi(\lambda,y_1)\| \le \kappa\|y_2-y_1\| \quad\text{for all } \lambda, y_1, y_2. \qquad(3.5)$$
+          Then for each $\lambda$ there is a unique fixed point $y(\lambda) = \Phi(\lambda, y(\lambda))$, the map $\lambda\mapsto y(\lambda)$ is continuous, and for all $\lambda\in\Lambda$, $y \in Y$,
+          $$\|y - y(\lambda)\| \le \frac{1}{1-\kappa}\,\|y - \Phi(\lambda,y)\|. \qquad(3.6)$$</p>
+        </div>
+
+        <p>The fixed point is the limit of the iterates $y_{n+1} = \Phi(\lambda,y_n)$ with $y_0 = y$. Since $\|y_{n+1}-y_n\| \le \kappa^n\|y - \Phi(\lambda,y)\|$, the sequence is Cauchy, and summing the geometric series gives (3.6). Estimate (3.6) is the useful part: a point that is almost fixed is close to the fixed point. Applied with $y = y(\lambda_1)$ it gives $\|y(\lambda_1)-y(\lambda)\| \le \frac{1}{1-\kappa}\|\Phi(\lambda_1,y(\lambda_1)) - \Phi(\lambda,y(\lambda_1))\|$, hence continuity in $\lambda$. The same estimate is used again below for tangent vectors.</p>
+
+        <div class="thm"><span class="thm-label">Theorem 3.3 (Global existence and continuous dependence)</span>
+          <p>Assume (A1)–(A2). For every $u\in\mathcal U_{ad}$ the Cauchy problem (3.4) has a unique solution $y^{x_0,u}(\cdot)$ defined on $[0,T]$, and the map $u(\cdot)\mapsto y^{x_0,u}(\cdot)$ is continuous from $\mathbf L^1([0,T];U)$ into $\mathcal C^0([0,T];\mathbb R^d)$.</p>
+        </div>
+
+        <p><em>Proof idea.</em> Take $\Lambda = \mathbf L^1([0,T];U)$, $Y = \mathcal C^0([0,T];\mathbb R^d)$ and the Picard map</p>
+        $$\Phi^{x_0}(u,w)(t) = x_0 + \int_0^t f\big(w(s),u(s)\big)\,ds.$$
+        <p>Continuity in $u$: if $u_n\to u$ in $\mathbf L^1$, every subsequence has a further subsequence converging almost everywhere, and dominated convergence (everything is bounded) gives $\Phi^{x_0}(u_n,w)\to\Phi^{x_0}(u,w)$ uniformly. For the contraction, use the equivalent norm $\|w\|_\sharp = \max_t e^{-2C_2t}|w(t)|$. Then</p>
+        $$\big|\Phi^{x_0}(u,w_2)(t) - \Phi^{x_0}(u,w_1)(t)\big| \le C_2\int_0^t e^{2C_2 s}\,ds\;\|w_2-w_1\|_\sharp \le \frac{e^{2C_2t}}{2}\,\|w_2-w_1\|_\sharp,$$
+        <p>so $\|\Phi^{x_0}(u,w_2)-\Phi^{x_0}(u,w_1)\|_\sharp \le \frac12\|w_2-w_1\|_\sharp$, and Theorem 3.2 applies with $\kappa = 1/2$. $\square$</p>
+
+        <h2>The set of trajectories need not be closed</h2>
+
+        <p>For existence of optimal controls one wants to pass to the limit in a minimizing sequence. Suppose the trajectories $y^{x_0,u_n}$ converge uniformly to some $y(\cdot)$. The controls $u_n$ themselves may oscillate faster and faster and have no convergent subsequence in $\mathbf L^1$, and then $y$ need not be a trajectory at all.</p>
+
+        <div class="thm"><span class="thm-label">Example 3.1</span>
+          <p>Consider
+          $$\dot x(t) = u(t) \in U = \{-1,1\}, \qquad(3.8)$$
+          and for $n\ge1$ let $u_n(t) = 1$ on $\big]\tfrac{2k}{n},\tfrac{2k+1}{n}\big[$ and $u_n(t) = -1$ on $\big]\tfrac{2k+1}{n},\tfrac{2k+2}{n}\big[$. The trajectories $y^{0,u_n}$ converge uniformly to $x(t)\equiv0$, which is not a trajectory of (3.8).</p>
+        </div>
+
+        <p>Each $y^{0,u_n}$ is a zigzag between $0$ and $1/n$, so $\sup_t|y^{0,u_n}(t)| = 1/n$. But every trajectory of (3.8) has $|\dot x| = 1$ almost everywhere, and the limit has $\dot x = 0$. The value $0$ is the average of the velocities $\pm1$: it lies in the convex hull $[-1,1]$ of the velocity set, not in the set itself.</p>
+
+        <figure class="figure wide" id="fig-chatter">
+          <canvas class="wide tall-sm" id="fig-chatter-canvas" width="720" height="405" aria-label="Zigzag trajectories x_n of Example 3.1 converging uniformly to zero, with the chattering controls u_n below"></canvas>
+          <div class="fig-ctrl"><label for="fig-chatter-n">n</label><input type="range" id="fig-chatter-n" min="1" max="30" step="1" value="1"><output id="fig-chatter-out" for="fig-chatter-n">1</output></div>
+          <div class="fig-btns"><button class="fig-btn" type="button" id="fig-chatter-play">Play</button><button class="fig-btn" type="button" id="fig-chatter-reset">Reset</button></div>
+          <p class="fig-status" id="fig-chatter-status" aria-live="polite"></p>
+          <figcaption class="fig-caption">Example 3.1 on $[0,2]$. Top: the trajectory $y^{0,u_n}$ (exact, piecewise linear) and the limit $x\equiv0$. Bottom: the control $u_n$, which switches between $\pm1$ every $1/n$.</figcaption>
+        </figure>
+
+        <p>So closure needs an extra hypothesis. The lecture shows that convexity of the velocity sets is enough. The tool is to rewrite the control system as a differential inclusion.</p>
+
+        <h2>Multifunctions, selections and differential inclusions</h2>
+
+        <p>This part is measure-theoretic and I only record the main statements. Let $\mathcal K(\mathbb R^d)$ be the family of nonempty compact subsets of $\mathbb R^d$ and $B(V,r) = \{x : d(x,V) &lt; r\}$. The <strong>Hausdorff distance</strong> of $V_1,V_2\in\mathcal K(\mathbb R^d)$ is</p>
+        $$\begin{aligned} d_H(V_1,V_2) &amp;\doteq \inf\{r&gt;0 : V_1\subset B(V_2,r) \text{ and } V_2\subset B(V_1,r)\}\\ &amp;= \max\Big\{\max_{x\in V_1} d(x,V_2),\ \max_{x\in V_2} d(x,V_1)\Big\}, \end{aligned}$$
+        <p>and $(\mathcal K(\mathbb R^d), d_H)$ is a complete metric space.</p>
+
+        <div class="thm"><span class="thm-label">Definition 3.4</span>
+          <p>A map $x\mapsto F(x)\in\mathcal K(\mathbb R^d)$ is a <strong>multifunction</strong> (set-valued function). It is <strong>Hausdorff continuous</strong> if it is continuous into $(\mathcal K(\mathbb R^d),d_H)$.</p>
+        </div>
+
+        <div class="thm"><span class="thm-label">Theorem 3.5</span>
+          <p>If $U\subset\mathbb R^m$ is compact and $f:\mathbb R^d\times U\to\mathbb R^d$ is continuous, then $x\mapsto F(x) = \{f(x,u) : u\in U\}$ is Hausdorff continuous.</p>
+        </div>
+        <p>The proof is uniform continuity of $f$ on $\Omega\times U$ for a compact $\Omega$: if $|x-x'|\le\delta_\varepsilon$ then $|f(x,u)-f(x',u)|\le\varepsilon$ for every $u$, so each point $f(x,u)$ of $F(x)$ is within $\varepsilon$ of the point $f(x',u)$ of $F(x')$, and symmetrically.</p>
+
+        <p>With $F$ as above, $x(\cdot)$ is a trajectory of $\dot x = f(x,u)$ exactly when $\dot x(t) \in F(x(t))$ for a.e. $t$ and the control can be recovered measurably. To go from the inclusion back to a control, one needs a <strong>selection</strong>: a single-valued map with $f(x)\in F(x)$ for all $x$. At least it should be measurable. Sometimes it can be continuous:</p>
+        <ul>
+          <li><strong>Example 3.2.</strong> On the family $\mathcal K_c(\mathbb R^d)$ of nonempty compact convex sets, $m(V) = \operatorname{argmin}\{|x| : x\in V\}$, the point of $V$ closest to the origin, is a continuous selection.</li>
+          <li><strong>Example 3.3.</strong> The barycenter $b(V)$ of the neighbourhood $B(V,1)$ gives a selection that is Lipschitz for the Hausdorff distance: $|b(V)-b(V')|\le L\,d_H(V,V')$.</li>
+          <li><strong>Proposition 3.5.1.</strong> If $F:\mathbb R^d\to\mathcal K_c(\mathbb R^d)$ is Hausdorff continuous, then $x\mapsto m(F(x))$ and $x\mapsto b(F(x))$ are continuous selections.</li>
+          <li><strong>Example 3.4.</strong> Without convexity this can fail. The multifunction $F(x) = \{y\in\mathbb R^2 : |y|\le1,\ |y-x|\ge\tfrac13\}$ is continuous, but a continuous selection $f$ would map the closed unit ball into itself with $|f(x)-x|\ge\frac13$, that is, without a fixed point. Brouwer's theorem forbids this.</li>
+        </ul>
+
+        <p>For measurable selections the lecture uses the lexicographic order.</p>
+
+        <div class="thm"><span class="thm-label">Definition 3.6 (Lexicographic ordering)</span>
+          <p>For distinct $x,y\in\mathbb R^d$, write $x\prec y$ if for some $j$ one has $x_i = y_i$ for $i &lt; j$ and $x_j &lt; y_j$.</p>
+        </div>
+
+        <p><strong>Lemma 3.7.</strong> Every compact $K\subset\mathbb R^d$ has a unique first point $\xi$ for this order. It is found coordinate by coordinate: $\xi_1 = \min_{x\in K}\langle e_1,x\rangle$, $K_1 = \{x\in K : \langle e_1,x\rangle = \xi_1\}$, then minimize $\langle e_2,\cdot\rangle$ over $K_1$, and so on. The sets $K\supseteq K_1\supseteq\dots\supseteq K_d$ are compact and $K_d = \{\xi\}$.</p>
+
+        <div class="thm"><span class="thm-label">Lemma 3.8</span>
+          <p>Let $t\mapsto F(t)\subset\mathbb R^d$, $t\in[0,T]$, be a bounded multifunction with closed graph. Then for each $v\in\mathbb R^d$ the function $\varphi(t) = \min_{y\in F(t)}\langle v,y\rangle$ is lower semicontinuous.</p>
+        </div>
+        <p>(Take $t_k\to\tau$ realizing the $\liminf$, minimizers $y_k\in F(t_k)$, and a convergent subsequence $y_k\to\bar y$; the closed graph gives $\bar y\in F(\tau)$, so $\varphi(\tau)\le\langle v,\bar y\rangle = \liminf\varphi$.)</p>
+
+        <div class="thm"><span class="thm-label">Theorem 3.9 (Measurability of the lexicographic selection)</span>
+          <p>Let $t\mapsto F(t)$ be a bounded multifunction with closed graph on $[0,T]$, and let $\xi(t)$ be the first point of $F(t)$ in the lexicographic order. Then $t\mapsto\xi(t)$ is Lebesgue measurable.</p>
+        </div>
+        <p>The first component $\xi_1$ is lower semicontinuous by Lemma 3.8. For the induction step, Lusin's theorem gives countably many disjoint compact sets $J_\ell$ covering $[0,T]$ up to measure zero on which $\xi_1,\dots,\xi_j$ are continuous. On each $J_\ell$ the multifunction $F_j(t) = \{x\in F(t) : \langle e_k,x\rangle = \xi_k(t),\ k\le j\}$ has closed graph, so $\xi_{j+1}$ is lower semicontinuous there, hence measurable on $[0,T]$.</p>
+
+        <h2>Convex velocity sets give closure</h2>
+
+        <div class="thm"><span class="thm-label">Theorem 3.10 (Closure of the set of trajectories)</span>
+          <p>Assume (A1)–(A2). If every set of velocities $F(x) = \{f(x,u) : u\in U\}$ is convex, then the set of trajectories of (3.4) is closed in $\mathcal C^0([0,T];\mathbb R^d)$.</p>
+        </div>
+
+        <p><em>Proof sketch.</em> Let trajectories $y_n$ converge uniformly to $y$. By (A2) the $y_n$ are uniformly Lipschitz, so $y$ is Lipschitz and differentiable at almost every $t$. Fix such a $t$ and $\varepsilon&gt;0$. By continuity of $f$, for $|s|$ small and $n$ large, $F(y_n(t+s))\subset B(F(y(t)),\varepsilon)$. Then</p>
+        $$\frac{y(t+s)-y(t)}{s} = \lim_{n\to\infty}\frac1s\int_0^s \dot y_n(t+r)\,dr$$
+        <p>is a limit of averages of vectors in $B(F(y(t)),\varepsilon)$. This set is convex because $F(y(t))$ is, so the averages stay in it. Letting $s\to0$ and then $\varepsilon\to0$ gives $\dot y(t)\in F(y(t))$ for a.e. $t$. Finally, a measurable control is recovered as the lexicographic selection $u(t)$ of $\widetilde U(t) = \{\omega\in U : f(y(t),\omega) = \dot y(t)\}$, and $y = y^{x_0,u}$. $\square$</p>
+
+        <p>Convexity is used exactly once: averaging fast-switching velocities produces a convex combination, and the limit velocity must still be available. In Example 3.1 the set $\{-1,1\}$ is not convex and the average $0$ is lost.</p>
+
+        <h2>Existence of optimal controls</h2>
+
+        <p>Take now the Bolza problem starting at time $0$:</p>
+        $$\text{minimize:}\quad J^{x_0}[u] \doteq \int_0^T L\big(x(t),u(t)\big)\,dt + \psi\big(x(T)\big), \qquad(3.10)$$
+        $$\text{subject to:}\quad \dot x = f(x,u), \qquad x(0) = x_0. \qquad(3.11)$$
+        <p>Adding the running cost as an extra state variable turns it into a <strong>Mayer problem</strong>, where only the terminal state is penalized:</p>
+        $$\text{minimize:}\quad z(T) + \psi\big(x(T)\big) \quad\text{subject to}\quad \begin{cases} \dot x = f(x,u), &amp; x(0) = x_0,\\ \dot z = L(x,u), &amp; z(0) = 0. \end{cases} \qquad\text{(3.12)–(3.13)}$$
+        <p>Closure for this enlarged system needs convexity of the enlarged velocity sets, which is the third assumption:</p>
+        <ul>
+          <li><strong>(A3)</strong> $L:\mathbb R^d\times U\to\mathbb R$ is continuous, and for every $x$ the set $\mathbf F(x) = \{(y,z)\in\mathbb R^{d+1} : y = f(x,u),\ z\ge L(x,u) \text{ for some } u\in U\}$ is convex.</li>
+        </ul>
+        <p>The inequality $z\ge L$ (rather than $z = L$) is natural: paying more than necessary is never useful, and it makes the condition weaker. For instance (A3) holds when $f$ is affine in $u$, $U$ is convex and $L$ is convex in $u$.</p>
+
+        <div class="thm"><span class="thm-label">Theorem 3.11</span>
+          <p>Under (A1)–(A3), if $\psi$ is continuous, the Bolza problem (3.10)–(3.11) has an optimal solution.</p>
+        </div>
+
+        <p><em>Proof idea.</em> All trajectories stay in a ball $B(0,C_0)$. Let $M = \max_{B(0,C_0)\times U} L + 1$ and consider the auxiliary Mayer problem with controls $(u,v)\in U\times[0,1]$:</p>
+        $$\dot x = f(x,u), \qquad \dot z = vM + (1-v)L(x,u), \qquad x(0)=x_0,\ z(0)=0. \qquad(3.15)$$
+        <p>Since $M &gt; L$, any $v&gt;0$ only increases $z(T)$, so an optimal control of the auxiliary problem has the form $(u^*,0)$ and $u^*$ is optimal for the Bolza problem. The velocity set of (3.15) at $(x_1,z_1)$ is $\mathbf F(x_1)\cap(\mathbb R^d\times(-\infty,M])$, which is convex and compact. A minimizing sequence of trajectories is bounded and equi-Lipschitz, so by Arzelà–Ascoli a subsequence converges uniformly; by Theorem 3.10 the limit is a trajectory, and since the cost $z(T)+\psi(x(T))$ is continuous under uniform convergence, the limit is optimal. $\square$</p>
+
+        <h2>Tangent vectors along a trajectory</h2>
+
+        <p>For necessary conditions the lecture first treats the Mayer problem with free terminal state,</p>
+        $$\min_{u\in\mathcal U_{ad}}\ \psi\big(x(T)\big) \quad\text{subject to}\quad \dot x(t) = f\big(x(t),u(t)\big),\ x(0) = x_0. \qquad(\mathrm{MP})$$
+        <p>The idea is to perturb an optimal control, see how the trajectory moves to first order, and use that $\psi(x(T))$ cannot decrease. The first step concerns a general ODE $\dot x = g(t,x)$ (3.16) with</p>
+        <ul>
+          <li><strong>(g1)</strong> $t\mapsto g(t,x)$ measurable for every $x$;</li>
+          <li><strong>(g2)</strong> $|g(t,x)|\le C$ and $|g(t,x)-g(t,y)|\le C_1|x-y|$.</li>
+        </ul>
+        <p>Let $x_\varepsilon$ be solutions converging to a reference solution $x^*$, and assume the initial tangent vector $\bar v = \lim_{\varepsilon\to0}(x_\varepsilon(0)-x^*(0))/\varepsilon$ exists.</p>
+
+        <div class="thm"><span class="thm-label">Proposition 3.11.1</span>
+          <p>Assume in addition that $g$ is $\mathcal C^1$ in $x$, and let $v$ solve the linearized equation
+          $$\dot v(t) = D_xg\big(t,x^*(t)\big)\,v(t), \qquad v(0) = \bar v. \qquad(3.17)$$
+          Then for every $t\in[0,T]$,
+          $$\lim_{\varepsilon\to0+}\left|\frac{x_\varepsilon(t)-x^*(t)-\varepsilon v(t)}{\varepsilon}\right| = 0. \qquad(3.18)$$</p>
+        </div>
+
+        <p><em>Proof idea.</em> $x_\varepsilon$ is the fixed point of the Picard map $\Phi^{\bar x_\varepsilon}(w)(t) = \bar x_\varepsilon + \int_0^t g(s,w(s))\,ds$, where $\bar x_\varepsilon = x_\varepsilon(0)$. The candidate $y_\varepsilon = x^* + \varepsilon v$ is almost fixed: expanding $g(s,x^*+\varepsilon v) = g(s,x^*) + \varepsilon D_xg(s,x^*)v + o(\varepsilon)$ and using (3.17) gives $\|\Phi^{\bar x_\varepsilon}(y_\varepsilon)-y_\varepsilon\| = o(\varepsilon)$. Since the map is a contraction with constant $\frac12$ in $\|\cdot\|_\sharp$, estimate (3.6) gives $\|x_\varepsilon - y_\varepsilon\|_\sharp \le 2\,o(\varepsilon)$, which is (3.18). $\square$</p>
+
+        <h2>Needle variations and the necessary condition</h2>
+
+        <div class="thm"><span class="thm-label">Theorem 3.12 (Necessary conditions)</span>
+          <p>Assume (A1)–(A2) and that $\psi$ is smooth. Let $u^*$ be an optimal control for (MP) with trajectory $x^*$, and let $p^*$ (a row vector) solve the adjoint equation
+          $$\dot p^*(t) = -p^*(t)\,D_xf\big(x^*(t),u^*(t)\big), \qquad p^*(T) = D\psi\big(x^*(T)\big). \qquad(3.19)$$
+          Then at every time $\tau\in[0,T]$ where $u^*$ is continuous,
+          $$p^*(\tau)\,f\big(x^*(\tau),u^*(\tau)\big) = \min_{w\in U}\ p^*(\tau)\,f\big(x^*(\tau),w\big). \qquad(3.20)$$</p>
+        </div>
+
+        <p><em>Proof.</em> <strong>1. Needle variation.</strong> Fix $\tau&gt;0$ and $w\in U$. For small $\varepsilon&gt;0$ let</p>
+        $$u_\varepsilon(t) = \begin{cases} w &amp; t\in[\tau-\varepsilon,\tau],\\ u^*(t) &amp; \text{otherwise,}\end{cases}$$
+        <p>and let $x_\varepsilon$ be its trajectory. The control changes on a set of measure $\varepsilon$, possibly by a large amount, which is why this works for any control set $U$, with no convexity and no differentiability in $u$. Optimality gives $\psi(x^*(T))\le\psi(x_\varepsilon(T))$, so if $v(T) = \lim_{\varepsilon\to0+}(x_\varepsilon(T)-x^*(T))/\varepsilon$ exists,</p>
+        $$D\psi\big(x^*(T)\big)\,v(T) = \lim_{\varepsilon\to0+}\frac{\psi(x_\varepsilon(T))-\psi(x^*(T))}{\varepsilon} \ge 0.$$
+
+        <p><strong>2. The jump at time $\tau$.</strong> Before $\tau-\varepsilon$ the two trajectories coincide. On the short interval,</p>
+        $$\begin{aligned} \frac{x_\varepsilon(\tau)-x^*(\tau)}{\varepsilon} &amp;= \frac1\varepsilon\int_{\tau-\varepsilon}^{\tau}\Big(f\big(x_\varepsilon(s),w\big) - f\big(x^*(s),u^*(s)\big)\Big)\,ds\\ &amp;\longrightarrow f\big(x^*(\tau),w\big) - f\big(x^*(\tau),u^*(\tau)\big) \doteq v(\tau), \end{aligned}$$
+        <p>using continuity of $u^*$ at $\tau$. After $\tau$ the controls agree again, so by Proposition 3.11.1 (applied from time $\tau$ with $g(t,x) = f(x,u^*(t))$) the tangent vector is transported by the linearized equation</p>
+        $$\dot v(t) = D_xf\big(x^*(t),u^*(t)\big)\,v(t), \qquad t\in[\tau,T].$$
+
+        <p><strong>3. Duality.</strong> The adjoint equation is chosen so that $p^*v$ is constant:</p>
+        $$\frac{d}{dt}\big[p^*(t)v(t)\big] = \dot p^*(t)v(t) + p^*(t)\dot v(t) = -p^*D_xf\,v + p^*D_xf\,v = 0.$$
+        <p>Hence $p^*(\tau)v(\tau) = p^*(T)v(T) = D\psi(x^*(T))\,v(T)\ge0$, that is, $p^*(\tau)f(x^*(\tau),w)\ge p^*(\tau)f(x^*(\tau),u^*(\tau))$ for every $w\in U$. This is (3.20). $\square$</p>
+
+        <figure class="figure wide" id="fig-needle">
+          <canvas class="wide tall-sm" id="fig-needle-canvas" width="720" height="405" aria-label="Phase plane with a reference trajectory, the trajectory after a needle variation, and the tangent vector v(t) at times tau and T"></canvas>
+          <div class="fig-ctrl"><label for="fig-needle-eps">ε</label><input type="range" id="fig-needle-eps" min="0" max="100" step="1" value="0"><output id="fig-needle-out" for="fig-needle-eps">0.800</output></div>
+          <div class="fig-btns"><button class="fig-btn" type="button" id="fig-needle-play">Play</button><button class="fig-btn" type="button" id="fig-needle-w">w = +1</button><button class="fig-btn" type="button" id="fig-needle-reset">Reset</button></div>
+          <p class="fig-status" id="fig-needle-status" aria-live="polite"></p>
+          <figcaption class="fig-caption">The system $\dot x_1 = x_2$, $\dot x_2 = -\sin x_1 + u$, $U = [-1,1]$, with reference control $u^*(t) = 0.5\sin t$, $x_0 = (-1.2,\,0.3)$, $\tau = 1.3$, $T = 3$. Solid arrows: $v(t)$ from the linearized equation; dashed arrows: $(x_\varepsilon(t)-x^*(t))/\varepsilon$, both at the same scale. All curves by RK4.</figcaption>
+        </figure>
+
+        <p>The geometry is the same as in the lecture's picture: $p^*(T) = \nabla\psi(x^*(T))$ is normal to the level set of $\psi$, a needle variation pushes $x(T)$ in the direction $v(T)$, and optimality says this direction cannot point into $\{\psi &lt; \psi(x^*(T))\}$ to first order. The adjoint vector carries the normal back to time $\tau$, where the comparison becomes a pointwise condition on the control.</p>
+
+        <p>Continuity of $u^*$ at $\tau$ was used only to compute the limit in step 2. That limit is an average over $[\tau-\varepsilon,\tau]$, so the next lemma removes the assumption at almost every time.</p>
+
+        <div class="thm"><span class="thm-label">Lemma 3.13 (Lebesgue differentiation theorem)</span>
+          <p>For every $g\in\mathbf L^1_{loc}(\mathbb R^d)$, $\displaystyle\lim_{r\to0+}\frac{1}{|B_r(x)|}\int_{B_r(x)}g(y)\,dy = g(x)$ for a.e. $x\in\mathbb R^d$.</p>
+        </div>
+
+        <div class="thm"><span class="thm-label">Corollary 3.14</span>
+          <p>In the setting of Theorem 3.12, (3.20) holds for almost every $\tau\in[0,T]$.</p>
+        </div>
+
+        <h2>The maximum principle for the Bolza problem</h2>
+
+        <p>Apply Theorem 3.12 to the Mayer form (3.12)–(3.13), with state $(x,z)$ and terminal cost $z+\psi(x)$. Nothing depends on $z$, so the adjoint component dual to $z$ stays equal to its terminal value $1$. Writing $p$ for the remaining components, the condition for the enlarged system becomes the following.</p>
+
+        <div class="thm"><span class="thm-label">Corollary 3.15 (Pontryagin maximum principle)</span>
+          <p>Assume (A1)–(A3) and that $\psi$ is smooth. Let $u^*$ be an optimal control for (3.10)–(3.11) with trajectory $x^*$, and let $p^*$ solve
+          $$\begin{cases} \dot p^*(t) = -p^*(t)\,D_xf\big(x^*(t),u^*(t)\big) - D_xL\big(x^*(t),u^*(t)\big),\\ p^*(T) = D\psi\big(x^*(T)\big). \end{cases} \qquad(3.21)$$
+          Then at every $\tau$ where $u^*$ is continuous,
+          $$\begin{aligned} &amp;p^*(\tau)f\big(x^*(\tau),u^*(\tau)\big) + L\big(x^*(\tau),u^*(\tau)\big)\\ &amp;\qquad= \min_{w\in U}\Big\{p^*(\tau)f\big(x^*(\tau),w\big) + L\big(x^*(\tau),w\big)\Big\}. \end{aligned} \qquad(3.22)$$</p>
+        </div>
+
+        <p>With the costs minimized, the optimal control minimizes $p\cdot f + L$. The name "maximum principle" comes from the opposite sign convention for $p$; the two statements are the same. The <strong>Hamiltonian</strong> of the problem is</p>
+        $$H(x,p) = \min_{\omega\in U}\big\{L(x,\omega) + p\cdot f(x,\omega)\big\}. \qquad(3.23)$$
+        <p>Suppose that for $p\ne0$ the minimizer</p>
+        $$u(x,p) = \operatorname{argmin}_{\omega\in U}\big\{L(x,\omega) + p\cdot f(x,\omega)\big\} \qquad(3.24)$$
+        <p>is unique and depends continuously on $(x,p)$. Then $H$ is $\mathcal C^1$ on $\mathbb R^d\times(\mathbb R^d\setminus\{0\})$, and an optimal pair solves the Hamiltonian system</p>
+        $$\begin{cases} \dot x = D_pH(x,p) = f\big(x,u(x,p)\big),\\ \dot p = -D_xH(x,p) = -p\cdot D_xf(x,u) - D_xL(x,u), \end{cases} \qquad(3.25)$$
+        $$x(0) = x_0, \qquad p(T) = \nabla\psi\big(x(T)\big). \qquad(3.26)$$
+        <p>So in practice there are two steps: (1) for given $(x,p)$, compute the minimizer $u(x,p)$ in (3.24); (2) solve the two-point boundary value problem (3.25)–(3.26). The conditions are split between the two ends of the interval: $x$ is known at $t=0$ and $p$ at $t=T$.</p>
+
+        <div class="callout">
+          <span class="callout-label">Necessary, not sufficient</span>
+          <p>The principle selects candidates. It does not say that a candidate is optimal, or that an optimal control exists; that is what Theorem 3.11 is for.</p>
+        </div>
+
+        <h2>Example: the linear pendulum</h2>
+
+        <div class="thm"><span class="thm-label">Example 3.5 (Linear pendulum)</span>
+          <p>A linearized pendulum of unit mass has position $q(t)$ and is driven by an external force $u(t)\in[-1,1]$:
+          $$\ddot q(t) + q(t) = u(t), \qquad q(0) = \dot q(0) = 0. \qquad(3.27)$$
+          The goal is to maximize $q(2)$, the displacement at time $T=2$.</p>
+        </div>
+
+        <p>With $x = (q,\dot q)$ and $f(x,u) = (x_2,\ u - x_1)$ (3.28), the problem is $\max_u x_1(2)$ subject to $\dot x = f(x,u)$. The Jacobian $D_xf = \begin{pmatrix}0&amp;1\\-1&amp;0\end{pmatrix}$ does not depend on $(x,u)$, so tangent vectors satisfy $\dot v = \begin{pmatrix}0&amp;1\\-1&amp;0\end{pmatrix}v$ and the adjoint row vector $p = (p_1,p_2)$ satisfies</p>
+        $$\dot p = -p\begin{pmatrix}0&amp;1\\-1&amp;0\end{pmatrix}, \qquad\text{i.e.}\qquad \dot p_1 = p_2,\ \ \dot p_2 = -p_1, \qquad p(2) = \nabla\psi = (1,0).$$
+        <p>Since we maximize $x_1(T)$, the lecture takes $\psi(x) = x_1$ and replaces the minimum in (3.20) by a maximum (equivalently, minimize $-x_1$ and change the sign of $p$). Solving backward from $t=2$,</p>
+        $$p(t) = \big(\cos(2-t),\ \sin(2-t)\big), \qquad t\in[0,2],$$
+        <p>and the control maximizes $p\cdot f = \cos(2-t)\,x_2 + \sin(2-t)\,(w - x_1)$ over $w\in[-1,1]$. Only the term $\sin(2-t)\,w$ depends on $w$, so</p>
+        $$u^*(t) = \operatorname{sign}\big(\sin(T-t)\big).$$
+
+        <p>For $T=2 &lt; \pi$ the sine is positive on $[0,2)$, so $u^*\equiv1$: push in the same direction the whole time. Then $q(t) = 1-\cos t$ and $q(2) = 1-\cos2\approx1.416$. The same computation works for any $T$, with $p(t) = (\cos(T-t),\sin(T-t))$. The switching function $\sin(T-t)$ changes sign every $\pi$, so for $T&gt;\pi$ the force reverses at the times $T-\pi, T-2\pi,\dots$, in step with the free oscillation. With $u=\pm1$ constant, $(q\mp1)^2+\dot q^2$ is constant and the state turns clockwise with unit angular speed, so the optimal trajectory in the $(q,\dot q)$ plane is made of half-circles centred alternately at $(1,0)$ and $(-1,0)$, plus a shorter first arc.</p>
+
+        <p>In this example the candidate is in fact optimal. By variation of constants, $q(T) = \int_0^T\sin(T-s)\,u(s)\,ds \le \int_0^T|\sin(T-s)|\,ds$, with equality exactly when $u(s) = \operatorname{sign}(\sin(T-s))$ wherever the sine is nonzero.</p>
+
+        <figure class="figure wide" id="fig-pend">
+          <canvas class="wide square-sm" id="fig-pend-canvas" width="720" height="405" aria-label="Optimal trajectory of the linear pendulum in the phase plane, the pendulum, and the switching function with the bang-bang control"></canvas>
+          <div class="fig-ctrl"><label for="fig-pend-T">T</label><input type="range" id="fig-pend-T" min="1" max="12" step="0.05" value="2"><output id="fig-pend-out" for="fig-pend-T">2.00</output></div>
+          <div class="fig-btns"><button class="fig-btn" type="button" id="fig-pend-play">Play</button><button class="fig-btn" type="button" id="fig-pend-reset">Reset</button></div>
+          <p class="fig-status" id="fig-pend-status" aria-live="polite"></p>
+          <figcaption class="fig-caption">Example 3.5 with horizon $T$ ($T=2$ is the lecture's case). Left: the optimal trajectory in the $(q,\dot q)$ plane, computed exactly as circular arcs around $(u^*,0)$. Right: the pendulum, with its angle drawn proportional to $q$ (rescaled to fit), and the switching function $p_2(t) = \sin(T-t)$ with $u^* = \operatorname{sign}(p_2)$.</figcaption>
+        </figure>
+
+        <h2>Exercises</h2>
+        <p>Two of the problems at the end of the lecture.</p>
+        <ol>
+          <li><strong>Problem 13.</strong> Find the optimal control for $\displaystyle\min J[u] = \int_0^1 \big(x^2(t)+u^2(t)\big)\,dt$ subject to $\dot x = u$, $x(0) = x_0$.</li>
+          <li><strong>Problem 14 (linear-quadratic).</strong> For $\dot x = Ax+Bu$, $x(0) = \bar x$, with $x\in\mathbb R^d$, $u\in\mathbb R^m$ and symmetric matrices $Q\in M_{d\times d}$, $R\in M_{m\times m}$, write a necessary condition for $\displaystyle\min_{u(\cdot)}\int_0^T \big(x^TQx + u^TRu\big)\,dt$.</li>
+        </ol>
+
+        <h2>References</h2>
+        <ul class="refs">
+          <li><a href='https://tnguye13.math.ncsu.edu/' target='_blank' rel='noopener'>K. T. Nguyen</a>, <em>Introduction to control theory</em>, lecture notes, <a href='https://viasm.edu.vn/en/hdkh/SWOPDT-2026' target='_blank' rel='noopener'>VIASM Summer School on Optimization and Decision Theory</a>, Quy Nhon, July 2026, Section 3.</li>
+          <li>A. Bressan and B. Piccoli, <em>Introduction to the Mathematical Theory of Control</em>, AIMS Series on Applied Mathematics, vol. 2, 2007.</li>
+        </ul>
+
+      </div>
+
+      <nav class="post-nav" id="post-nav" aria-label="More notes"></nav>
+    </article>
+    <footer class="footer" id="footer"></footer>
+  </main>
+
+  <script src="../../content.js"></script>
+  <script src="../notes.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.querySelector('.post-body'), { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false })"></script>
+  <script>
+  (function () {
+    "use strict";
+    var FONT = '12px "JetBrains Mono", monospace';
+    var reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+    function palette() {
+      var cs = getComputedStyle(document.documentElement);
+      var g = function (n) { return cs.getPropertyValue(n).trim(); };
+      return { coral: g("--coral"), gold: g("--gold"), text: g("--text"), text2: g("--text-2"),
+        muted: g("--muted"), faint: g("--faint"), border: g("--border"), borderSoft: g("--border-soft"),
+        bg: g("--bg"), surface: g("--surface") };
+    }
+    function fit(canvas) {
+      var w = canvas.clientWidth, h = canvas.clientHeight;
+      if (!w || !h) return null;
+      var dpr = window.devicePixelRatio || 1;
+      var W = Math.round(w * dpr), H = Math.round(h * dpr);
+      if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+      var ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      ctx.font = FONT;
+      ctx.lineJoin = "round"; ctx.lineCap = "round";
+      return { ctx: ctx, w: w, h: h };
+    }
+    function arrow(ctx, x0, y0, x1, y1, color, width, dashed) {
+      var dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy);
+      if (len < 1) return;
+      var ux = dx / len, uy = dy / len, hl = Math.min(9, len * 0.45);
+      ctx.save();
+      ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = width || 1.6;
+      if (dashed) ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1 - ux * hl * 0.7, y1 - uy * hl * 0.7); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x1 - ux * hl - uy * hl * 0.45, y1 - uy * hl + ux * hl * 0.45);
+      ctx.lineTo(x1 - ux * hl + uy * hl * 0.45, y1 - uy * hl - ux * hl * 0.45);
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+    function dot(ctx, x, y, r, color) { ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI); ctx.fill(); }
+    function label(ctx, s, x, y, color, align, base) {
+      ctx.fillStyle = color; ctx.textAlign = align || "left"; ctx.textBaseline = base || "alphabetic"; ctx.fillText(s, x, y);
+    }
+    function animator(fig, step) {
+      var st = { playing: false, visible: true, raf: 0, last: 0 };
+      function frame(ts) {
+        st.raf = 0;
+        if (!st.playing || !st.visible) return;
+        var dt = st.last ? Math.min(0.05, (ts - st.last) / 1000) : 0;
+        st.last = ts;
+        step(dt);
+        st.raf = requestAnimationFrame(frame);
+      }
+      st.start = function () { st.playing = true; if (!st.raf) { st.last = 0; st.raf = requestAnimationFrame(frame); } };
+      st.stop = function () { st.playing = false; if (st.raf) { cancelAnimationFrame(st.raf); st.raf = 0; } };
+      if ("IntersectionObserver" in window) {
+        new IntersectionObserver(function (es) {
+          st.visible = es[0].isIntersecting;
+          if (st.visible && st.playing && !st.raf) { st.last = 0; st.raf = requestAnimationFrame(frame); }
+        }, { threshold: 0.05 }).observe(fig);
+      }
+      return st;
+    }
+    function hookRedraw(draw) {
+      window.addEventListener("themechange", draw);
+      window.addEventListener("resize", draw);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
+    }
+    function playButton(btn, anim) {
+      function sync() { btn.textContent = anim.playing ? "Pause" : "Play"; btn.classList.toggle("on", anim.playing); }
+      btn.addEventListener("click", function () { if (anim.playing) anim.stop(); else anim.start(); sync(); });
+      return sync;
+    }
+
+    /* ---------- Figure 1: chattering controls, Example 3.1 ---------- */
+    (function () {
+      var fig = document.getElementById("fig-chatter");
+      if (!fig) return;
+      var canvas = document.getElementById("fig-chatter-canvas");
+      var slider = document.getElementById("fig-chatter-n");
+      var out = document.getElementById("fig-chatter-out");
+      var status = document.getElementById("fig-chatter-status");
+      var T = 2, NMAX = 30;
+      var n = 1, sweep = 0, hold = 0;
+
+      function xn(t, k) { var per = 2 / k, s = t - Math.floor(t / per) * per; return s < 1 / k ? s : per - s; }
+
+      function draw() {
+        var g = fit(canvas); if (!g) return;
+        var c = palette(), ctx = g.ctx, w = g.w, h = g.h, narrow = w < 520;
+        var L = narrow ? 40 : 48, R = 14, top = 14;
+        var mid = Math.round(h * 0.58), uTop = mid + (narrow ? 26 : 32), bot = h - (narrow ? 24 : 28);
+        var X = function (t) { return L + (w - L - R) * t / T; };
+        var Y = function (x) { return mid - (mid - top) * (x + 0.1) / 1.18; };
+        var Uy = function (u) { return uTop + (bot - uTop) * (1.35 - u) / 2.7; };
+        var tEnd = sweep * T;
+
+        // grid and axes, top panel
+        ctx.lineWidth = 1;
+        [0.5, 1].forEach(function (v) {
+          ctx.strokeStyle = c.borderSoft; ctx.beginPath(); ctx.moveTo(L, Y(v)); ctx.lineTo(w - R, Y(v)); ctx.stroke();
+        });
+        ctx.strokeStyle = c.border; ctx.beginPath(); ctx.moveTo(L, top); ctx.lineTo(L, mid); ctx.stroke();
+        label(ctx, "1", L - 8, Y(1), c.faint, "right", "middle");
+        label(ctx, "0.5", L - 8, Y(0.5), c.faint, "right", "middle");
+        label(ctx, "0", L - 8, Y(0), c.faint, "right", "middle");
+
+        // limit x = 0
+        ctx.save(); ctx.strokeStyle = c.gold; ctx.lineWidth = 1.6; ctx.setLineDash([6, 5]);
+        ctx.beginPath(); ctx.moveTo(L, Y(0)); ctx.lineTo(w - R, Y(0)); ctx.stroke(); ctx.restore();
+        label(ctx, "limit x ≡ 0", w - R - 2, Y(0) + 16, c.gold, "right");
+
+        // earlier n, faint
+        for (var j = 2; j >= 1; j--) {
+          var m = n - j; if (m < 1) continue;
+          ctx.save(); ctx.globalAlpha = j === 1 ? 0.45 : 0.22; ctx.strokeStyle = c.coral; ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          for (var k = 0; k <= 2 * m; k++) { var tk = k / m; var xx = (k % 2) ? 1 / m : 0; if (k === 0) ctx.moveTo(X(tk), Y(xx)); else ctx.lineTo(X(tk), Y(xx)); }
+          ctx.stroke(); ctx.restore();
+        }
+        // current trajectory up to tEnd
+        ctx.strokeStyle = c.coral; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(X(0), Y(0));
+        for (var i = 1; i <= 2 * n; i++) { var ti = i / n; if (ti >= tEnd) break; ctx.lineTo(X(ti), Y((i % 2) ? 1 / n : 0)); }
+        ctx.lineTo(X(tEnd), Y(xn(tEnd, n))); ctx.stroke();
+        dot(ctx, X(tEnd), Y(xn(tEnd, n)), 3.5, c.coral);
+        label(ctx, "x_n(t)", L + 8, Y(1) + 16, c.coral);
+        // band of width 1/n
+        if (n > 1) {
+          ctx.save(); ctx.strokeStyle = c.faint; ctx.lineWidth = 1; ctx.setLineDash([2, 4]);
+          ctx.beginPath(); ctx.moveTo(L, Y(1 / n)); ctx.lineTo(w - R, Y(1 / n)); ctx.stroke(); ctx.restore();
+          if (!narrow || n < 6) label(ctx, "1/n", w - R - 2, Y(1 / n) - 6, c.faint, "right");
+        }
+
+        // bottom panel: u_n
+        ctx.strokeStyle = c.border; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(L, uTop); ctx.lineTo(L, bot); ctx.lineTo(w - R, bot); ctx.stroke();
+        label(ctx, "+1", L - 8, Uy(1), c.faint, "right", "middle");
+        label(ctx, "−1", L - 8, Uy(-1), c.faint, "right", "middle");
+        ctx.save(); ctx.strokeStyle = c.gold; ctx.lineWidth = 1; ctx.setLineDash([3, 4]);
+        ctx.beginPath(); ctx.moveTo(L, Uy(0)); ctx.lineTo(w - R, Uy(0)); ctx.stroke(); ctx.restore();
+        ctx.strokeStyle = c.text2; ctx.lineWidth = 1.6; ctx.beginPath();
+        for (var q = 0; q < 2 * n; q++) {
+          var a = q / n, b = Math.min((q + 1) / n, tEnd), uv = (q % 2) ? -1 : 1;
+          if (a >= tEnd) break;
+          if (q === 0) ctx.moveTo(X(a), Uy(uv)); else ctx.lineTo(X(a), Uy(uv));
+          ctx.lineTo(X(b), Uy(uv));
+        }
+        ctx.stroke();
+        label(ctx, "0", L + 4, bot + 16, c.faint, "left");
+        label(ctx, "1", X(1), bot + 16, c.faint, "center");
+        label(ctx, "t = 2", w - R, bot + 16, c.faint, "right");
+        var lab = narrow ? "u_n ∈ {−1, 1}" : "u_n(t) ∈ U = {−1, 1}";
+        ctx.font = FONT;
+        var lw = ctx.measureText(lab).width;
+        ctx.fillStyle = c.bg; ctx.fillRect(w - R - lw - 6, uTop - 14, lw + 6, 16);
+        label(ctx, lab, w - R - 2, uTop - 2, c.text2, "right");
+        var lab0 = narrow ? "0 ∉ U" : "average 0 ∈ co U, not in U";
+        var lw0 = ctx.measureText(lab0).width;
+        ctx.fillStyle = c.bg; ctx.fillRect(X(1) - lw0 / 2 - 4, Uy(0) - 8, lw0 + 8, 16);
+        label(ctx, lab0, X(1), Uy(0), c.gold, "center", "middle");
+
+        out.textContent = String(n);
+        status.textContent = "n = " + n + ": the trajectory stays within 1/n = " + (1 / n).toFixed(3) + " of the limit, while |u_n| = 1 at almost every time.";
+      }
+
+      var anim = animator(fig, function (dt) {
+        if (sweep < 1) { sweep = Math.min(1, sweep + dt / 1.3); }
+        else { hold += dt; if (hold > (n >= NMAX ? 1.6 : 0.45)) { hold = 0; sweep = 0; n = n >= NMAX ? 1 : n + 1; slider.value = n; } }
+        draw();
+      });
+      var sync = playButton(document.getElementById("fig-chatter-play"), anim);
+      slider.addEventListener("input", function () { n = +slider.value; sweep = 1; hold = 0; anim.stop(); sync(); draw(); });
+      document.getElementById("fig-chatter-reset").addEventListener("click", function () {
+        n = 1; sweep = reduce ? 1 : 0; hold = 0; slider.value = 1; draw();
+      });
+      hookRedraw(draw);
+      if (reduce) { n = 6; sweep = 1; slider.value = 6; draw(); }
+      else { draw(); anim.start(); }
+      sync();
+    })();
+
+    /* ---------- Figure 2: needle variation ---------- */
+    (function () {
+      var fig = document.getElementById("fig-needle");
+      if (!fig) return;
+      var canvas = document.getElementById("fig-needle-canvas");
+      var slider = document.getElementById("fig-needle-eps");
+      var out = document.getElementById("fig-needle-out");
+      var status = document.getElementById("fig-needle-status");
+      var wBtn = document.getElementById("fig-needle-w");
+      var T = 3, TAU = 1.3, X0 = [-1.2, 0.3], EMAX = 0.8, EMIN = 0.01;
+      var w = 1, s = 0;   // s in [0,100] is the slider position
+      function epsOf(sv) { return EMAX * Math.pow(EMIN / EMAX, sv / 100); }
+      function ustar(t) { return 0.5 * Math.sin(t); }
+      function f(x, u) { return [x[1], -Math.sin(x[0]) + u]; }
+
+      // RK4 for the state; returns sampled path and the final state
+      function integrate(x, t0, t1, uf, path) {
+        var len = t1 - t0; if (len <= 0) return x;
+        var nst = Math.max(6, Math.ceil(len / 0.002)), hh = len / nst, t = t0;
+        x = x.slice();
+        for (var i = 0; i < nst; i++) {
+          var k1 = f(x, uf(t));
+          var k2 = f([x[0] + hh / 2 * k1[0], x[1] + hh / 2 * k1[1]], uf(t + hh / 2));
+          var k3 = f([x[0] + hh / 2 * k2[0], x[1] + hh / 2 * k2[1]], uf(t + hh / 2));
+          var k4 = f([x[0] + hh * k3[0], x[1] + hh * k3[1]], uf(t + hh));
+          x = [x[0] + hh / 6 * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]), x[1] + hh / 6 * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1])];
+          t += hh;
+          if (path && (i % 5 === 4 || i === nst - 1)) path.push(x);
+        }
+        return x;
+      }
+      // reference trajectory and tangent vector (coupled RK4 from tau to T)
+      var ref = { path: [X0.slice()] };
+      ref.xtau = integrate(X0, 0, TAU, ustar, ref.path);
+      function refTail(wv) {
+        var x = ref.xtau.slice(), v = [0, wv - ustar(TAU)];
+        var nst = Math.ceil((T - TAU) / 0.002), hh = (T - TAU) / nst, t = TAU, path = [], vs = [];
+        function F(y, tt) { var a = f([y[0], y[1]], ustar(tt)); return [a[0], a[1], y[3], -Math.cos(y[0]) * y[2]]; }
+        var y = [x[0], x[1], v[0], v[1]];
+        var tMid = TAU + (T - TAU) / 2, vMid = null, xMid = null;
+        for (var i = 0; i < nst; i++) {
+          var k1 = F(y, t), y2 = y.map(function (q, j) { return q + hh / 2 * k1[j]; });
+          var k2 = F(y2, t + hh / 2), y3 = y.map(function (q, j) { return q + hh / 2 * k2[j]; });
+          var k3 = F(y3, t + hh / 2), y4 = y.map(function (q, j) { return q + hh * k3[j]; });
+          var k4 = F(y4, t + hh);
+          y = y.map(function (q, j) { return q + hh / 6 * (k1[j] + 2 * k2[j] + 2 * k3[j] + k4[j]); });
+          t += hh;
+          if (i % 5 === 4 || i === nst - 1) path.push([y[0], y[1]]);
+          if (!vMid && t >= tMid - 1e-9) { vMid = [y[2], y[3]]; xMid = [y[0], y[1]]; }
+        }
+        return { path: path, xT: [y[0], y[1]], vT: [y[2], y[3]], vtau: v, xMid: xMid, vMid: vMid, tMid: tMid };
+      }
+      var tails = { "1": refTail(1), "-1": refTail(-1) };
+      var refPath = ref.path.concat(tails["1"].path);
+      function perturbed(eps, wv) {
+        var path = [X0.slice()];
+        var x = integrate(X0, 0, TAU - eps, ustar, path);
+        x = integrate(x, TAU - eps, TAU, function () { return wv; }, path);
+        var xtau = x;
+        var xm = integrate(x, TAU, tails["1"].tMid, ustar, path);
+        x = integrate(xm, tails["1"].tMid, T, ustar, path);
+        return { path: path, xtau: xtau, xMid: xm, xT: x };
+      }
+      // fixed view: bounding box of all curves and arrows at the largest epsilon
+      var KAPPA, BOX;
+      (function () {
+        var pts = refPath.slice(), vmax = 0;
+        ["1", "-1"].forEach(function (k) {
+          var tl = tails[k];
+          [tl.vtau, tl.vMid, tl.vT].forEach(function (v) { vmax = Math.max(vmax, Math.hypot(v[0], v[1])); });
+          pts = pts.concat(perturbed(EMAX, +k).path);
+        });
+        var xs = pts.map(function (p) { return p[0]; }), ys = pts.map(function (p) { return p[1]; });
+        var span = Math.max(Math.max.apply(null, xs) - Math.min.apply(null, xs), Math.max.apply(null, ys) - Math.min.apply(null, ys));
+        KAPPA = 0.32 * span / vmax;
+        ["1", "-1"].forEach(function (k) {
+          var tl = tails[k], pe = perturbed(EMAX, +k);
+          [[ref.xtau, tl.vtau], [tl.xMid, tl.vMid], [tl.xT, tl.vT]].forEach(function (pv) {
+            pts.push([pv[0][0] + KAPPA * pv[1][0], pv[0][1] + KAPPA * pv[1][1]]);
+          });
+          [[ref.xtau, pe.xtau], [tl.xMid, pe.xMid], [tl.xT, pe.xT]].forEach(function (pq) {
+            pts.push([pq[0][0] + KAPPA * (pq[1][0] - pq[0][0]) / EMAX, pq[0][1] + KAPPA * (pq[1][1] - pq[0][1]) / EMAX]);
+          });
+        });
+        xs = pts.map(function (p) { return p[0]; }); ys = pts.map(function (p) { return p[1]; });
+        BOX = [Math.min.apply(null, xs), Math.max.apply(null, xs), Math.min.apply(null, ys), Math.max.apply(null, ys)];
+      })();
+
+      function draw() {
+        var g = fit(canvas); if (!g) return;
+        var c = palette(), ctx = g.ctx, W = g.w, H = g.h, narrow = W < 520;
+        var eps = epsOf(s), tl = tails[String(w)], pe = perturbed(eps, w);
+        // phase panel area
+        var pL = 14, pR = W - 14, pT = narrow ? 50 : 30, pB = Math.round(H * (narrow ? 0.66 : 0.68));
+        var bw = BOX[1] - BOX[0], bh = BOX[3] - BOX[2];
+        var sc = Math.min((pR - pL) / bw, (pB - pT) / bh) * 0.94;
+        var cx = (pL + pR) / 2 - sc * (BOX[0] + BOX[1]) / 2, cy = (pT + pB) / 2 + sc * (BOX[2] + BOX[3]) / 2;
+        var P = function (p) { return [cx + sc * p[0], cy - sc * p[1]]; };
+        // axes through origin
+        ctx.strokeStyle = c.borderSoft; ctx.lineWidth = 1;
+        var o = P([0, 0]);
+        if (o[0] > pL && o[0] < pR) { ctx.beginPath(); ctx.moveTo(o[0], pT - 6); ctx.lineTo(o[0], pB); ctx.stroke(); label(ctx, "x₂", o[0] + 6, pB - 6, c.faint); }
+        if (o[1] > pT && o[1] < pB) { ctx.beginPath(); ctx.moveTo(pL, o[1]); ctx.lineTo(pR, o[1]); ctx.stroke(); label(ctx, "x₁", pR - 4, o[1] - 6, c.faint, "right"); }
+        function poly(path, color, width) {
+          ctx.strokeStyle = color; ctx.lineWidth = width; ctx.beginPath();
+          path.forEach(function (p, i) { var q = P(p); if (i) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); });
+          ctx.stroke();
+        }
+        var rp = ref.path.concat(tl.path);
+        poly(pe.path, c.gold, 1.8);
+        poly(rp, c.coral, 2.2);
+        // arrows: v (solid, text colour) and difference quotient (dashed, gold)
+        var marks = [[ref.xtau, tl.vtau, pe.xtau, "v(τ)"], [tl.xMid, tl.vMid, pe.xMid, ""], [tl.xT, tl.vT, pe.xT, "v(T)"]];
+        marks.forEach(function (m) {
+          var a = P(m[0]);
+          var b = P([m[0][0] + KAPPA * m[1][0], m[0][1] + KAPPA * m[1][1]]);
+          var d = P([m[0][0] + KAPPA * (m[2][0] - m[0][0]) / eps, m[0][1] + KAPPA * (m[2][1] - m[0][1]) / eps]);
+          arrow(ctx, a[0], a[1], d[0], d[1], c.gold, 1.5, true);
+          arrow(ctx, a[0], a[1], b[0], b[1], c.text, 1.7, false);
+          dot(ctx, a[0], a[1], 3.2, c.coral);
+          if (m[3]) {
+            var dl = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ex = (b[0] - a[0]) / dl, ey = (b[1] - a[1]) / dl;
+            label(ctx, m[3], b[0] + ex * 14, b[1] + ey * 14, c.text, ex > 0.3 ? "left" : (ex < -0.3 ? "right" : "center"), "middle");
+          }
+        });
+        var e = P(pe.xT); dot(ctx, e[0], e[1], 3, c.gold);
+        var s0 = P(X0); dot(ctx, s0[0], s0[1], 3.2, c.text2); label(ctx, "x₀", s0[0] - 6, s0[1] + 4, c.text2, "right");
+        var xt = P(tl.xT); label(ctx, "x*(T)", xt[0] + 8, xt[1] + 16, c.coral);
+        // legend
+        ctx.font = FONT;
+        var lg = [["x*", c.coral, 0], ["x_ε", c.gold, 0], ["v(t)", c.text, 1], ["(x_ε − x*)/ε", c.gold, 2]];
+        var lx0 = 12, ly0 = 16;
+        lg.forEach(function (it, i) {
+          var row = narrow ? (i < 2 ? 0 : 1) : 0;
+          if (narrow && (i === 0 || i === 2)) lx0 = 12;
+          var y = ly0 + row * 17;
+          ctx.save(); ctx.strokeStyle = it[1]; ctx.lineWidth = it[2] === 0 ? 2 : 1.6; if (it[2] === 2) ctx.setLineDash([5, 4]);
+          ctx.beginPath(); ctx.moveTo(lx0, y - 4); ctx.lineTo(lx0 + 18, y - 4); ctx.stroke(); ctx.restore();
+          label(ctx, it[0], lx0 + 24, y, c.text2);
+          lx0 += 24 + ctx.measureText(it[0]).width + 16;
+        });
+
+        // control strip
+        var cT = pB + (narrow ? 26 : 30), cB = H - 22, cL = 34, cR = W - 14;
+        var tx = function (t) { return cL + (cR - cL) * t / T; };
+        var uy = function (u) { return cT + (cB - cT) * (1.25 - u) / 2.5; };
+        ctx.strokeStyle = c.border; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(cL, cT - 4); ctx.lineTo(cL, cB); ctx.lineTo(cR, cB); ctx.stroke();
+        ctx.strokeStyle = c.borderSoft; ctx.beginPath(); ctx.moveTo(cL, uy(0)); ctx.lineTo(cR, uy(0)); ctx.stroke();
+        label(ctx, "+1", cL - 6, uy(1), c.faint, "right", "middle");
+        label(ctx, "−1", cL - 6, uy(-1), c.faint, "right", "middle");
+        ctx.strokeStyle = c.coral; ctx.lineWidth = 1.8; ctx.beginPath();
+        for (var i = 0; i <= 120; i++) { var t = T * i / 120; if (i) ctx.lineTo(tx(t), uy(ustar(t))); else ctx.moveTo(tx(t), uy(ustar(t))); }
+        ctx.stroke();
+        ctx.strokeStyle = c.gold; ctx.lineWidth = 1.8; ctx.beginPath();
+        ctx.moveTo(tx(TAU - eps), uy(ustar(TAU - eps))); ctx.lineTo(tx(TAU - eps), uy(w)); ctx.lineTo(tx(TAU), uy(w)); ctx.lineTo(tx(TAU), uy(ustar(TAU)));
+        ctx.stroke();
+        ctx.fillStyle = c.gold; ctx.globalAlpha = 0.18; ctx.fillRect(tx(TAU - eps), Math.min(uy(w), uy(ustar(TAU))), tx(TAU) - tx(TAU - eps), Math.abs(uy(w) - uy(ustar(TAU)))); ctx.globalAlpha = 1;
+        label(ctx, "w", tx(TAU) + 6, uy(w) + (w > 0 ? 4 : 4), c.gold);
+        label(ctx, "0", cL, cB + 15, c.faint, "center");
+        label(ctx, "τ", tx(TAU), cB + 15, c.faint, "center");
+        label(ctx, "T", tx(T), cB + 15, c.faint, "center");
+        label(ctx, "u*(t)", tx(2.25), uy(ustar(2.25)) - 8, c.coral, "center");
+
+        out.textContent = eps.toFixed(3);
+        var q = [(pe.xT[0] - tl.xT[0]) / eps - tl.vT[0], (pe.xT[1] - tl.xT[1]) / eps - tl.vT[1]];
+        status.textContent = "ε = " + eps.toFixed(3) + ": |(x_ε(T) − x*(T))/ε − v(T)| = " + Math.hypot(q[0], q[1]).toFixed(3) + ", with |v(T)| = " + Math.hypot(tl.vT[0], tl.vT[1]).toFixed(3) + ".";
+      }
+
+      var hold = 0;
+      var anim = animator(fig, function (dt) {
+        if (s < 100) s = Math.min(100, s + dt * 22);
+        else { hold += dt; if (hold > 1.8) { hold = 0; s = 0; } }
+        slider.value = Math.round(s);
+        draw();
+      });
+      var sync = playButton(document.getElementById("fig-needle-play"), anim);
+      slider.addEventListener("input", function () { s = +slider.value; hold = 0; anim.stop(); sync(); draw(); });
+      wBtn.addEventListener("click", function () { w = -w; wBtn.textContent = w > 0 ? "w = +1" : "w = −1"; draw(); });
+      document.getElementById("fig-needle-reset").addEventListener("click", function () { s = 0; hold = 0; slider.value = 0; draw(); });
+      hookRedraw(draw);
+      if (reduce) { s = 50; slider.value = 50; draw(); }
+      else { draw(); anim.start(); }
+      sync();
+    })();
+
+    /* ---------- Figure 3: linear pendulum, Example 3.5 ---------- */
+    (function () {
+      var fig = document.getElementById("fig-pend");
+      if (!fig) return;
+      var canvas = document.getElementById("fig-pend-canvas");
+      var slider = document.getElementById("fig-pend-T");
+      var out = document.getElementById("fig-pend-out");
+      var status = document.getElementById("fig-pend-status");
+      var PI = Math.PI;
+      var T = 2, tNow = 0, hold = 0, arcs = [], samples = [], qmax = 1, box = null;
+
+      function build() {
+        var K = Math.floor(T / PI - 1e-12), cuts = [0];
+        for (var k = K; k >= 1; k--) { var sk = T - k * PI; if (sk > 1e-9) cuts.push(sk); }
+        cuts.push(T);
+        arcs = []; var st = [0, 0];
+        for (var i = 0; i + 1 < cuts.length; i++) {
+          var a = cuts[i], b = cuts[i + 1], cu = Math.sin(T - (a + b) / 2) > 0 ? 1 : -1;
+          arcs.push({ a: a, b: b, c: cu, q0: st[0], v0: st[1] });
+          st = evalArc(arcs[arcs.length - 1], b);
+        }
+        samples = []; qmax = 0;
+        var xs = [0, 1, -1], ys = [0];
+        for (var j = 0; j <= 600; j++) { var t = T * j / 600, z = state(t); samples.push(z); qmax = Math.max(qmax, Math.abs(z[0])); xs.push(z[0]); ys.push(z[1]); }
+        arcs.forEach(function (ar) {
+          var rr = Math.hypot(ar.q0 - ar.c, ar.v0); xs.push(ar.c - rr, ar.c + rr); ys.push(-rr, rr);
+        });
+        box = [Math.min.apply(null, xs), Math.max.apply(null, xs), Math.min.apply(null, ys), Math.max.apply(null, ys)];
+      }
+      function evalArc(ar, t) {
+        var s = t - ar.a, d = ar.q0 - ar.c, co = Math.cos(s), si = Math.sin(s);
+        return [ar.c + d * co + ar.v0 * si, -d * si + ar.v0 * co];
+      }
+      function arcAt(t) { for (var i = 0; i < arcs.length; i++) if (t <= arcs[i].b + 1e-12) return arcs[i]; return arcs[arcs.length - 1]; }
+      function state(t) { return evalArc(arcAt(t), t); }
+
+      function draw() {
+        var g = fit(canvas); if (!g) return;
+        var c = palette(), ctx = g.ctx, W = g.w, H = g.h, narrow = W < 520;
+        var ph, pd, tp;
+        if (narrow) { ph = [0, 0, W * 0.56, H * 0.62]; pd = [W * 0.56, 0, W, H * 0.62]; tp = [0, H * 0.62, W, H]; }
+        else { ph = [0, 0, W * 0.5, H]; pd = [W * 0.5, 0, W, H * 0.52]; tp = [W * 0.5, H * 0.52, W, H]; }
+        var cur = state(tNow), ar = arcAt(tNow), u = ar.c;
+
+        // phase plane
+        var m = 18, pl = ph[0] + m, pr = ph[2] - m * 0.5, pt = ph[1] + m + 6, pb = ph[3] - m;
+        var bw = Math.max(box[1] - box[0], 1e-6), bh = Math.max(box[3] - box[2], 1e-6);
+        var sc = Math.min((pr - pl) / bw, (pb - pt) / bh) * 0.86;
+        var ox = (pl + pr) / 2 - sc * (box[0] + box[1]) / 2, oy = (pt + pb) / 2 + sc * (box[2] + box[3]) / 2;
+        var P = function (q, v) { return [ox + sc * q, oy - sc * v]; };
+        ctx.save(); ctx.beginPath(); ctx.rect(ph[0], ph[1], ph[2] - ph[0], ph[3] - ph[1]); ctx.clip();
+        ctx.strokeStyle = c.borderSoft; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(pl, oy); ctx.lineTo(pr, oy); ctx.moveTo(ox, pt); ctx.lineTo(ox, pb); ctx.stroke();
+        label(ctx, "q", pr - 2, oy - 6, c.faint, "right");
+        label(ctx, "q̇", ox + 6, pt + 6, c.faint);
+        // centres
+        [-1, 1].forEach(function (cc) {
+          var p = P(cc, 0); ctx.strokeStyle = c.gold; ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.moveTo(p[0] - 4, p[1] - 4); ctx.lineTo(p[0] + 4, p[1] + 4); ctx.moveTo(p[0] - 4, p[1] + 4); ctx.lineTo(p[0] + 4, p[1] - 4); ctx.stroke();
+        });
+        var c1 = P(1, 0), cm = P(-1, 0);
+        if (sc > 22) {
+          label(ctx, "+1", c1[0], c1[1] + 15, c.gold, "center");
+          if (box[0] < -0.5) label(ctx, "−1", cm[0], cm[1] + 15, c.gold, "center");
+        }
+        // full circle of the current arc, dashed
+        var r = Math.hypot(cur[0] - u, cur[1]), cp = P(u, 0);
+        if (r > 1e-6) { ctx.save(); ctx.strokeStyle = c.faint; ctx.globalAlpha = 0.5; ctx.setLineDash([3, 5]); ctx.beginPath(); ctx.arc(cp[0], cp[1], r * sc, 0, 2 * PI); ctx.stroke(); ctx.restore(); }
+        // whole path faint, travelled part bright
+        ctx.strokeStyle = c.border; ctx.lineWidth = 1.6; ctx.beginPath();
+        samples.forEach(function (z, i) { var p = P(z[0], z[1]); if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); });
+        ctx.stroke();
+        ctx.strokeStyle = c.coral; ctx.lineWidth = 2.2; ctx.beginPath();
+        var nS = Math.max(1, Math.round(600 * tNow / T));
+        for (var i = 0; i <= nS; i++) { var z = state(Math.min(tNow, T * i / 600)); var p = P(z[0], z[1]); if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); }
+        var pc = P(cur[0], cur[1]); ctx.lineTo(pc[0], pc[1]); ctx.stroke();
+        // switching points
+        arcs.slice(1).forEach(function (a2) { var p = P(a2.q0, a2.v0); dot(ctx, p[0], p[1], 2.6, c.gold); });
+        dot(ctx, pc[0], pc[1], 4, c.coral);
+        var po = P(0, 0); dot(ctx, po[0], po[1], 2.5, c.text2);
+        label(ctx, narrow ? "phase plane" : "phase plane (q, q̇)", ph[0] + 12, ph[1] + 16, c.text2);
+        ctx.restore();
+
+        // pendulum
+        var pcx = (pd[0] + pd[2]) / 2, pty = pd[1] + 22, Lr = Math.min((pd[3] - pd[1]) * 0.62, (pd[2] - pd[0]) * 0.42);
+        var th = 0.9 * cur[0] / Math.max(qmax, 1e-6);
+        var bx = pcx + Lr * Math.sin(th), by = pty + Lr * Math.cos(th);
+        ctx.strokeStyle = c.border; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(pcx - 26, pty); ctx.lineTo(pcx + 26, pty); ctx.stroke();
+        ctx.save(); ctx.strokeStyle = c.faint; ctx.globalAlpha = 0.5; ctx.setLineDash([2, 4]); ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(pcx, pty); ctx.lineTo(pcx, pty + Lr + 10); ctx.stroke(); ctx.restore();
+        ctx.strokeStyle = c.text2; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(pcx, pty); ctx.lineTo(bx, by); ctx.stroke();
+        dot(ctx, pcx, pty, 3, c.text2);
+        dot(ctx, bx, by, 9, c.coral);
+        var al = 30; arrow(ctx, bx + u * 12, by, bx + u * (12 + al), by, c.gold, 2, false);
+        label(ctx, u > 0 ? "u = +1" : "u = −1", bx + u * (12 + al / 2), by - 10, c.gold, "center");
+        if (!narrow) label(ctx, "angle ∝ q", pd[2] - 12, pd[1] + 16, c.faint, "right");
+
+        // time plot: p2 = sin(T - t) and u*
+        var tl = tp[0] + 34, tr = tp[2] - 14, tt = tp[1] + 30, tb = tp[3] - 22;
+        var TX = function (t) { return tl + (tr - tl) * t / T; };
+        var TY = function (y) { return tt + (tb - tt) * (1.3 - y) / 2.6; };
+        ctx.strokeStyle = c.border; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(tl, tt - 4); ctx.lineTo(tl, tb); ctx.lineTo(tr, tb); ctx.stroke();
+        ctx.strokeStyle = c.borderSoft; ctx.beginPath(); ctx.moveTo(tl, TY(0)); ctx.lineTo(tr, TY(0)); ctx.stroke();
+        label(ctx, "+1", tl - 6, TY(1), c.faint, "right", "middle");
+        label(ctx, "−1", tl - 6, TY(-1), c.faint, "right", "middle");
+        ctx.strokeStyle = c.coral; ctx.lineWidth = 1.8; ctx.beginPath();
+        for (var k = 0; k <= 300; k++) { var t = T * k / 300; if (k) ctx.lineTo(TX(t), TY(Math.sin(T - t))); else ctx.moveTo(TX(t), TY(Math.sin(T - t))); }
+        ctx.stroke();
+        ctx.strokeStyle = c.gold; ctx.lineWidth = 1.8; ctx.beginPath();
+        arcs.forEach(function (a2, i) { if (i) ctx.lineTo(TX(a2.a), TY(a2.c)); else ctx.moveTo(TX(a2.a), TY(a2.c)); ctx.lineTo(TX(a2.b), TY(a2.c)); });
+        ctx.stroke();
+        ctx.save(); ctx.strokeStyle = c.text2; ctx.globalAlpha = 0.7; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(TX(tNow), tt - 4); ctx.lineTo(TX(tNow), tb); ctx.stroke(); ctx.restore();
+        label(ctx, "0", tl, tb + 15, c.faint, "center");
+        label(ctx, "t = T", tr, tb + 15, c.faint, "right");
+        label(ctx, "p₂ = sin(T−t)", tl, tp[1] + 14, c.coral);
+        var uw = ctx.measureText("p₂ = sin(T−t)").width;
+        label(ctx, "u* = sign(p₂)", tl + uw + 16, tp[1] + 14, c.gold);
+
+        out.textContent = T.toFixed(2);
+        var qT = state(T)[0], sw = arcs.slice(1).map(function (a2) { return a2.a.toFixed(2); });
+        var msg = "T = " + T.toFixed(2) + ": ";
+        if (!sw.length) msg += "u* ≡ +1 (no switch, since T < π). ";
+        else msg += sw.length + (sw.length === 1 ? " switch, at t = " : " switches, at t = ") + (sw.length <= 3 ? sw.join(", ") : sw.slice(0, 3).join(", ") + ", …") + ". ";
+        msg += "q(T) = " + qT.toFixed(3) + ".";
+        status.textContent = msg;
+      }
+
+      var anim = animator(fig, function (dt) {
+        var dur = Math.max(2.6, T * 0.75);
+        if (tNow < T) tNow = Math.min(T, tNow + dt * T / dur);
+        else { hold += dt; if (hold > 1.4) { hold = 0; tNow = 0; } }
+        draw();
+      });
+      var sync = playButton(document.getElementById("fig-pend-play"), anim);
+      slider.addEventListener("input", function () {
+        T = +slider.value; build(); hold = 0; tNow = anim.playing ? 0 : T; draw();
+      });
+      document.getElementById("fig-pend-reset").addEventListener("click", function () {
+        T = 2; slider.value = 2; build(); tNow = anim.playing ? 0 : T; hold = 0; draw();
+      });
+      hookRedraw(draw);
+      build();
+      if (reduce) { tNow = T; draw(); }
+      else { draw(); anim.start(); }
+      sync();
+    })();
+  })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,850 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Linear Control Systems: Bang-Bang Controls and Stabilization | Notes | Le Canh Hai</title>
+  <meta name="description" content="Notes on the second lecture of an introductory control theory course: reachable sets of linear systems, the rank condition, the bang-bang principle, and stabilization with Lyapunov functions.">
+  <meta name="author" content="Le Canh Hai">
+  <meta name="theme-color" content="#0b0e15">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Linear Control Systems: Bang-Bang Controls and Stabilization">
+  <meta property="og:description" content="Notes on the second lecture of an introductory control theory course: reachable sets of linear systems, the rank condition, the bang-bang principle, and stabilization with Lyapunov functions.">
+  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("theme");
+        if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <link rel="stylesheet" href="../notes.css">
+  <style>
+    .figure canvas.tap { cursor: crosshair; touch-action: manipulation; }
+    /* the site's .tag pill style also matches KaTeX equation numbers; undo it here */
+    .post-body .katex .tag { display: block; gap: 0; padding: 0; border: 0; border-radius: 0; font-size: inherit; font-weight: inherit; letter-spacing: normal; line-height: inherit; text-transform: none; color: var(--muted); }
+    @media (max-width: 600px) {
+      .post-body .katex-display > .katex > .katex-html > .tag { position: static; text-align: right; margin-top: 2px; }
+      #fig-reach-canvas { aspect-ratio: 4 / 3; }
+      #fig-steer-canvas, #fig-lyap-canvas { aspect-ratio: 4 / 5; }
+    }
+  </style>
+</head>
+<body class="notes-page" data-root="../../" data-slug="linear-control">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="progress" aria-hidden="true"></div>
+
+  <header class="navbar">
+    <div class="navbar-inner">
+      <a class="brand" href="../../">Le Canh Hai</a>
+      <nav class="nav-links" id="nav-links" aria-label="Site"></nav>
+      <div class="nav-tools">
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch theme">
+          <span class="thumb">
+            <svg class="i moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <svg class="i sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v2.2M12 20.3v2.2M4.6 4.6l1.5 1.5M17.9 17.9l1.5 1.5M1.5 12h2.2M20.3 12h2.2M4.6 19.4l1.5-1.5M17.9 6.1l1.5-1.5"/></svg>
+          </span>
+        </button>
+        <button class="menu-btn" id="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links">
+          <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="l1" d="M3 7h18"/><path class="l2" d="M3 12h18"/><path class="l3" d="M3 17h18"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="notes-main" id="main">
+    <article>
+      <p class="crumbs" id="crumbs"><a href="../">Notes</a></p>
+      <h1 class="notes-title" id="post-title">Linear Control Systems: Bang-Bang Controls and Stabilization</h1>
+      <div class="post-meta" id="post-meta"></div>
+
+      <div class="post-body">
+
+        <p class="post-source">Part 2 of my notes from the lectures <em>Introduction to Control Theory</em> by <a href='https://tnguye13.math.ncsu.edu/' target='_blank' rel='noopener'>Khai T. Nguyen</a> (North Carolina State University) at the <a href='https://viasm.edu.vn/en/hdkh/SWOPDT-2026' target='_blank' rel='noopener'>VIASM Summer School on Optimization and Decision Theory</a>, Quy Nhon, July 2026. This part covers Lecture 2.</p>
+
+        <p>Part 1 set up control problems for a general system $\dot x = f(x,u)$ and used the rocket railroad car $\ddot x = u$, $|u| \le 1$, as the running example. Lecture 2 restricts to linear systems. Here the main questions have complete answers: which initial states can be steered to the origin, what kind of control is enough to do it, and how a feedback law makes an equilibrium asymptotically stable.</p>
+
+        <h2>Linear systems and the variation of constants formula</h2>
+
+        <p>The object of the lecture is the linear control system</p>
+        $$\begin{cases} \dot x(t) = Ax(t) + Bu(t), \\ x(0) = x_0 \in \mathbb{R}^d, \end{cases} \tag{2.1}$$
+        <p>with $A \in \mathbb{M}^{d\times d}$, $B \in \mathbb{M}^{d\times m}$, $1 \le m \le d$, and control set $U = [-1,1]^m$. The admissible controls are</p>
+        $$\mathcal{U}_{ad} = \{u : [0,+\infty[\, \to U : u \text{ is measurable}\}.$$
+        <p>Measurability is the right class here: the optimal controls we are about to meet jump between $-1$ and $1$, so continuity cannot be asked for. By Duhamel's formula, the trajectory starting at $x_0$ with control $u$ is</p>
+        $$y^{x_0,u}(t) = e^{At}x_0 + \int_0^t e^{A(t-s)}Bu(s)\,ds, \tag{2.2}$$
+        <p>where $e^{At} = \sum_{k\ge 0} t^k A^k/k!$ is the fundamental solution of $\dot X = AX$, $X(0) = \mathbb{I}_d$. The formula is affine in $x_0$ and linear in $u$. Every convexity property below comes from this.</p>
+        <p>Multiplying (2.2) by $e^{-At}$ shows that $y^{x_0,u}(t) = 0$ if and only if</p>
+        $$x_0 = -\int_0^t e^{-As}Bu(s)\,ds.$$
+
+        <h2>Reachable sets</h2>
+
+        <p>Section 2.1 of the lecture studies the problem of driving (2.1) to the origin, with the rocket railroad car of Example 1.3 in mind.</p>
+
+        <div class="thm"><span class="thm-label">Definition 2.1</span>
+          <p>The <strong>reachable set</strong> for time $t &gt; 0$ is the set of initial points that can be steered to $0$ at time $t$:</p>
+          $$\mathcal{R}^{(A,B)}(t) = \Big\{x_0 = -\int_0^t e^{-As}Bu(s)\,ds \;:\; u \in \mathcal{U}_{ad}\Big\}.$$
+          <p>The overall reachable set is $\mathcal{R}^{(A,B)} = \bigcup_{t \ge 0}\mathcal{R}^{(A,B)}(t)$. The system (2.1) is <strong>small time controllable at 0</strong> if $0$ is in the interior of $\mathcal{R}$, and <strong>fully controllable</strong> if $\mathcal{R} = \mathbb{R}^d$.</p>
+        </div>
+
+        <p>So "reachable" here means "the origin can be reached from it". The lecture leaves the basic properties as Problem 8: for every $t &gt; 0$ the set $\mathcal{R}^{(A,B)}(t)$ contains $0$ and is convex, symmetric and compact, and $\mathcal{R}^{(A,B)}(t) \subseteq \mathcal{R}^{(A,B)}(\bar t)$ for $\bar t \ge t$. Convexity and symmetry follow from linearity in $u$ and the fact that $U$ is convex and symmetric. Monotonicity holds because a state that is at $0$ at time $t$ stays there if we put $u = 0$ afterwards. Compactness is the part that needs some work (weak-$*$ compactness of the controls).</p>
+
+        <p><strong>Example 2.1.</strong> Take $d = 2$, $A = 0$, $b = (0,1)^\dagger$, so $\dot x = bu$. Then $\mathcal{R}(t) = \{0\} \times [-t,t]$ and $\mathcal{R} = \{(x_1,x_2) : x_1 = 0\}$. This set contains no neighbourhood of the origin, so the system is not small time controllable at $0$. The control only acts on $x_2$, and nothing transfers that action to $x_1$.</p>
+
+        <p>Compare the rocket railroad car (1.7): $A = \begin{pmatrix} 0 &amp; 1 \\ 0 &amp; 0 \end{pmatrix}$, $b = (0,1)^\dagger$, where $x_1$ is the position and $x_2$ the velocity. Now $e^{-As}b = (-s, 1)^\dagger$, so</p>
+        $$\mathcal{R}(t) = \Big\{\Big(\int_0^t s\,u(s)\,ds,\; -\int_0^t u(s)\,ds\Big) : |u| \le 1\Big\}.$$
+        <p>The term $A$ couples the velocity into the position, and $\mathcal{R}(t)$ becomes a two-dimensional region. The first figure compares the two cases.</p>
+
+        <figure class="figure wide" id="fig-reach">
+          <canvas class="wide" id="fig-reach-canvas" width="720" height="405" aria-label="Reachable sets R(t) growing in time, for the rocket railroad car and for Example 2.1"></canvas>
+          <div class="fig-btns">
+            <button class="fig-btn" type="button" id="fig-reach-play">Play</button>
+            <button class="fig-btn" type="button" id="fig-reach-reset">Reset</button>
+            <button class="fig-btn on" type="button" id="fig-reach-car">Rocket car</button>
+            <button class="fig-btn" type="button" id="fig-reach-ex">Example 2.1</button>
+          </div>
+          <p class="fig-status" id="fig-reach-status" aria-live="polite"></p>
+          <figcaption class="fig-caption">The set $\mathcal{R}(t)$ for $0 \le t \le 2$. For the rocket car its boundary is computed exactly from the one-switch controls described below; the dots are endpoints of bang-bang controls with two to six switches, which land inside. For Example 2.1 the set is a vertical segment.</figcaption>
+        </figure>
+
+        <h2>Controllability and the rank condition</h2>
+
+        <p>Example 2.1 raises the question of which pairs $(A,B)$ give a reachable set containing a ball around the origin. Writing $B = [b_1\, b_2 \cdots b_m]$ and using that $U$ is a product of intervals, the reachable set splits as a sum:</p>
+        $$\mathcal{R}^{(A,B)} = \mathcal{R}^{(A,b_1)} + \cdots + \mathcal{R}^{(A,b_m)}. \tag{2.5}$$
+        <p>(The same holds for each fixed $t$.) So it is enough to understand one column at a time. For $b \in \mathbb{R}^d$ put</p>
+        $$H(A,b) = \operatorname{span}\{b, Ab, \dots, A^{d-1}b\}. \tag{2.6}$$
+
+        <div class="thm"><span class="thm-label">Proposition 2.1</span>
+          <p>Let $B = b \in \mathbb{R}^d$ and $U = [-1,1]$. Then for some $\delta &gt; 0$,</p>
+          $$B(0,\delta) \cap H(A,b) \subset \mathcal{R}^{(A,b)} \subseteq H(A,b). \tag{2.7}$$
+        </div>
+
+        <p><em>Proof.</em> 1. Let $P(\lambda) = \det(\lambda\mathbb{I}_d - A) = \lambda^d + \beta_{d-1}\lambda^{d-1} + \cdots + \beta_0$. By the Cayley–Hamilton theorem $P(A) = 0$, so $A^d b$, and then every $A^k b$ with $k \ge d$, lies in $H(A,b)$. Expanding $e^{-As}b = \sum_k (-s)^k A^k b/k!$ gives $e^{-As}b \in H(A,b)$ for all $s$, hence $\mathcal{R}^{(A,b)}(t) \subseteq H(A,b)$ for every $t$.</p>
+        <p>2. Fix $t &gt; 0$ and suppose $0$ is not an interior point of $\mathcal{R}^{(A,b)}(t)$ relative to $H(A,b)$. Since $\mathcal{R}(t)$ is convex, a separating hyperplane gives a unit vector $\xi \in H(A,b)$ with $\xi \cdot y \le 0$ for all $y \in \mathcal{R}(t)$. Set $g_\xi(s) = \xi \cdot e^{-sA}b$. Then for every admissible $u$,</p>
+        $$\int_0^t g_\xi(s)u(s)\,ds = -\xi \cdot \Big(-\int_0^t e^{-As}bu(s)\,ds\Big) \ge 0.$$
+        <p>The choice $u = -\operatorname{sign}(g_\xi)$ gives $-\int_0^t |g_\xi(s)|\,ds \ge 0$, so $g_\xi = 0$ on $[0,t]$. Differentiating at $s = 0$ gives $\xi \cdot A^k b = 0$ for $k = 0, \dots, d-1$. So $\xi$ is orthogonal to $H(A,b)$ and lies in it, which is impossible for a unit vector. $\square$</p>
+
+        <p>The proof gives more than (2.7): $0$ is a relative interior point of $\mathcal{R}^{(A,b)}(t)$ for every $t &gt; 0$, with a radius $\delta(t)$ that depends on $t$ (Problem 9 asks for the best lower bound on it). Combining (2.5) and (2.7), the sum of the subspaces $H(A,b_i)$ is the column space of the matrix below, and we get the classical result.</p>
+
+        <div class="thm"><span class="thm-label">Corollary 2.1</span>
+          <p>The system (2.1) is small time controllable at $0$ if and only if the controllability matrix</p>
+          $$G(A,B) := [B, AB, \dots, A^{d-1}B] \tag{2.8}$$
+          <p>has full rank $d$.</p>
+        </div>
+
+        <p>For Example 2.1, $G = [b, 0]$ has rank $1$. For the rocket car, $G = [b, Ab] = \begin{pmatrix} 0 &amp; 1 \\ 1 &amp; 0 \end{pmatrix}$ has rank $2$, which matches the figure.</p>
+
+        <h2>The bang-bang principle</h2>
+
+        <div class="thm"><span class="thm-label">Definition 2.2</span>
+          <p>A control $u = (u_1, \dots, u_m) \in \mathcal{U}_{ad}$ is a <strong>bang-bang control</strong> if $|u_i(t)| = 1$ for every $t \ge 0$ and every $i \in \{1, \dots, m\}$.</p>
+        </div>
+
+        <div class="thm"><span class="thm-label">Theorem 2.1 (Bang-bang principle)</span>
+          <p>For every $x \in \mathcal{R}^{(A,B)}$ there is a bang-bang control $u$ which steers $x$ to the origin.</p>
+        </div>
+
+        <p><em>Proof.</em> By (2.5) it is enough to take $B = b \in \mathbb{R}^d$ and $U = [-1,1]$. Let $x \in \mathcal{R}^{(A,b)}$. Choose $t &gt; 0$ such that $x$ lies on the boundary of $\mathcal{R}^{(A,b)}(t)$ relative to $H(A,b)$, for instance the first time at which $x \in \mathcal{R}(t)$, and let $u_x$ be a control with $x = -\int_0^t e^{-As}bu_x(s)\,ds$. By convexity there is a unit normal $\xi_x \in H(A,b)$ with</p>
+        $$\xi_x \cdot (y - x) \le 0 \quad \text{for all } y \in \mathcal{R}^{(A,b)}(t). \tag{2.11}$$
+        <p>Consider the <strong>switching function</strong> $g_{\xi_x}(s) = \xi_x \cdot e^{-sA}b$. Take for $y$ the point steered to the origin at time $t$ by $u = -\operatorname{sign}(g_{\xi_x})$. Then $\xi_x \cdot y = \int_0^t |g_{\xi_x}|\,ds$ and $\xi_x \cdot x = -\int_0^t g_{\xi_x}u_x\,ds$, and (2.11) becomes</p>
+        $$\int_0^t |g_{\xi_x}(s)|\,\big[1 + \operatorname{sign}(g_{\xi_x}(s))\,u_x(s)\big]\,ds \le 0.$$
+        <p>The integrand is nonnegative because $|u_x| \le 1$, so it vanishes for a.e. $s$. Wherever $g_{\xi_x}(s) \ne 0$ this forces $u_x(s) = -\operatorname{sign}(g_{\xi_x}(s))$. The function $g_{\xi_x}$ is analytic and not identically zero (as in Proposition 2.1), so its zero set in $[0,t]$ is finite (Problem 11). Hence $u_x = -\operatorname{sign}(g_{\xi_x})$ a.e., which is bang-bang. $\square$</p>
+
+        <div class="callout">
+          <span class="callout-label">What the proof says</span>
+          <p>The argument does not construct a new control. It shows that any control steering a boundary point of $\mathcal{R}(t)$ to the origin in time $t$ is already bang-bang, and that its switching times are the zeros of $g_{\xi_x}$.</p>
+        </div>
+
+        <p>For the rocket car $e^{-sA}b = (-s,1)^\dagger$, so $g_\xi(s) = \xi_2 - \xi_1 s$ is affine and has at most one zero. The boundary of $\mathcal{R}(t)$ is therefore traced by controls $u = \sigma$ on $[0,\tau]$, $u = -\sigma$ on $[\tau,t]$, with $\sigma = \pm 1$ and $\tau \in [0,t]$. Computing the integrals,</p>
+        $$\partial\mathcal{R}(t) = \Big\{\sigma\big(\tau^2 - \tfrac{t^2}{2},\; t - 2\tau\big) : \sigma = \pm 1,\ \tau \in [0,t]\Big\},$$
+        <p>two parabolic arcs meeting at the corners $(\mp t^2/2, \pm t)$. These corners satisfy $x_1 = -\tfrac12 x_2|x_2|$. Call this curve $\Gamma$. It consists of the states that reach the origin with a constant control $u = \pm 1$ and no switch.</p>
+
+        <p>Given a state $x_0$, let $T$ be the first time with $x_0 \in \mathcal{R}(T)$. By definition $T$ is the minimum time to reach the origin from $x_0$, which is the question posed for the rocket car in Part 1. Solving $x_0 \in \partial\mathcal{R}(T)$ for $T$ gives two cases. If $x_0$ lies to the right of $\Gamma$, that is $x_1 &gt; -\tfrac12 x_2|x_2|$, the control starts with $u = -1$ and</p>
+        $$T = x_2 + 2\sqrt{x_1 + x_2^2/2}.$$
+        <p>If $x_1 \le -\tfrac12 x_2|x_2|$, the control starts with $u = +1$ and</p>
+        $$T = -x_2 + 2\sqrt{x_2^2/2 - x_1}.$$
+        <p>The control switches once, at the moment the trajectory meets $\Gamma$, and then rides along $\Gamma$ into the origin. The second figure lets you pick $x_0$.</p>
+
+        <figure class="figure wide" id="fig-steer">
+          <canvas class="wide tap" id="fig-steer-canvas" width="720" height="405" aria-label="Phase plane of the rocket railroad car. Click or tap to choose an initial state; the bang-bang trajectory to the origin is animated, with the control and the switching function plotted beside it."></canvas>
+          <div class="fig-btns">
+            <button class="fig-btn" type="button" id="fig-steer-play">Play</button>
+            <button class="fig-btn" type="button" id="fig-steer-reset">Reset</button>
+          </div>
+          <p class="fig-status" id="fig-steer-status" aria-live="polite"></p>
+          <figcaption class="fig-caption">Click or tap the phase plane to choose $x_0$. The trajectory uses exact formulas for $\ddot x = \pm 1$; the dashed curve is $\partial\mathcal{R}(T)$ through $x_0$. On the right, the control $u$ and the switching function $g_\xi(s) = \xi\cdot e^{-sA}b$ (rescaled), with $\xi$ the outward normal to $\partial\mathcal{R}(T)$ at $x_0$; note $u = -\operatorname{sign}(g_\xi)$.</figcaption>
+        </figure>
+
+        <h2>Asymptotic stabilization and Lyapunov functions</h2>
+
+        <p>Section 2.2 turns to a different question. Consider $\dot x = f(x,u)$ with an equilibrium $\bar x$ for the null control, $f(\bar x, 0) = 0$. In general this equilibrium is unstable, and in many engineering applications the task is the following.</p>
+        <p><strong>Goal.</strong> Construct a feedback $u(x)$ such that $\dot x = f(x, u(x))$ (2.13) is <strong>asymptotically stable</strong> at $\bar x$, that is:</p>
+        <ol>
+          <li>for every $\varepsilon &gt; 0$ there is $\delta &gt; 0$ such that $|x_0 - \bar x| &lt; \delta$ implies $|x(t,x_0) - \bar x| \le \varepsilon$ for all $t \ge 0$;</li>
+          <li>$\lim_{t\to\infty} x(t,x_0) = \bar x$ for every $x_0 \in \mathbb{R}^d$.</li>
+        </ol>
+        <p>The feedback is a function of the state, not of time. This is what makes it usable in practice: the controller only needs to measure where the system is. The standard tool to check (i) and (ii) is a function that decreases along all trajectories. Below $\bar x = 0$.</p>
+
+        <div class="thm"><span class="thm-label">Definition 2.2 (Lyapunov function)</span>
+          <p>Let $\Omega$ be an open neighbourhood of the origin in $\mathbb{R}^d$. A $\mathcal{C}^1$ function $V : \Omega \to \mathbb{R}$ is a <strong>Lyapunov function</strong> of the system</p>
+          $$\dot x = g(x), \qquad x \in \mathbb{R}^d, \tag{2.14}$$
+          <p>if (i) $V$ is proper: every sub-level set $\{x \in \Omega : V(x) \le r\}$ is compact; (ii) $V$ is positive definite: $V(0) = 0$ and $V(x) &gt; 0$ for $x \in \Omega\setminus\{0\}$; (iii) $V$ is strictly decreasing along trajectories: $\nabla V(x)\cdot g(x) &lt; 0$ for all $x \in \Omega\setminus\{0\}$.</p>
+        </div>
+
+        <p>(The lecture numbers this as Definition 2.2 as well; I kept its numbering.) Condition (iii) only involves $g$, not the solutions, so it can be checked without solving the ODE. That is the whole point of the method.</p>
+
+        <div class="thm"><span class="thm-label">Theorem 2.3</span>
+          <p>If the system (2.14) admits a Lyapunov function on $\mathbb{R}^d$, then it is asymptotically stable at $0$.</p>
+        </div>
+
+        <p><em>Proof sketch.</em> 1 (stability). Given $\varepsilon &gt; 0$, there is $\delta_{1,\varepsilon} &gt; 0$ with $\{V \le \delta_{1,\varepsilon}\} \subset B(0,\varepsilon)$. Otherwise there are $x_n$ with $V(x_n) \to 0$ and $|x_n| \ge \varepsilon$; by (i) a subsequence converges to some $\bar x$ with $|\bar x| \ge \varepsilon$ and $V(\bar x) = 0$, contradicting (ii). By continuity of $V$ choose $\delta_\varepsilon$ with $B(0,\delta_\varepsilon) \subseteq \{V \le \delta_{1,\varepsilon}\}$. Along a trajectory, $\frac{d}{dt}V(x(t)) = \nabla V \cdot g &lt; 0$, so a trajectory starting in $B(0,\delta_\varepsilon)$ stays in $\{V \le \delta_{1,\varepsilon}\} \subset B(0,\varepsilon)$.</p>
+        <p>2 (attraction). $V(x(t,x_0))$ decreases to a limit $c \ge 0$. If $c &gt; 0$, the trajectory stays in the compact set $V^{-1}([c, V(x_0)])$, which does not contain $0$. There $\lambda = \max \nabla V \cdot g &lt; 0$, so $V(x(t)) \le V(x_0) + \lambda t \to -\infty$, a contradiction. Hence $V(x(t)) \to 0$, and step 1 gives $x(t) \to 0$. $\square$</p>
+
+        <p><strong>Example 2.2.</strong> For $\dot x = \begin{pmatrix} -1 &amp; 0 \\ 0 &amp; -2 \end{pmatrix} x$ and $V(x) = x_1^2 + x_2^2$ we get $\nabla V(x)\cdot \dot x = -2x_1^2 - 4x_2^2$, which is negative away from the origin. So the origin is asymptotically stable.</p>
+
+        <div class="thm"><span class="thm-label">Remark 2.4</span>
+          <p>If condition (iii) in Theorem 2.3 is weakened to $\nabla V(x)\cdot g(x) \le 0$ for $x \in \Omega\setminus\{0\}$, then (2.14) is stable at $0$ but may fail to be asymptotically stable.</p>
+        </div>
+        <p>A standard example: for the oscillator $\dot x_1 = x_2$, $\dot x_2 = -x_1$ and $V = x_1^2 + x_2^2$, we get $\nabla V \cdot g = 0$. Trajectories are circles. They stay close to the origin but never approach it.</p>
+
+        <h2>The linear case: the Lyapunov equation</h2>
+
+        <p>Lyapunov functions are easy to check but in general hard to construct. For linear dynamics $\dot x = Ax$ there is a complete answer, and it is the starting point for nonlinear systems near an equilibrium. Below $A^\dagger$ is the transpose of $A$.</p>
+
+        <div class="thm"><span class="thm-label">Theorem 2.5</span>
+          <p>For $A \in \mathbb{R}^{d\times d}$ the following are equivalent:</p>
+          <p>(i) all eigenvalues of $A$ have strictly negative real part;<br>
+          (ii) there is a symmetric, strictly positive definite $P$ with $A^\dagger P + PA = -\mathbb{I}_d$;<br>
+          (iii) there is a symmetric, strictly positive definite $P$ such that $V(x) = x^\dagger P x$ is a Lyapunov function of $\dot x = Ax$;<br>
+          (iv) $\dot x = Ax$ is asymptotically stable at $0$.</p>
+        </div>
+
+        <p><em>Proof sketch.</em> (i)⇒(ii). Using the Jordan form $A = R^{-1}JR$, each block contributes $e^{\lambda t}$ times a polynomial in $t$ to $e^{At}$. If all eigenvalues have real part below $-\delta &lt; 0$, then $\|e^{tA^\dagger}e^{At}\| \le C(1+t)^{2d}e^{-2\delta t}$, so</p>
+        $$P = \int_0^\infty e^{tA^\dagger}e^{At}\,dt$$
+        <p>converges. It is symmetric, and $x^\dagger P x = \int_0^\infty |e^{At}x|^2\,dt &gt; 0$ for $x \ne 0$. Moreover</p>
+        $$A^\dagger P + PA = \int_0^\infty \frac{d}{dt}\big(e^{tA^\dagger}e^{At}\big)\,dt = \lim_{t\to\infty} e^{tA^\dagger}e^{At} - \mathbb{I}_d = -\mathbb{I}_d.$$
+        <p>(ii)⇒(iii). $V$ is proper and positive definite, and $\nabla V(x)\cdot Ax = 2x^\dagger PAx = x^\dagger(PA + A^\dagger P)x = -|x|^2 &lt; 0$ for $x \ne 0$.</p>
+        <p>(iii)⇒(iv) is Theorem 2.3.</p>
+        <p>(iv)⇒(i). If $A$ had an eigenvalue $\bar\lambda = a + ib$ with $a \ge 0$ and unit eigenvector $\bar v$, then $t \mapsto e^{\bar\lambda t}\bar v$ would solve $\dot x = Ax$ (its real and imaginary parts are real solutions) with $|e^{\bar\lambda t}\bar v| = e^{at} \ge 1$. This contradicts (iv). $\square$</p>
+
+        <p><strong>Example 2.3.</strong> Let $A = \begin{pmatrix} -1 &amp; 1 \\ 0 &amp; -1 \end{pmatrix}$. Its only eigenvalue is $-1$, with multiplicity two, so a $P$ as in (ii) exists. Writing out $A^\dagger P + PA = -\mathbb{I}_2$ entry by entry gives</p>
+        $$-2p_{11} = -1, \qquad p_{11} - 2p_{12} = 0, \qquad 2p_{12} - 2p_{22} = -1,$$
+        <p>so</p>
+        $$P = \begin{pmatrix} 1/2 &amp; 1/4 \\ 1/4 &amp; 3/4 \end{pmatrix}, \qquad V(x) = x^\dagger P x = \frac{x_1^2}{2} + \frac{x_1x_2}{2} + \frac{3x_2^2}{4}.$$
+
+        <h2>Linearization and feedback stabilization</h2>
+
+        <p>The Lyapunov equation also handles nonlinear systems near an equilibrium, through linearization.</p>
+
+        <div class="thm"><span class="thm-label">Theorem 2.6</span>
+          <p>Suppose $\dot x = f(x)$, $f(0) = 0$, and all eigenvalues of $A = Df(0)$ have negative real part. Then the equilibrium $0$ is locally asymptotically stable.</p>
+        </div>
+
+        <p><em>Proof.</em> Take $P$ from Theorem 2.5 and $V(x) = x^\dagger P x$. Write $f(x) = Ax + g(x)$ with $|g(x)| \le C|x|^2$ near $0$. Then</p>
+        $$\nabla V(x)\cdot f(x) = x^\dagger(PA + A^\dagger P)x + 2x^\dagger P g(x) = -|x|^2 + 2x^\dagger P g(x),$$
+        <p>and $|2x^\dagger P g(x)| \le 2C\|P\|\,|x|^3$. So $\nabla V\cdot f &lt; 0$ for $x \ne 0$ small. Running the argument of Theorem 2.3 inside a small sub-level set of $V$ gives local asymptotic stability. $\square$</p>
+
+        <p>Now consider a general nonlinear control system</p>
+        $$\dot x = f(x,u), \qquad u(t) \in U \subset \mathbb{R}^m, \tag{2.17}$$
+        <p>with $U$ compact, $0 \in \Omega \subset \mathbb{R}^d$ open, and $f : \Omega \times U \to \mathbb{R}^d$ continuous and continuously differentiable in $x$. The proof of the next result uses the following standard fact from linear systems theory.</p>
+
+        <div class="thm"><span class="thm-label">Pole shifting theorem</span>
+          <p>If $\operatorname{rank} G(A,B) = d$, then for every monic real polynomial $p$ of degree $d$ there is a matrix $F \in \mathbb{M}^{m\times d}$ such that the characteristic polynomial of $A + BF$ is $p$. In particular $F$ can be chosen so that all eigenvalues of $A + BF$ have negative real part.</p>
+        </div>
+
+        <div class="thm"><span class="thm-label">Theorem 2.7</span>
+          <p>Assume $f$ is $\mathcal{C}^1$, $U$ contains a neighbourhood of the origin, $f(0,0) = 0$, and the linear system</p>
+          $$\dot x = Ax + Bu,$$
+          <p>with $A = D_xf(0,0)$ and $B = D_uf(0,0)$, is controllable. Then there are a matrix $F$ and a neighbourhood $\widetilde\Omega \subset \Omega$ of the origin such that the feedback $u = Fx$ makes (2.17) asymptotically stable at $0$ in $\widetilde\Omega$.</p>
+        </div>
+
+        <p>The statement in the lecture notes breaks off after "a neighborhood $\widetilde\Omega$ of the origin such that the system (2.17)"; I completed it from the proof.</p>
+
+        <p><em>Proof.</em> By the pole shifting theorem choose $F$ so that $\tilde A = A + BF$ has all eigenvalues with negative real part, and take $P$ with $\tilde A^\dagger P + P\tilde A = -\mathbb{I}_d$ (Theorem 2.5). Near $0$ write $f(x,u) = Ax + Bu + R(x,u)$ with $R(x,u)/(|x| + |u|) \to 0$. Then</p>
+        $$\nabla V(x)\cdot f(x,Fx) = 2x^\dagger P\big(\tilde Ax + R(x,Fx)\big) = -|x|^2 + 2x^\dagger P R(x,Fx) &lt; 0$$
+        <p>for $x \ne 0$ in a small neighbourhood $\widetilde\Omega$, since $|R(x,Fx)| = o(|x|)$. Theorem 2.3, applied locally, finishes the proof. $\square$</p>
+
+        <p>The assumption that $U$ contains a neighbourhood of $0$ is what makes $u = Fx$ admissible: $Fx \in U$ for $x$ small. With $U = [-1,1]$ this is one reason the result is local.</p>
+
+        <p>For the rocket car everything is explicit. With $F = (-k_1, -k_2)$ the feedback is $u = -k_1x_1 - k_2x_2$, a spring and a damper, and</p>
+        $$\tilde A = \begin{pmatrix} 0 &amp; 1 \\ -k_1 &amp; -k_2 \end{pmatrix}, \qquad \det(\lambda\mathbb{I} - \tilde A) = \lambda^2 + k_2\lambda + k_1.$$
+        <p>Every monic quadratic is reached, as the pole shifting theorem says. Both roots have negative real part exactly when $k_1 &gt; 0$ and $k_2 &gt; 0$, and then solving $\tilde A^\dagger P + P\tilde A = -\mathbb{I}$ gives</p>
+        $$p_{12} = \frac{1}{2k_1}, \qquad p_{22} = \frac{1 + k_1}{2k_1k_2}, \qquad p_{11} = \frac{1 + k_1}{2k_2} + \frac{k_2}{2k_1}.$$
+
+        <figure class="figure wide" id="fig-lyap">
+          <canvas class="wide tap" id="fig-lyap-canvas" width="720" height="405" aria-label="Closed-loop phase portrait of the rocket car with feedback u = -k1 x1 - k2 x2, the level set of the Lyapunov function through the moving state, and the value of V along the trajectory."></canvas>
+          <div class="fig-ctrl"><label for="fig-lyap-k1">k₁</label><input type="range" id="fig-lyap-k1" min="-1" max="4" step="0.1" value="1"><output id="fig-lyap-k1-out" for="fig-lyap-k1">1.0</output></div>
+          <div class="fig-ctrl"><label for="fig-lyap-k2">k₂</label><input type="range" id="fig-lyap-k2" min="-0.5" max="3" step="0.1" value="0.6"><output id="fig-lyap-k2-out" for="fig-lyap-k2">0.6</output></div>
+          <div class="fig-btns">
+            <button class="fig-btn" type="button" id="fig-lyap-play">Play</button>
+            <button class="fig-btn" type="button" id="fig-lyap-reset">Reset</button>
+          </div>
+          <p class="fig-status" id="fig-lyap-status" aria-live="polite"></p>
+          <figcaption class="fig-caption">Trajectories of $\dot x = (A + BF)x$ for the rocket car, computed with RK4; click or tap to move the starting point. The shaded ellipse is the level set $\{x^\dagger P x = V(x(t))\}$, with $P$ from the formula above (the residual of the Lyapunov equation is checked numerically). The control is not clipped to $[-1,1]$ here.</figcaption>
+        </figure>
+
+        <p>Moving $k_2$ to $0$ removes the damping. The trajectory becomes a closed ellipse, no $P$ exists, and the energy $k_1x_1^2 + x_2^2$ is constant along trajectories. This is the situation of Remark 2.4. For $k_1 &lt; 0$ or $k_2 &lt; 0$ the closed loop has an eigenvalue with positive real part, and trajectories move away from the origin.</p>
+
+        <h2>Exercises</h2>
+        <p>Two of the problems from the lecture that I found worth doing:</p>
+        <ol>
+          <li>(Problem 10) Show that if $\operatorname{rank} G(A,B) = d$ and all eigenvalues of $A$ have nonpositive real part, then (2.1) is fully controllable. The rocket car is an instance.</li>
+          <li>(Problem 12) Show that $\mathcal{R}^{(A,b)}(t)$ is strictly convex in the subspace $H(A,b)$.</li>
+        </ol>
+
+        <h2>References</h2>
+        <ul class="refs">
+          <li><a href='https://tnguye13.math.ncsu.edu/' target='_blank' rel='noopener'>Khai T. Nguyen</a>, <em>Introduction to control theory</em>, lecture notes, <a href='https://viasm.edu.vn/en/hdkh/SWOPDT-2026' target='_blank' rel='noopener'>VIASM Summer School on Optimization and Decision Theory</a>, Quy Nhon, July 2026, Section 2.</li>
+          <li>A. Bressan and B. Piccoli, <em>Introduction to the Mathematical Theory of Control</em>, AIMS Series on Applied Mathematics, vol. 2, American Institute of Mathematical Sciences, 2007.</li>
+          <li>E. D. Sontag, <em>Mathematical Control Theory: Deterministic Finite Dimensional Systems</em>, 2nd ed., Texts in Applied Mathematics 6, Springer, 1998 (for the pole shifting theorem).</li>
+        </ul>
+
+      </div>
+
+      <nav class="post-nav" id="post-nav" aria-label="More notes"></nav>
+    </article>
+    <footer class="footer" id="footer"></footer>
+  </main>
+
+  <script src="../../content.js"></script>
+  <script src="../notes.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.querySelector('.post-body'), { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false })"></script>
+  <script>
+  /* ===== Figures for "Linear control systems" ===== */
+  var LC = (function () {
+    "use strict";
+    var reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    function colors() {
+      var s = getComputedStyle(document.documentElement);
+      function g(n) { return s.getPropertyValue(n).trim(); }
+      return { coral: g("--coral"), gold: g("--gold"), text: g("--text"), text2: g("--text-2"), muted: g("--muted"),
+        faint: g("--faint"), border: g("--border"), borderSoft: g("--border-soft"), bg: g("--bg"), surface: g("--surface") };
+    }
+    function alpha(c, a) {
+      if (c && c.charAt(0) === "#") {
+        var h = c.slice(1);
+        if (h.length === 3) h = h.charAt(0) + h.charAt(0) + h.charAt(1) + h.charAt(1) + h.charAt(2) + h.charAt(2);
+        var n = parseInt(h, 16);
+        return "rgba(" + ((n >> 16) & 255) + "," + ((n >> 8) & 255) + "," + (n & 255) + "," + a + ")";
+      }
+      return c;
+    }
+    function fit(cv) {
+      var dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
+      if (!w || !h) return null;
+      var W = Math.round(w * dpr), H = Math.round(h * dpr);
+      if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+      var ctx = cv.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      return { ctx: ctx, w: w, h: h };
+    }
+    var FONT = '12px "JetBrains Mono", monospace';
+    var FONT_S = '11px "JetBrains Mono", monospace';
+    // view: pixel rect + data range; equal = keep aspect 1:1
+    function view(px, py, pw, ph, xmin, xmax, ymin, ymax, equal) {
+      if (equal) {
+        var sx = pw / (xmax - xmin), sy = ph / (ymax - ymin), s = Math.min(sx, sy);
+        var cx = (xmin + xmax) / 2, cy = (ymin + ymax) / 2;
+        xmin = cx - pw / s / 2; xmax = cx + pw / s / 2; ymin = cy - ph / s / 2; ymax = cy + ph / s / 2;
+      }
+      var v = { px: px, py: py, pw: pw, ph: ph, xmin: xmin, xmax: xmax, ymin: ymin, ymax: ymax };
+      v.X = function (x) { return px + (x - xmin) / (xmax - xmin) * pw; };
+      v.Y = function (y) { return py + ph - (y - ymin) / (ymax - ymin) * ph; };
+      v.ix = function (X) { return xmin + (X - px) / pw * (xmax - xmin); };
+      v.iy = function (Y) { return ymin + (py + ph - Y) / ph * (ymax - ymin); };
+      return v;
+    }
+    function clip(ctx, v) { ctx.save(); ctx.beginPath(); ctx.rect(v.px, v.py, v.pw, v.ph); ctx.clip(); }
+    // axes through the origin, integer ticks, labels at the ends
+    function axes(ctx, v, C, xl, yl, step) {
+      step = step || 1;
+      ctx.save();
+      ctx.strokeStyle = C.border; ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(v.px, v.Y(0)); ctx.lineTo(v.px + v.pw, v.Y(0));
+      ctx.moveTo(v.X(0), v.py); ctx.lineTo(v.X(0), v.py + v.ph);
+      ctx.stroke();
+      ctx.fillStyle = C.faint; ctx.font = FONT_S; ctx.textAlign = "center"; ctx.textBaseline = "top";
+      var k;
+      for (k = Math.ceil(v.xmin / step) * step; k <= v.xmax - step * 0.3; k += step) {
+        if (Math.abs(k) < 1e-9) continue;
+        var X = v.X(k);
+        if (X < v.px + 10) continue;
+        ctx.beginPath(); ctx.moveTo(X, v.Y(0) - 3); ctx.lineTo(X, v.Y(0) + 3); ctx.stroke();
+        ctx.fillText(String(Math.round(k * 10) / 10), X, v.Y(0) + 5);
+      }
+      ctx.textAlign = "right"; ctx.textBaseline = "middle";
+      for (k = Math.ceil(v.ymin / step) * step; k <= v.ymax - step * 0.3; k += step) {
+        if (Math.abs(k) < 1e-9) continue;
+        var Y = v.Y(k);
+        if (Y > v.py + v.ph - 8) continue;
+        ctx.beginPath(); ctx.moveTo(v.X(0) - 3, Y); ctx.lineTo(v.X(0) + 3, Y); ctx.stroke();
+        ctx.fillText(String(Math.round(k * 10) / 10), v.X(0) - 6, Y);
+      }
+      ctx.fillStyle = C.muted; ctx.font = FONT;
+      ctx.textAlign = "right"; ctx.textBaseline = "bottom";
+      ctx.fillText(xl, v.px + v.pw - 2, v.Y(0) - 4);
+      ctx.textAlign = "left"; ctx.textBaseline = "top";
+      ctx.fillText(yl, v.X(0) + 6, v.py + 2);
+      ctx.restore();
+    }
+    function panelBox(ctx, v, C) {
+      ctx.save(); ctx.strokeStyle = C.borderSoft; ctx.lineWidth = 1;
+      ctx.strokeRect(v.px - 0.5, v.py - 0.5, v.pw + 1, v.ph + 1); ctx.restore();
+    }
+    function dot(ctx, x, y, r, fill, stroke) {
+      ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI);
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1.5; ctx.stroke(); }
+    }
+    // rAF loop that pauses off screen
+    function anim(cv, tick, draw, onstate) {
+      var a = { playing: false, visible: true, raf: 0, last: 0 };
+      function frame(ts) {
+        a.raf = 0;
+        if (!a.playing || !a.visible) return;
+        var dt = a.last ? Math.min(0.05, (ts - a.last) / 1000) : 0;
+        a.last = ts;
+        var go = tick(dt);
+        draw();
+        if (go === false) { a.stop(); return; }
+        a.raf = requestAnimationFrame(frame);
+      }
+      a.start = function () { a.playing = true; a.last = 0; if (!a.raf && a.visible) a.raf = requestAnimationFrame(frame); if (onstate) onstate(true); };
+      a.stop = function () { a.playing = false; if (a.raf) { cancelAnimationFrame(a.raf); a.raf = 0; } if (onstate) onstate(false); };
+      if ("IntersectionObserver" in window) {
+        new IntersectionObserver(function (es) {
+          a.visible = es[0].isIntersecting;
+          if (a.visible && a.playing && !a.raf) { a.last = 0; a.raf = requestAnimationFrame(frame); }
+        }).observe(cv);
+      }
+      return a;
+    }
+    function onRedraw(fn) {
+      window.addEventListener("themechange", fn);
+      var t = 0;
+      window.addEventListener("resize", function () { clearTimeout(t); t = setTimeout(fn, 60); });
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(fn);
+    }
+    function fmt(x, n) { n = n === undefined ? 2 : n; var s = x.toFixed(n); if (parseFloat(s) === 0) s = (0).toFixed(n); return s.replace("-", "\u2212"); }
+    function pointer(cv, e) { var r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+    return { reduce: reduce, colors: colors, alpha: alpha, fit: fit, view: view, clip: clip, axes: axes, panelBox: panelBox,
+      dot: dot, anim: anim, onRedraw: onRedraw, fmt: fmt, pointer: pointer, FONT: FONT, FONT_S: FONT_S };
+  })();
+
+  /* ---------- Figure 1: reachable sets R(t) ---------- */
+  (function () {
+    "use strict";
+    var cv = document.getElementById("fig-reach-canvas");
+    if (!cv) return;
+    var statusEl = document.getElementById("fig-reach-status");
+    var playBtn = document.getElementById("fig-reach-play");
+    var TMAX = 2, SPEED = 0.5;
+    var t = LC.reduce ? 1.6 : 0, mode = "car";
+    // endpoints of bang-bang controls with 2..6 switches, on the unit time interval:
+    // x(t) = (t^2 a, t b), a = int_0^1 r v(r) dr, b = -int_0^1 v(r) dr
+    var seed = 12345;
+    function rnd() { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; }
+    var pats = [];
+    for (var i = 0; i < 160; i++) {
+      var k = 2 + Math.floor(rnd() * 5), r = [0];
+      for (var j = 0; j < k; j++) r.push(rnd());
+      r.push(1); r.sort(function (p, q) { return p - q; });
+      var v = rnd() < 0.5 ? -1 : 1, a = 0, b = 0;
+      for (j = 0; j + 1 < r.length; j++) { a += v * (r[j + 1] * r[j + 1] - r[j] * r[j]) / 2; b -= v * (r[j + 1] - r[j]); v = -v; }
+      pats.push([a, b]);
+    }
+    function boundary(tt, sigma, n) {
+      var pts = [];
+      for (var q = 0; q <= n; q++) {
+        var tau = tt * q / n;
+        pts.push([sigma * (tau * tau - tt * tt / 2), sigma * (tt - 2 * tau)]);
+      }
+      return pts;
+    }
+    function lens(ctx, V, tt) {
+      var A = boundary(tt, 1, 80), B = boundary(tt, -1, 80);
+      ctx.beginPath();
+      ctx.moveTo(V.X(A[0][0]), V.Y(A[0][1]));
+      for (var q = 1; q < A.length; q++) ctx.lineTo(V.X(A[q][0]), V.Y(A[q][1]));
+      for (q = 1; q < B.length; q++) ctx.lineTo(V.X(B[q][0]), V.Y(B[q][1]));
+      ctx.closePath();
+    }
+    function draw() {
+      var F = LC.fit(cv); if (!F) return;
+      var ctx = F.ctx, w = F.w, h = F.h, C = LC.colors();
+      var V = LC.view(10, 26, w - 20, h - 36, -2.45, 2.45, -2.35, 2.35, false);
+      if (mode === "car") LC.axes(ctx, V, C, "x₁ (position)", "x₂ (velocity)", 1);
+      else LC.axes(ctx, V, C, "x₁", "x₂", 1);
+      LC.clip(ctx, V);
+      var ghosts = [0.5, 1, 1.5, 2], g;
+      if (mode === "car") {
+        // switching curve x1 = -x2|x2|/2, traced up to |x2| = t
+        ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = LC.alpha(C.gold, 0.85); ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        for (var q = 0; q <= 100; q++) { var y = -t + 2 * t * q / 100, x = -0.5 * y * Math.abs(y); if (q) ctx.lineTo(V.X(x), V.Y(y)); else ctx.moveTo(V.X(x), V.Y(y)); }
+        ctx.stroke(); ctx.restore();
+        for (g = 0; g < ghosts.length; g++) {
+          if (ghosts[g] > t + 1e-9) break;
+          lens(ctx, V, ghosts[g]); ctx.strokeStyle = LC.alpha(C.muted, 0.45); ctx.lineWidth = 1; ctx.stroke();
+        }
+        if (t > 1e-3) {
+          lens(ctx, V, t);
+          ctx.fillStyle = LC.alpha(C.coral, 0.14); ctx.fill();
+          ctx.strokeStyle = C.coral; ctx.lineWidth = 2; ctx.stroke();
+        }
+        for (q = 0; q < pats.length; q++) LC.dot(ctx, V.X(t * t * pats[q][0]), V.Y(t * pats[q][1]), 1.6, LC.alpha(C.text2, 0.55));
+        LC.dot(ctx, V.X(-t * t / 2), V.Y(t), 3.5, C.gold); LC.dot(ctx, V.X(t * t / 2), V.Y(-t), 3.5, C.gold);
+      } else {
+        ctx.save(); ctx.lineCap = "round";
+        for (g = 0; g < ghosts.length; g++) {
+          if (ghosts[g] > t + 1e-9) break;
+          ctx.strokeStyle = LC.alpha(C.muted, 0.6); ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(V.X(0) - 6, V.Y(ghosts[g])); ctx.lineTo(V.X(0) + 6, V.Y(ghosts[g]));
+          ctx.moveTo(V.X(0) - 6, V.Y(-ghosts[g])); ctx.lineTo(V.X(0) + 6, V.Y(-ghosts[g])); ctx.stroke();
+        }
+        ctx.strokeStyle = C.coral; ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.moveTo(V.X(0), V.Y(-t)); ctx.lineTo(V.X(0), V.Y(t)); ctx.stroke();
+        ctx.restore();
+        for (q = 0; q < pats.length; q++) LC.dot(ctx, V.X(0), V.Y(t * pats[q][1]), 1.6, LC.alpha(C.text, 0.6));
+      }
+      ctx.restore();
+      LC.dot(ctx, V.X(0), V.Y(0), 3, C.text);
+      // labels
+      ctx.font = LC.FONT; ctx.textBaseline = "top"; ctx.textAlign = "left";
+      ctx.fillStyle = C.text; ctx.fillText("t = " + t.toFixed(2), 10, 6);
+      ctx.fillStyle = C.coral;
+      var narrow = w < 520;
+      if (mode === "car") {
+        if (t > 0.3) {
+          ctx.textAlign = "left"; ctx.textBaseline = "middle";
+          ctx.fillText("R(t)", V.X(t * t / 2) + 10, V.Y(-t));
+        }
+        ctx.fillStyle = C.gold; ctx.textAlign = "right"; ctx.textBaseline = "top";
+        ctx.fillText(narrow ? "Γ: x₁=−½x₂|x₂|" : "corners on Γ: x₁ = −½ x₂|x₂|", w - 10, 6);
+      } else {
+        ctx.textAlign = "left"; ctx.textBaseline = "middle";
+        ctx.fillText("R(t) = {0}×[−t, t]", V.X(0) + 12, V.Y(Math.max(t, 0.3) * 0.6));
+      }
+      if (mode === "car") statusEl.textContent = "Rocket car, t = " + t.toFixed(2) + ": R(t) is bounded by two parabolic arcs, with corners (∓t²/2, ±t) on Γ. rank G = 2.";
+      else statusEl.textContent = "Example 2.1, t = " + t.toFixed(2) + ": R(t) = {0} × [−t, t] never contains a disc around 0. rank G = 1.";
+    }
+    var A = LC.anim(cv, function (dt) {
+      t += SPEED * dt;
+      if (t >= TMAX) { t = TMAX; return false; }
+    }, draw, function (on) { playBtn.textContent = on ? "Pause" : "Play"; playBtn.classList.toggle("on", on); });
+    playBtn.addEventListener("click", function () {
+      if (A.playing) A.stop(); else { if (t >= TMAX - 1e-9) t = 0; A.start(); }
+    });
+    document.getElementById("fig-reach-reset").addEventListener("click", function () { A.stop(); t = 0; draw(); });
+    var bc = document.getElementById("fig-reach-car"), be = document.getElementById("fig-reach-ex");
+    function setMode(m) { mode = m; bc.classList.toggle("on", m === "car"); be.classList.toggle("on", m !== "car"); draw(); }
+    bc.addEventListener("click", function () { setMode("car"); });
+    be.addEventListener("click", function () { setMode("ex"); });
+    LC.onRedraw(draw);
+    draw();
+    if (!LC.reduce) A.start();
+  })();
+
+  /* ---------- Figure 2: bang-bang steering of the rocket car ---------- */
+  (function () {
+    "use strict";
+    var cv = document.getElementById("fig-steer-canvas");
+    if (!cv) return;
+    var statusEl = document.getElementById("fig-steer-status");
+    var playBtn = document.getElementById("fig-steer-play");
+    var x0 = [2, 1], plan = null, t = 0, layout = null;
+    // first time T with x0 on the boundary of R(T); control sigma on [0,tau], -sigma on [tau,T]
+    function mkplan(p) {
+      var x = p[0], y = p[1], s = -0.5 * y * Math.abs(y), sigma, T, tau;
+      if (x > s) { sigma = -1; T = y + 2 * Math.sqrt(x + y * y / 2); tau = (T + y) / 2; }
+      else { sigma = 1; T = -y + 2 * Math.sqrt(Math.max(0, y * y / 2 - x)); tau = (T - y) / 2; }
+      tau = Math.min(Math.max(tau, 0), T);
+      var xs = [x + y * tau + sigma * tau * tau / 2, y + sigma * tau];
+      var nrm = Math.sqrt(1 + tau * tau);
+      return { sigma: sigma, T: T, tau: tau, xs: xs, xi: [-sigma / nrm, -sigma * tau / nrm] };
+    }
+    function state(s) {
+      var P = plan;
+      if (s <= P.tau) return [x0[0] + x0[1] * s + P.sigma * s * s / 2, x0[1] + P.sigma * s];
+      var r = s - P.tau;
+      return [P.xs[0] + P.xs[1] * r - P.sigma * r * r / 2, P.xs[1] - P.sigma * r];
+    }
+    function setX0(p) {
+      x0 = p; plan = mkplan(p); t = LC.reduce ? plan.T : 0;
+      var e = state(plan.T);
+      if (Math.abs(e[0]) + Math.abs(e[1]) > 1e-6 && window.console) console.warn("fig-steer: endpoint not at origin", e);
+    }
+    function draw() {
+      var F = LC.fit(cv); if (!F) return;
+      var ctx = F.ctx, w = F.w, h = F.h, C = LC.colors(), P = plan;
+      var side = w / h > 1.2, PV, QV;
+      if (side) {
+        var pw = Math.round(w * 0.6);
+        PV = LC.view(8, 22, pw - 16, h - 30, -4, 4, -3, 3, false);
+        QV = LC.view(pw + 34, 40, w - pw - 44, h - 82, 0, P.T, -1.35, 1.35, false);
+      } else {
+        var ph = Math.round(h * 0.62);
+        PV = LC.view(8, 22, w - 16, ph - 30, -4, 4, -3, 3, false);
+        QV = LC.view(34, ph + 26, w - 44, h - ph - 56, 0, P.T, -1.35, 1.35, false);
+      }
+      layout = PV;
+      // phase plane
+      LC.axes(ctx, PV, C, "x₁", "x₂", 1);
+      LC.clip(ctx, PV);
+      var q, y, x, pts;
+      // switching curve
+      ctx.strokeStyle = C.gold; ctx.lineWidth = 1.5; ctx.beginPath();
+      for (q = 0; q <= 120; q++) { y = -3.2 + 6.4 * q / 120; x = -0.5 * y * Math.abs(y); if (q) ctx.lineTo(PV.X(x), PV.Y(y)); else ctx.moveTo(PV.X(x), PV.Y(y)); }
+      ctx.stroke();
+      // isochrone dR(T)
+      ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = LC.alpha(C.muted, 0.8); ctx.lineWidth = 1;
+      [1, -1].forEach(function (sg) {
+        ctx.beginPath();
+        for (var k = 0; k <= 100; k++) { var ta = P.T * k / 100, px = sg * (ta * ta - P.T * P.T / 2), py = sg * (P.T - 2 * ta); if (k) ctx.lineTo(PV.X(px), PV.Y(py)); else ctx.moveTo(PV.X(px), PV.Y(py)); }
+        ctx.stroke();
+      });
+      ctx.restore();
+      // full path faint, travelled part bright
+      pts = [];
+      for (q = 0; q <= 240; q++) pts.push(state(P.T * q / 240));
+      ctx.strokeStyle = LC.alpha(C.coral, 0.25); ctx.lineWidth = 1.5; ctx.beginPath();
+      pts.forEach(function (p, k) { if (k) ctx.lineTo(PV.X(p[0]), PV.Y(p[1])); else ctx.moveTo(PV.X(p[0]), PV.Y(p[1])); });
+      ctx.stroke();
+      ctx.strokeStyle = C.coral; ctx.lineWidth = 2.5; ctx.beginPath();
+      var n = Math.max(1, Math.ceil(240 * t / P.T));
+      for (q = 0; q <= n; q++) { var p = state(Math.min(t, P.T * q / n)); if (q) ctx.lineTo(PV.X(p[0]), PV.Y(p[1])); else ctx.moveTo(PV.X(p[0]), PV.Y(p[1])); }
+      ctx.stroke();
+      ctx.restore();
+      if (P.tau > 1e-6 && P.tau < P.T - 1e-6) LC.dot(ctx, PV.X(P.xs[0]), PV.Y(P.xs[1]), 4, C.gold);
+      LC.dot(ctx, PV.X(0), PV.Y(0), 4, null, C.text);
+      LC.dot(ctx, PV.X(x0[0]), PV.Y(x0[1]), 4.5, C.bg, C.coral);
+      var cur = state(t);
+      LC.dot(ctx, PV.X(cur[0]), PV.Y(cur[1]), 5, C.coral);
+      ctx.font = LC.FONT; ctx.fillStyle = C.text; ctx.textAlign = "left"; ctx.textBaseline = "top";
+      ctx.textAlign = "right"; ctx.textBaseline = "bottom";
+      ctx.fillText("x₀", PV.X(x0[0]) - 6, PV.Y(x0[1]) - 4);
+      ctx.fillStyle = C.gold; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+      ctx.fillText("Γ", PV.X(-2) + 10, PV.Y(2));
+      if (PV.pw > 420) {
+        ctx.fillStyle = C.muted; ctx.font = LC.FONT_S; ctx.textBaseline = "top"; ctx.textAlign = "right";
+        ctx.fillText("u = −1 first", PV.px + PV.pw - 4, PV.Y(1.2));
+        ctx.textAlign = "left"; ctx.textBaseline = "bottom";
+        ctx.fillText("u = +1 first", PV.px + 4, PV.Y(-1.2));
+      }
+      // control panel
+      LC.panelBox(ctx, QV, C);
+      ctx.strokeStyle = C.border; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(QV.px, QV.Y(0)); ctx.lineTo(QV.px + QV.pw, QV.Y(0)); ctx.stroke();
+      // g rescaled
+      var gmax = Math.max(Math.abs(P.xi[1]), Math.abs(P.xi[1] - P.xi[0] * P.T)) || 1;
+      ctx.strokeStyle = C.gold; ctx.lineWidth = 1.5; ctx.beginPath();
+      ctx.moveTo(QV.X(0), QV.Y(P.xi[1] / gmax)); ctx.lineTo(QV.X(P.T), QV.Y((P.xi[1] - P.xi[0] * P.T) / gmax)); ctx.stroke();
+      // u step
+      ctx.strokeStyle = C.coral; ctx.lineWidth = 2.2; ctx.beginPath();
+      ctx.moveTo(QV.X(0), QV.Y(P.sigma)); ctx.lineTo(QV.X(P.tau), QV.Y(P.sigma));
+      ctx.lineTo(QV.X(P.tau), QV.Y(-P.sigma)); ctx.lineTo(QV.X(P.T), QV.Y(-P.sigma)); ctx.stroke();
+      // cursor
+      ctx.strokeStyle = LC.alpha(C.text, 0.5); ctx.lineWidth = 1; ctx.beginPath();
+      ctx.moveTo(QV.X(t), QV.py); ctx.lineTo(QV.X(t), QV.py + QV.ph); ctx.stroke();
+      ctx.font = LC.FONT_S; ctx.fillStyle = C.faint; ctx.textBaseline = "top"; ctx.textAlign = "center";
+      ctx.fillText("0", QV.X(0), QV.py + QV.ph + 4);
+      ctx.fillText("T=" + P.T.toFixed(2), Math.min(QV.X(P.T), QV.px + QV.pw - 18), QV.py + QV.ph + 4);
+      if (P.tau > 0.15 * P.T && P.tau < 0.8 * P.T) ctx.fillText("τ=" + P.tau.toFixed(2), QV.X(P.tau), QV.py + QV.ph + 4);
+      ctx.textAlign = "right"; ctx.textBaseline = "middle";
+      ctx.fillText("+1", QV.px - 4, QV.Y(1)); ctx.fillText("−1", QV.px - 4, QV.Y(-1));
+      ctx.font = LC.FONT; ctx.textAlign = "left"; ctx.textBaseline = "bottom";
+      ctx.fillStyle = C.coral; ctx.fillText("u(s)", QV.px, QV.py - 6);
+      ctx.fillStyle = C.gold; ctx.fillText("gξ(s)", QV.px + 52, QV.py - 6);
+      ctx.fillStyle = C.faint; ctx.textAlign = "right"; ctx.fillText("s", QV.px + QV.pw, QV.py - 6);
+      // status
+      var s1 = P.sigma > 0 ? "+1" : "−1", s2 = P.sigma > 0 ? "−1" : "+1";
+      var head = "x₀ = (" + LC.fmt(x0[0]) + ", " + LC.fmt(x0[1]) + "): ";
+      if (P.tau < 1e-6) statusEl.textContent = head + "x₀ is on Γ, so u = " + s2 + " on [0, " + P.T.toFixed(2) + "] with no switch.";
+      else statusEl.textContent = head + "u = " + s1 + " on [0, " + P.tau.toFixed(2) + "], then u = " + s2 + " up to the minimum time T = " + P.T.toFixed(2) + ".";
+    }
+    setX0([2, 1]);
+    var A = LC.anim(cv, function (dt) {
+      t += dt * Math.max(plan.T / 4, 0.6);
+      if (t >= plan.T) { t = plan.T; return false; }
+    }, draw, function (on) { playBtn.textContent = on ? "Pause" : "Play"; playBtn.classList.toggle("on", on); });
+    playBtn.addEventListener("click", function () {
+      if (A.playing) A.stop(); else { if (t >= plan.T - 1e-9) t = 0; A.start(); }
+    });
+    document.getElementById("fig-steer-reset").addEventListener("click", function () { A.stop(); setX0([2, 1]); t = 0; draw(); });
+    cv.addEventListener("click", function (e) {
+      if (!layout) return;
+      var p = LC.pointer(cv, e), V = layout;
+      if (p.x < V.px || p.x > V.px + V.pw || p.y < V.py || p.y > V.py + V.ph) return;
+      var nx = Math.max(-3.8, Math.min(3.8, V.ix(p.x))), ny = Math.max(-2.8, Math.min(2.8, V.iy(p.y)));
+      A.stop(); setX0([nx, ny]);
+      if (!LC.reduce) { t = 0; A.start(); } else draw();
+    });
+    LC.onRedraw(draw);
+    draw();
+    if (!LC.reduce) A.start();
+  })();
+
+  /* ---------- Figure 3: Lyapunov function for the feedback u = -k1 x1 - k2 x2 ---------- */
+  (function () {
+    "use strict";
+    var cv = document.getElementById("fig-lyap-canvas");
+    if (!cv) return;
+    var statusEl = document.getElementById("fig-lyap-status");
+    var playBtn = document.getElementById("fig-lyap-play");
+    var s1 = document.getElementById("fig-lyap-k1"), s2 = document.getElementById("fig-lyap-k2");
+    var o1 = document.getElementById("fig-lyap-k1-out"), o2 = document.getElementById("fig-lyap-k2-out");
+    var TMAX = 16, DT = 0.02, SPEED = 3;
+    var k1, k2, P, x0 = [2.4, 0.6], traj = [], bg = [], t = 0, layout = null;
+    function rhs(x) { return [x[1], -k1 * x[0] - k2 * x[1]]; }
+    function rk4(x, h) {
+      var a = rhs(x), b = rhs([x[0] + h / 2 * a[0], x[1] + h / 2 * a[1]]);
+      var c = rhs([x[0] + h / 2 * b[0], x[1] + h / 2 * b[1]]), d = rhs([x[0] + h * c[0], x[1] + h * c[1]]);
+      return [x[0] + h / 6 * (a[0] + 2 * b[0] + 2 * c[0] + d[0]), x[1] + h / 6 * (a[1] + 2 * b[1] + 2 * c[1] + d[1])];
+    }
+    function integrate(p) {
+      var out = [p], x = p;
+      for (var i = 0; i < TMAX / DT; i++) { x = rk4(x, DT); out.push(x); if (Math.abs(x[0]) + Math.abs(x[1]) > 60) break; }
+      return out;
+    }
+    function solveP() {
+      if (!(k1 > 1e-9 && k2 > 1e-9)) return null;
+      var p12 = 1 / (2 * k1), p22 = (1 + k1) / (2 * k1 * k2), p11 = (1 + k1) / (2 * k2) + k2 / (2 * k1);
+      // residual of At^T P + P At + I, At = [[0,1],[-k1,-k2]]
+      var r11 = -2 * k1 * p12 + 1, r12 = p11 - k2 * p12 - k1 * p22, r22 = 2 * p12 - 2 * k2 * p22 + 1;
+      var det = p11 * p22 - p12 * p12;
+      if (Math.abs(r11) + Math.abs(r12) + Math.abs(r22) > 1e-9 || !(p11 > 0 && det > 0)) {
+        if (window.console) console.warn("fig-lyap: Lyapunov equation check failed", r11, r12, r22, det);
+        return null;
+      }
+      return [p11, p12, p22];
+    }
+    function Vf(x) { return P[0] * x[0] * x[0] + 2 * P[1] * x[0] * x[1] + P[2] * x[1] * x[1]; }
+    function recompute(keepT) {
+      k1 = parseFloat(s1.value); k2 = parseFloat(s2.value);
+      o1.textContent = k1.toFixed(1); o2.textContent = k2.toFixed(1);
+      P = solveP();
+      traj = integrate(x0);
+      bg = [];
+      for (var i = 0; i < 8; i++) { var th = Math.PI / 8 + i * Math.PI / 4; bg.push(integrate([2.9 * Math.cos(th), 2.9 * Math.sin(th)])); }
+      if (!keepT) t = LC.reduce ? TMAX : 0;
+    }
+    function eigText() {
+      var D = k2 * k2 - 4 * k1;
+      if (D >= 0) { var r = Math.sqrt(D); return LC.fmt((-k2 + r) / 2) + " and " + LC.fmt((-k2 - r) / 2); }
+      return LC.fmt(-k2 / 2) + " ± " + (Math.sqrt(-D) / 2).toFixed(2) + "i";
+    }
+    function ellipse(ctx, V, c) {
+      ctx.beginPath();
+      for (var q = 0; q <= 120; q++) {
+        var th = 2 * Math.PI * q / 120, cs = Math.cos(th), sn = Math.sin(th);
+        var r = Math.sqrt(c / (P[0] * cs * cs + 2 * P[1] * cs * sn + P[2] * sn * sn));
+        var X = V.X(r * cs), Y = V.Y(r * sn);
+        if (q) ctx.lineTo(X, Y); else ctx.moveTo(X, Y);
+      }
+      ctx.closePath();
+    }
+    function draw() {
+      var F = LC.fit(cv); if (!F) return;
+      var ctx = F.ctx, w = F.w, h = F.h, C = LC.colors();
+      var side = w / h > 1.2, PV, QV;
+      if (side) {
+        var pw = Math.round(w * 0.56);
+        PV = LC.view(8, 22, pw - 16, h - 30, -3.2, 3.2, -3.2, 3.2, true);
+        QV = LC.view(pw + 30, 40, w - pw - 40, h - 82, 0, TMAX, 0, 1.1, false);
+      } else {
+        var ph = Math.round(h * 0.62);
+        PV = LC.view(8, 22, w - 16, ph - 30, -3.2, 3.2, -3.2, 3.2, true);
+        QV = LC.view(30, ph + 26, w - 40, h - ph - 56, 0, TMAX, 0, 1.1, false);
+      }
+      layout = PV;
+      LC.axes(ctx, PV, C, "x₁", "x₂", 1);
+      LC.clip(ctx, PV);
+      ctx.strokeStyle = LC.alpha(C.muted, 0.35); ctx.lineWidth = 1;
+      bg.forEach(function (tr) {
+        ctx.beginPath();
+        tr.forEach(function (p, k) { if (k) ctx.lineTo(PV.X(p[0]), PV.Y(p[1])); else ctx.moveTo(PV.X(p[0]), PV.Y(p[1])); });
+        ctx.stroke();
+      });
+      var idx = Math.min(traj.length - 1, Math.floor(t / DT)), cur = traj[idx];
+      if (P) {
+        ctx.save(); ctx.setLineDash([4, 4]); ellipse(ctx, PV, Vf(x0)); ctx.strokeStyle = LC.alpha(C.gold, 0.7); ctx.lineWidth = 1; ctx.stroke(); ctx.restore();
+        var vc = Vf(cur);
+        if (vc > 1e-10) { ellipse(ctx, PV, vc); ctx.fillStyle = LC.alpha(C.gold, 0.14); ctx.fill(); ctx.strokeStyle = C.gold; ctx.lineWidth = 1.5; ctx.stroke(); }
+      }
+      ctx.strokeStyle = C.coral; ctx.lineWidth = 2.2; ctx.beginPath();
+      for (var k = 0; k <= idx; k++) { var p = traj[k]; if (k) ctx.lineTo(PV.X(p[0]), PV.Y(p[1])); else ctx.moveTo(PV.X(p[0]), PV.Y(p[1])); }
+      ctx.stroke();
+      ctx.restore();
+      LC.dot(ctx, PV.X(0), PV.Y(0), 3, C.text);
+      LC.dot(ctx, PV.X(x0[0]), PV.Y(x0[1]), 4.5, C.bg, C.coral);
+      if (Math.abs(cur[0]) < 3.4 && Math.abs(cur[1]) < 3.4) LC.dot(ctx, PV.X(cur[0]), PV.Y(cur[1]), 5, C.coral);
+      ctx.font = LC.FONT; ctx.fillStyle = C.text; ctx.textAlign = "left"; ctx.textBaseline = "top";
+      ctx.fillText("x₀", PV.X(x0[0]) + 7, PV.Y(x0[1]) + 3);
+      if (P) { ctx.fillStyle = C.gold; ctx.textAlign = "right"; ctx.fillText("{V = V(x(t))}", PV.px + PV.pw - 4, PV.py + 2); }
+      // right panel: V(x(t))/V(x0), or |x(t)|/|x0| when no P exists
+      LC.panelBox(ctx, QV, C);
+      var ymax = P ? 1.1 : 3;
+      QV = LC.view(QV.px, QV.py, QV.pw, QV.ph, 0, TMAX, 0, ymax, false);
+      ctx.strokeStyle = C.border; ctx.lineWidth = 1; ctx.beginPath();
+      ctx.moveTo(QV.px, QV.Y(1)); ctx.lineTo(QV.px + QV.pw, QV.Y(1)); ctx.stroke();
+      var v0 = P ? Vf(x0) : Math.hypot(x0[0], x0[1]);
+      function val(p) { return P ? Vf(p) / v0 : Math.hypot(p[0], p[1]) / v0; }
+      LC.clip(ctx, QV);
+      ctx.strokeStyle = LC.alpha(C.coral, 0.25); ctx.lineWidth = 1.5; ctx.beginPath();
+      traj.forEach(function (p, k) { var X = QV.X(k * DT), Y = QV.Y(Math.min(val(p), ymax * 1.2)); if (k) ctx.lineTo(X, Y); else ctx.moveTo(X, Y); });
+      ctx.stroke();
+      ctx.strokeStyle = C.coral; ctx.lineWidth = 2.2; ctx.beginPath();
+      for (k = 0; k <= idx; k++) { var X = QV.X(k * DT), Y = QV.Y(Math.min(val(traj[k]), ymax * 1.2)); if (k) ctx.lineTo(X, Y); else ctx.moveTo(X, Y); }
+      ctx.stroke();
+      ctx.restore();
+      ctx.font = LC.FONT_S; ctx.fillStyle = C.faint; ctx.textAlign = "right"; ctx.textBaseline = "middle";
+      ctx.fillText("1", QV.px - 4, QV.Y(1)); ctx.fillText("0", QV.px - 4, QV.Y(0));
+      ctx.textAlign = "center"; ctx.textBaseline = "top";
+      ctx.fillText("0", QV.X(0), QV.py + QV.ph + 4); ctx.fillText(String(TMAX), QV.X(TMAX) - 8, QV.py + QV.ph + 4);
+      ctx.fillText("t", QV.X(TMAX / 2), QV.py + QV.ph + 4);
+      ctx.font = LC.FONT; ctx.fillStyle = C.coral; ctx.textAlign = "left"; ctx.textBaseline = "bottom";
+      ctx.fillText(P ? "V(x(t)) / V(x₀)" : "|x(t)| / |x₀|", QV.px, QV.py - 6);
+      // status
+      var ev = "eigenvalues of A + BF: " + eigText() + ". ";
+      if (P) statusEl.textContent = ev + "P = [[" + P[0].toFixed(2) + ", " + P[1].toFixed(2) + "], [" + P[1].toFixed(2) + ", " + P[2].toFixed(2) + "]], and dV/dt = −|x|² = " + LC.fmt(-(cur[0] * cur[0] + cur[1] * cur[1]), 3) + ".";
+      else if (k1 > 1e-9 && Math.abs(k2) < 1e-9) statusEl.textContent = ev + "No damping: the orbit is closed, stable but not asymptotically stable (Remark 2.4). No P exists.";
+      else statusEl.textContent = ev + "Some eigenvalue has real part ≥ 0, so by Theorem 2.5 no positive definite P solves the Lyapunov equation.";
+    }
+    recompute(false);
+    var A = LC.anim(cv, function (dt) {
+      t += SPEED * dt;
+      if (t >= (traj.length - 1) * DT) { t = (traj.length - 1) * DT; return false; }
+    }, draw, function (on) { playBtn.textContent = on ? "Pause" : "Play"; playBtn.classList.toggle("on", on); });
+    function restart() { recompute(false); if (!LC.reduce) { t = 0; A.start(); } else draw(); }
+    s1.addEventListener("input", function () { recompute(true); t = 0; if (!A.playing && !LC.reduce) A.start(); else if (LC.reduce) { t = TMAX; draw(); } });
+    s2.addEventListener("input", function () { recompute(true); t = 0; if (!A.playing && !LC.reduce) A.start(); else if (LC.reduce) { t = TMAX; draw(); } });
+    playBtn.addEventListener("click", function () {
+      if (A.playing) A.stop(); else { if (t >= (traj.length - 1) * DT - 1e-9) t = 0; A.start(); }
+    });
+    document.getElementById("fig-lyap-reset").addEventListener("click", function () {
+      A.stop(); s1.value = "1"; s2.value = "0.6"; x0 = [2.4, 0.6]; recompute(false); t = 0; draw();
+    });
+    cv.addEventListener("click", function (e) {
+      if (!layout) return;
+      var p = LC.pointer(cv, e), V = layout;
+      if (p.x < V.px || p.x > V.px + V.pw || p.y < V.py || p.y > V.py + V.ph) return;
+      var nx = V.ix(p.x), ny = V.iy(p.y);
+      if (Math.hypot(nx, ny) < 0.15) return;
+      A.stop(); x0 = [Math.max(-3, Math.min(3, nx)), Math.max(-3, Math.min(3, ny))]; restart();
+    });
+    LC.onRedraw(draw);
+    draw();
+    if (!LC.reduce) A.start();
+  })();
+  </script>
+</body>
+</html>

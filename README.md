@@ -14,6 +14,10 @@ assets/img/           photo and favicon
 assets/files/         CV (opened in the on-page viewer, downloadable from it)
 assets/js/gate.js     hidden entrance to the study pages (Ctrl + Shift + L)
 study/index.html      redirect to the study pages, which moved to the StudyToeic repo
+notes/index.html      Notes: list of notes grouped by series (opened from the menu)
+notes/<slug>/         one note per folder (index.html); notes/_template/ is the starting copy
+notes/notes.css       extra styles for the Notes pages
+notes/notes.js        menu, theme, note list and prev/next links for the Notes pages
 ```
 
 ## Hướng dẫn cập nhật
@@ -37,6 +41,9 @@ Sau đó mở http://localhost:8000.
 | Ẩn hoặc hiện lại một mục | Thêm hoặc xoá tên mục trong `hiddenSections` (đang ẩn: honors, skills). Nhóm Leadership & Service trong `experience` đang ẩn bằng `hidden: true` |
 | Đổi chữ trên 3 thẻ ở đầu trang | `hero.loop` |
 | Đổi dải trích dẫn chạy ngang | `quotes` (hàng lớn) và `quotesSmall` (hàng nhỏ) |
+| Viết bài Notes mới | Chép thư mục `notes/_template/` thành `notes/<ten-bai>/` và làm theo ghi chú ở đầu file `index.html`, rồi thêm một mục vào `notes.posts` (slug, series, part, title, date, summary). Công thức viết bằng `$...$` và `$$...$$` (KaTeX) |
+| Thêm/đổi chuỗi bài | `notes.series`. Chuỗi chưa có bài thì không hiện |
+| Thêm mục menu mở trang khác | `navLinks` |
 
 Định dạng trong chuỗi: `<b>đậm</b>`, `<mark>tô tím</mark>`, `<span class='hl'>tô xanh</span>`, `<a href='https://...'>link</a>`.
 
