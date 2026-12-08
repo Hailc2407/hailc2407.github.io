@@ -77,7 +77,7 @@ window.SITE = {
       "Outside research, I <a href='activities/#chap-canh'>volunteer as a mathematics teacher</a> for secondary-school students in Mu Cang Chai, a remote mountainous district of northern Vietnam.",
     ],
     glance: [
-      { value: "3.89<small>/4</small>", label: "Cumulative GPA" },
+      { value: "3.89<small>/4</small>", label: "CGPA" },
       { value: "1st<small>/166</small>", label: "In programme · Valedictorian" },
       { value: "02", label: "Papers · 1 published" },
     ],
@@ -105,7 +105,7 @@ window.SITE = {
     items: [
       { date: "Nov 2026", key: true, text: "Submitted our paper <b>“A Relaxed Golden-Ratio Extragradient Method for Variational Inequalities Beyond Monotonicity”</b>, with Assoc. Prof. Thuy Thu Thi NGUYEN, to the journal <i>Optimization</i>." },
       { date: "Sep 2026", key: true, text: "Joined the <b><a href='https://cosmos-vn.org/' target='_blank' rel='noopener'>COSMOS Lab</a>, VinUniversity</b> as a Research Assistant, working with Prof. Ali Moussaoui on fishery models with rarity-dependent prices." },
-      { date: "Aug 2026", key: true, text: "Graduated from Hanoi University of Science and Technology with a B.Sc. in Mathematics and Informatics: GPA 3.89/4.00, ranked 1st of 166 in my programme, and <b>valedictorian of the <a href='https://fami.hust.edu.vn/en/' target='_blank' rel='noopener'>Faculty of Mathematics and Informatics</a></b>." },
+      { date: "Aug 2026", key: true, text: "Graduated from Hanoi University of Science and Technology with a B.Sc. in Mathematics and Informatics: CGPA 3.89/4.00, ranked 1st of 166 in my programme, and <b>valedictorian of the <a href='https://fami.hust.edu.vn/en/' target='_blank' rel='noopener'>Faculty of Mathematics and Informatics</a></b>." },
       { date: "Jul 2026", text: "Attended the <b><a href='https://viasm.edu.vn/en/hdkh/SWOPDT-2026' target='_blank' rel='noopener'>VIASM Summer School on Optimization and Decision Theory</a></b> in Quy Nhon, with lectures by Prof. Patrick L. Combettes on Krasnosel'skii–Mann iterations." },
       { date: "May 2026", key: true, text: "Presented my paper on split variational inequalities, as first author, at the <b>43rd Student Research Conference</b>, Hanoi University of Science and Technology." },
       { date: "Nov 2025", text: "Represented Hanoi University of Science and Technology at the <b>“Red Journey”</b> Vietnam–China Youth Cultural &amp; Academic Exchange in Wuhan and Chongqing." },
@@ -129,7 +129,7 @@ window.SITE = {
       {
         institution: "Hanoi University of Science and Technology",
         degree: "B.Sc. in Mathematics and Informatics",
-        lines: ["GPA <mark>3.89/4.00</mark> · Excellent · ranked <b>1st of 166</b> · <span class='hl'>Graduation Valedictorian</span>"],
+        lines: ["CGPA <mark>3.89/4.00</mark> · Excellent · ranked <b>1st of 166</b> · <span class='hl'>Graduation Valedictorian</span>"],
         when: "2022 – 2026",
         where: "Hanoi, Vietnam",
         fields: [
@@ -318,7 +318,7 @@ window.SITE = {
 
   /* ---------- Honors & Awards ---------- */
   honors: [
-    { when: "2026", title: "Graduation Valedictorian", org: "Faculty of Mathematics and Informatics, Hanoi University of Science and Technology", desc: "Ranked 1st of 166 in the Mathematics and Informatics programme; GPA 3.89/4.00." },
+    { when: "2026", title: "Graduation Valedictorian", org: "Faculty of Mathematics and Informatics, Hanoi University of Science and Technology", desc: "Ranked 1st of 166 in the Mathematics and Informatics programme; CGPA 3.89/4.00." },
     { when: "2024 – 2025", title: "University Outstanding Student", org: "Hanoi University of Science and Technology" },
     { when: "6 semesters", title: "Academic Achievement Scholarship", org: "Hanoi University of Science and Technology", desc: "Awarded on academic results." },
     { when: "7 semesters", title: "“Chap Canh Bach Khoa” Scholarship", org: "Hanoi University of Science and Technology", desc: "For outstanding students facing financial hardship." },
@@ -327,8 +327,10 @@ window.SITE = {
 
   /* ---------- Skills ---------- */
   skills: [
-    { group: "Programming", items: ["Python", "MATLAB", "C/C++", "LaTeX"] },
-    { group: "Mathematics", items: ["Optimization methods", "Variational inequalities", "Stability &amp; bifurcation analysis", "Numerical analysis", "Partial differential equations", "Probability &amp; statistics"] },
+    { group: "Dynamical Systems &amp; Modelling", items: ["ODE modelling (bioeconomics, population dynamics)", "Equilibria &amp; stability analysis", "Hopf bifurcation", "Phase-plane simulation", "Optimal control (Pontryagin maximum principle)"] },
+    { group: "Data Science &amp; Optimisation", items: ["Variational inequalities &amp; equilibrium problems", "Convex &amp; non-monotone optimisation", "Data cleaning &amp; analysis (pandas, NumPy)", "Real-world datasets (smart-meter data)", "Numerical benchmarking"] },
+    { group: "Machine Learning", items: ["Regression &amp; gradient boosting", "Quantile forecasting", "Sparse identification of dynamics (SINDy)", "scikit-learn"] },
+    { group: "Technical Toolset", items: ["Python", "SciPy", "Matplotlib", "MATLAB", "C/C++", "Git", "LaTeX"] },
   ],
 
   /* ---------- Languages ---------- */
@@ -344,7 +346,7 @@ window.SITE = {
       name: "Assoc. Prof. Thuy Thu Thi NGUYEN",
       org: "<a href='https://fami.hust.edu.vn/en/' target='_blank' rel='noopener'>Faculty of Mathematics and Informatics</a>, <a href='https://hust.edu.vn' target='_blank' rel='noopener'>Hanoi University of Science and Technology</a>",
       relation: "Undergraduate thesis advisor and co-author",
-      email: "",
+      email: "thuy.nguyenthithu2@hust.edu.vn",
     },
     {
       name: "Prof. Ali Moussaoui",
