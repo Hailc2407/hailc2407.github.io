@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Variational Inequalities: Classical Solution Methods | Notes | Hai Canh LE</title>
+  <meta name="description" content="Projection, extragradient, Tseng’s forward–backward–forward method, and proximal point, with interactive comparisons.">
+  <meta name="author" content="Hai Canh LE">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Variational Inequalities: Classical Solution Methods">
+  <meta property="og:description" content="Projection, extragradient, Tseng’s forward–backward–forward method, and proximal point, with interactive comparisons.">
+  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("theme");
+        if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <link rel="stylesheet" href="../notes.css">
+  <link rel="stylesheet" href="../vi.css">
+</head>
+<body class="notes-page vi-note" data-root="../../" data-slug="vi-classical-methods">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="progress" aria-hidden="true"></div>
+
+  <header class="navbar">
+    <div class="navbar-inner">
+      <a class="brand" href="../../">Hai Canh LE</a>
+      <nav class="nav-links" id="nav-links" aria-label="Site"></nav>
+      <div class="nav-tools">
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch theme">
+          <span class="thumb">
+            <svg class="i moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <svg class="i sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v2.2M12 20.3v2.2M4.6 4.6l1.5 1.5M17.9 17.9l1.5 1.5M1.5 12h2.2M20.3 12h2.2M4.6 19.4l1.5-1.5M17.9 6.1l1.5-1.5"/></svg>
+          </span>
+        </button>
+        <button class="menu-btn" id="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links">
+          <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="l1" d="M3 7h18"/><path class="l2" d="M3 12h18"/><path class="l3" d="M3 17h18"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="notes-main" id="main">
+    <article>
+      <p class="crumbs" id="crumbs"><a href="../">Notes</a></p>
+      <h1 class="notes-title" id="post-title">Variational Inequalities: Classical Solution Methods</h1>
+      <div class="post-meta" id="post-meta"></div>
+
+      <div class="post-body">
+        <p>Let $C$ be nonempty, closed and convex in a real Hilbert space $H$, and assume the solution set is nonempty. Four classical methods use the same ingredients in different ways. A forward step evaluates $F$ at a known point, a projection enforces feasibility, and a proximal step solves a regularized inclusion.</p>
+        <p>Convergence <strong>in norm</strong> means $\|x_k-x^\star\|\to0$. <strong>Weak convergence</strong> means $\langle x_k-x^\star,h\rangle\to0$ for every fixed $h\in H$. They agree in finite dimensions. In $\ell^2$, the unit coordinate vectors converge weakly to zero while their norms stay equal to one.</p>
+
+        <nav class="vi-outline" aria-label="On this page">
+          <ul>
+            <li><a href="#projection-method">Projection</a></li>
+            <li><a href="#extragradient">Extragradient</a></li>
+            <li><a href="#tseng">Tseng FBF</a></li>
+            <li><a href="#proximal-point">Proximal point</a></li>
+            <li><a href="#rotation">Interactive comparison</a></li>
+            <li><a href="#comparison">Summary table</a></li>
+          </ul>
+        </nav>
+
+        <h2 id="projection-method">The projection method</h2>
+        <p>Starting from $x_0\in C$, iterate the fixed-point map from Part 2.</p>
+        $$x_{k+1}=P_C(x_k-\lambda F(x_k)).$$
+        <p>If $F$ is $\mu$-strongly monotone and $L$-Lipschitz on $C$, expand the squared norm of $(x-y)-\lambda(F(x)-F(y))$ and use nonexpansiveness of $P_C$. This gives</p>
+        $$\|T_\lambda(x)-T_\lambda(y)\|^2
+        \le(1-2\lambda\mu+\lambda^2L^2)\|x-y\|^2.$$
+        <p>For $0&lt;\lambda&lt;2\mu/L^2$, the map is a contraction with factor $q=\sqrt{1-2\lambda\mu+\lambda^2L^2}&lt;1$. The iterates converge in norm, and the triangle inequality gives the residual estimate $(1-q)\|x-x^\star\|\le\|x-T_\lambda(x)\|$.</p>
+        <p>If $F$ is $\beta$-cocoercive on $C$ and $0&lt;\lambda&lt;2\beta$, the iterates converge weakly to a fixed point. Indeed, $I-2\beta F$ is nonexpansive on $C$, as one sees by expanding its squared difference. The forward map $I-\lambda F$ is a convex combination of this map and the identity. Composing it with the firmly nonexpansive projection gives an averaged self-map on $C$, whose iterates converge weakly. For $F=\nabla f$, the iteration is projected gradient descent.</p>
+
+        <h2 id="extragradient">Korpelevich's extragradient method</h2>
+        <p>Compute a feasible prediction $y_k$. Evaluate $F$ there and apply the corrected direction from the original point $x_k$.</p>
+        $$\begin{aligned}
+          y_k&=P_C(x_k-\lambda F(x_k)),\\
+          x_{k+1}&=P_C(x_k-\lambda F(y_k)).
+        \end{aligned}$$
+        <p>For monotone, $L$-Lipschitz $F$ on $C$ and $0&lt;\lambda&lt;1/L$, the sequence converges weakly to a solution. In finite dimensions, weak convergence gives norm convergence. For a solution $x^\star$, the projection inequalities, $\langle F(y_k),y_k-x^\star\rangle\ge0$ and the Lipschitz bound give the estimate</p>
+        $$\begin{aligned}
+        \|x_{k+1}-x^\star\|^2
+        \le{}&\|x_k-x^\star\|^2\\
+              &-(1-\lambda^2L^2)\|x_k-y_k\|^2.
+        \end{aligned}$$
+        <p>The right-hand side explains both Fejér monotonicity (distance to every solution is nonincreasing) and why the prediction residual $\|x_k-y_k\|$ tends to zero. The weak convergence proof further uses monotonicity and the projection inequality to identify weak cluster points as solutions.</p>
+        <details class="vi-proof">
+          <summary>Derive the extragradient estimate</summary>
+          <p>Write $x=x_k$, $y=y_k$, $w=x_{k+1}$ and $z=x^\star$. The projection inequality at $w$ gives</p>
+          $$\begin{aligned}
+            \|w-z\|^2
+            &\le \|x-z\|^2-\|x-w\|^2\\
+            &\quad-2\lambda\langle F(y),w-z\rangle .
+          \end{aligned}$$
+          <p>Split $w-z=(w-y)+(y-z)$ and use monotonicity and the VI to obtain $\langle F(y),y-z\rangle\ge0$. Expand $-\|x-w\|^2$ around $y$. The projection inequality at $y$, tested with $w$, gives $\langle x-y,w-y\rangle\le\lambda\langle F(x),w-y\rangle$. Combining these steps yields</p>
+          $$\begin{aligned}
+            \|w-z\|^2
+            &\le \|x-z\|^2-\|x-y\|^2-\|w-y\|^2\\
+            &\quad+2\lambda\langle F(x)-F(y),w-y\rangle .
+          \end{aligned}$$
+          <p>Use $2ab\le a^2+b^2$ with $a=\lambda L\|x-y\|$ and $b=\|w-y\|$ to recover the estimate.</p>
+        </details>
+
+        <h2 id="tseng">Tseng's forward–backward–forward method</h2>
+        <p>Use the same prediction and then correct the difference between the two operator evaluations directly.</p>
+        $$\begin{aligned}
+          y_k&=P_C(x_k-\lambda F(x_k)),\\
+          x_{k+1}&=y_k+\lambda\big(F(x_k)-F(y_k)\big).
+        \end{aligned}$$
+        <p>The iteration uses one projection and two evaluations of $F$. The predicted point is feasible and the corrected point can leave $C$. The standard constant-step guarantee assumes a monotone, $L$-Lipschitz $F$ on all of $H$ so that $F(x_k)$ is defined, and $0&lt;\lambda&lt;1/L$ gives weak convergence.</p>
+
+        <figure class="figure wide vi-figure" data-vi="steps">
+          <canvas width="640" height="340" role="img" aria-label="One iteration inside a feasible disk, with forward steps, projections and a correction"></canvas>
+          <label class="fig-ctrl"><span>Method</span><select aria-label="Method for the geometry of one iteration"><option value="projected">Projection</option><option value="extra" selected>Extragradient</option><option value="tseng">Tseng FBF</option></select></label>
+          <label class="fig-ctrl"><span>Step size <i>λ</i></span><input type="range" min="0.1" max="0.95" step="0.05" value="0.65" aria-label="Step size for the constrained iteration"><span class="vi-value" aria-hidden="true"></span></label>
+          <p class="fig-status" data-status></p>
+          <figcaption class="fig-caption">All three methods start at $x_k=(-0.2,0.1)$ on the unit-disk problem with $F(u,v)=(-v-1.5,u-1.5)$. The forward point is $z_k=x_k-\lambda F(x_k)$. Dashed segments represent projections. At $\lambda=0.65$, select Tseng FBF to see the correction leave the disk, even though the prediction $y_k$ is feasible.</figcaption>
+        </figure>
+
+        <h2 id="proximal-point">The proximal point method</h2>
+        <p>Write $A=F+N_C$. When $A$ is maximally monotone, its resolvent $(I+\lambda A)^{-1}$ is single-valued, defined on all of $H$, and firmly nonexpansive. The exact proximal point method is</p>
+        $$\begin{aligned}
+        x_{k+1}&=(I+\lambda A)^{-1}(x_k)\\
+        \iff\quad 0&\in F(x_{k+1})+N_C(x_{k+1})\\
+                  &\quad+\lambda^{-1}(x_{k+1}-x_k).
+        \end{aligned}$$
+        <p>Equivalently, each step solves a VI on $C$ with the regularized operator $y\mapsto F(y)+\lambda^{-1}(y-x_k)$. This operator is strongly monotone when $F$ is monotone. For a nonempty zero set of $A$ and a constant $\lambda&gt;0$, the exact iterates converge weakly. A sufficient setting for maximality is a continuous monotone $F$ defined on all of $H$ together with the normal cone to a nonempty closed convex $C$.</p>
+
+        <h2 id="rotation">What happens on a rotation?</h2>
+        <p>Take $C=\mathbb R^2$ and $F=R$ with $R(u,v)=(-v,u)$. The origin is the unique solution. Since $R^2=-I$ and $\langle x,Rx\rangle=0$, the radius change can be read off from the coefficients of $I$ and $R$.</p>
+        <ul>
+          <li><strong>Projection.</strong> $\sqrt{1+\lambda^2}&gt;1$ for $\lambda&gt;0$.</li>
+          <li><strong>Extragradient and Tseng.</strong> $\sqrt{1-\lambda^2+\lambda^4}&lt;1$ for $0&lt;\lambda&lt;1$.</li>
+          <li><strong>Proximal point.</strong> $(1+\lambda^2)^{-1/2}&lt;1$ for $\lambda&gt;0$.</li>
+        </ul>
+        <p>A forward step alone grows the radius because it adds a perpendicular displacement. The prediction in extragradient introduces the inward term $-\lambda^2 x_k$. At $\lambda=1$ the update is exactly $-R$, so extragradient repeats a four-step orbit. For $\lambda&gt;1$, the multiplier exceeds one. With $P_C=I$, Tseng gives the same update. The proximal solve instead evaluates $F$ implicitly at the next iterate.</p>
+
+        <figure class="figure wide vi-figure" data-vi="trajectories">
+          <canvas width="640" height="340" role="img" aria-label="Phase-plane trajectories of projection, extragradient and proximal point"></canvas>
+          <label class="fig-ctrl"><span>View</span><select data-view aria-label="View for the trajectory comparison"><option value="distance">Distance to solution</option><option value="path">Phase portrait</option></select></label>
+          <label class="fig-ctrl"><span>Operator</span><select aria-label="Operator for the trajectory comparison"><option value="rotation">Rotation R</option><option value="identity">Identity I</option></select></label>
+          <label class="fig-ctrl"><span>Step size <i>λ</i></span><input data-step type="range" min="0.1" max="1.6" step="0.05" value="0.65" aria-label="Step size for trajectory comparison"><span class="vi-value" aria-hidden="true"></span></label>
+          <label class="fig-ctrl"><span>Iterations</span><input data-count type="range" min="0" max="16" step="1" value="8" aria-label="Number of iterations"><span class="vi-value" aria-hidden="true"></span></label>
+          <ul class="vi-legend" aria-label="Trajectory legend">
+            <li class="vi-coral">Projection</li><li class="vi-gold">Extragradient / Tseng</li><li class="vi-blue">Proximal point</li>
+          </ul>
+          <p class="fig-status" data-status></p>
+          <figcaption class="fig-caption">All paths start at $(1,0)$. In the distance view the vertical axis is logarithmic, with distances at or below $10^{-12}$ drawn at the same level. Try the rotation at $\lambda=1$ in both views to see the constant distance and the four-step orbit. Switch to the identity to compare with a strongly monotone operator.</figcaption>
+        </figure>
+
+        <h2 id="comparison">Comparing the methods</h2>
+        <div class="vi-table" role="region" aria-label="Comparison of classical VI methods" tabindex="0">
+          <table>
+            <thead><tr><th scope="col">Method</th><th scope="col">Work per step</th><th scope="col">A standard sufficient setting</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Projection</th><td>One evaluation and one projection</td><td>$\beta$-cocoercive with $0&lt;\lambda&lt;2\beta$, or $\mu$-strongly monotone and $L$-Lipschitz with $0&lt;\lambda&lt;2\mu/L^2$</td></tr>
+              <tr><th scope="row">Extragradient</th><td>Two evaluations and two projections</td><td>Monotone and $L$-Lipschitz on $C$, $0&lt;\lambda&lt;1/L$</td></tr>
+              <tr><th scope="row">Tseng FBF</th><td>Two evaluations and one projection</td><td>Monotone and $L$-Lipschitz on $H$, $0&lt;\lambda&lt;1/L$</td></tr>
+              <tr><th scope="row">Proximal point</th><td>One implicit resolvent solve</td><td>$F+N_C$ maximally monotone, constant $\lambda&gt;0$</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>To compare runs, evaluate the same natural residual at a common diagnostic scale $\tau&gt;0$. If you return the Tseng prediction $y_k$, evaluate the diagnostic at $y_k$. For an outside iterate $x_k$, with $F$ defined there, the residual itself bounds the feasibility violation because $P_C(x_k-\tau F(x_k))$ belongs to $C$.</p>
+
+        <h2>References</h2>
+        <ul class="refs">
+          <li>G. M. Korpelevich, <a href="https://cs.uwaterloo.ca/~y328yu/classics/extragrad.pdf"><em>The Extragradient Method for Finding Saddle Points and for Other Problems</em></a>, 1976.</li>
+          <li>Y. Censor, A. Gibali and S. Reich, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3073511/#Sec3"><em>The Subgradient Extragradient Method for Solving Variational Inequalities in Hilbert Space</em></a>, 2011. Section 3 gives the Hilbert-space convergence argument for extragradient.</li>
+          <li>P. Tseng, <a href="https://doi.org/10.1137/S0363012998338806"><em>A Modified Forward-Backward Splitting Method for Maximal Monotone Mappings</em></a>, 2000.</li>
+          <li>R. T. Rockafellar, <a href="https://doi.org/10.1137/0314056"><em>Monotone Operators and the Proximal Point Algorithm</em></a>, 1976.</li>
+        </ul>
+      </div>
+
+      <nav class="post-nav" id="post-nav" aria-label="More notes"></nav>
+    </article>
+    <footer class="footer" id="footer"></footer>
+  </main>
+
+  <script src="../../content.js"></script>
+  <script src="../notes.js"></script>
+  <script defer src="../note-plots.js"></script>
+  <script defer src="../vi.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.querySelector('.post-body'), { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false })"></script>
+</body>
+</html>

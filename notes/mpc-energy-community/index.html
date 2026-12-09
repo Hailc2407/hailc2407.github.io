@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Model Predictive Control for Energy Communities | Notes | Hai Canh LE</title>
+  <meta name="description" content="A receding-horizon model for charging EVs, trading EVs, and prosumers with matched transactions.">
+  <meta name="author" content="Hai Canh LE">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Model Predictive Control for Energy Communities">
+  <meta property="og:description" content="A receding-horizon model for charging EVs, trading EVs, and prosumers with matched transactions.">
+  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("theme");
+        if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <link rel="stylesheet" href="../notes.css">
+  <link rel="stylesheet" href="../vi.css">
+  <link rel="stylesheet" href="../mpc.css">
+</head>
+<body class="notes-page vi-note mpc-note" data-root="../../" data-slug="mpc-energy-community">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="progress" aria-hidden="true"></div>
+
+  <header class="navbar">
+    <div class="navbar-inner">
+      <a class="brand" href="../../">Hai Canh LE</a>
+      <nav class="nav-links" id="nav-links" aria-label="Site"></nav>
+      <div class="nav-tools">
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch theme">
+          <span class="thumb">
+            <svg class="i moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <svg class="i sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v2.2M12 20.3v2.2M4.6 4.6l1.5 1.5M17.9 17.9l1.5 1.5M1.5 12h2.2M20.3 12h2.2M4.6 19.4l1.5-1.5M17.9 6.1l1.5-1.5"/></svg>
+          </span>
+        </button>
+        <button class="menu-btn" id="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links">
+          <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="l1" d="M3 7h18"/><path class="l2" d="M3 12h18"/><path class="l3" d="M3 17h18"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="notes-main" id="main">
+    <article>
+      <p class="crumbs" id="crumbs"><a href="../">Notes</a></p>
+      <h1 class="notes-title" id="post-title">Model Predictive Control for Energy Communities</h1>
+      <div class="post-meta" id="post-meta"></div>
+
+      <div class="post-body">
+        <p class="mpc-lead">A car needs 4 kWh. A nearby home has rooftop solar, and a second car can store electricity for the home. How much should the first car buy from the home, and how much should it buy from the retailer?</p>
+        <figure class="mpc-hero">
+          <img src="energy-community.webp" width="1200" height="800" alt="A blue electric car at a street charger, a solar-roof home, and an orange electric car connected to the home">
+          <figcaption>In this illustration, the blue car needs to charge. The home both produces and consumes electricity, so it is a <em>prosumer</em>. The orange car offers some of its battery capacity for storage.</figcaption>
+        </figure>
+
+        <h2>Who can trade with whom?</h2>
+        <figure class="figure mpc-figure mpc-flow" data-allocation>
+          <div class="mpc-route mpc-charge-route">
+            <span class="mpc-actor mpc-retailer">Retailer</span>
+            <span class="mpc-edge"><span aria-hidden="true">⟶</span><strong data-retail-energy>3 kWh</strong></span>
+            <span class="mpc-actor mpc-buyer">Charging EV</span>
+            <span class="mpc-edge"><span aria-hidden="true">⟵</span><strong data-local-energy>1 kWh</strong></span>
+            <span class="mpc-actor mpc-home">Prosumer</span>
+          </div>
+          <div class="mpc-energy-bar" aria-hidden="true"><span></span></div>
+          <label class="mpc-control"><span>Buy from the prosumer</span><input type="range" min="0" max="4" step="0.5" value="1" aria-label="Energy bought from the prosumer, in kilowatt-hours"></label>
+          <p class="fig-status" data-allocation-status>Retailer 3 kWh + prosumer 1 kWh = 4 kWh.</p>
+          <div class="mpc-side-routes">
+            <div class="mpc-route"><span class="mpc-actor mpc-retailer">Retailer</span><span class="mpc-edge" aria-label="Import or export">⇄</span><span class="mpc-actor mpc-home">Prosumer</span></div>
+            <div class="mpc-route"><span class="mpc-actor mpc-home">Prosumer</span><span class="mpc-edge" aria-label="Charge or discharge">⇄</span><span class="mpc-actor mpc-storage">Trading EV</span></div>
+          </div>
+          <figcaption class="fig-caption">Move the slider to split the charging EV’s 4 kWh between suppliers. This one-slot sketch assumes the car stays connected and both suppliers can cover the whole amount. The full model adds limits and forecasts.</figcaption>
+        </figure>
+        <p>Each side records the same trade. If the car buys 1 kWh from the home, the home must record a sale of 1 kWh. This matching requirement links the participants’ plans.</p>
+
+        <details>
+          <summary>Symbols for the energy flows</summary>
+          <p>Use $\mathcal C_t$ for charging EVs, $\mathcal S_t$ for trading EVs, and $\mathcal P$ for prosumers. The retailer is external to the game. It sells at $\hat K_h$ and buys at $\check K_h$. Hats mark imports or charging. Checks mark exports or discharging.</p>
+          <table class="mpc-flows">
+            <thead><tr><th scope="col">Energy direction</th><th scope="col">Planning variables</th></tr></thead>
+            <tbody>
+              <tr><td>Retailer → Charging EV</td><td>$r_{kh}$</td></tr>
+              <tr><td>Prosumer → Charging EV</td><td>$p_{ikh}=q_{ikh}$</td></tr>
+              <tr><td>Retailer ⇄ Prosumer</td><td>$\hat a_{ih}$ (import), $\check a_{ih}$ (export)</td></tr>
+              <tr><td>Prosumer → Trading EV</td><td>$\hat d_{ijh}=\hat b_{ijh}$</td></tr>
+              <tr><td>Trading EV → Prosumer</td><td>$\check d_{ijh}=\check b_{ijh}$</td></tr>
+            </tbody>
+          </table>
+          <p>The storage records also agree, $w_{ijh}=u_{ijh}$.</p>
+        </details>
+
+        <h2>Plan ahead, apply the first slot</h2>
+        <p>Suppose solar generation is expected to rise next hour. The home can plan to sell or store more energy then. When the hour arrives, the community measures the batteries and checks who is still connected before making a new plan. This is <strong>model predictive control</strong> (MPC).</p>
+        <figure class="figure mpc-figure" data-horizon>
+          <label class="mpc-control"><span>Decision time <i>t</i></span><input type="range" min="0" max="3" value="0" aria-label="Decision time"></label>
+          <ol class="mpc-timeline" aria-label="Planning horizon" aria-live="polite">
+            <li><strong>Slot 0</strong><span>Apply now</span></li><li><strong>Slot 1</strong><span>Plan</span></li><li><strong>Slot 2</strong><span>Plan</span></li>
+          </ol>
+          <figcaption class="fig-caption">Slide from time 0 to 1. Slot 0 is over, slot 1 becomes the decision to apply, and slot 3 enters the forecast. Repeat after each new measurement.</figcaption>
+        </figure>
+        <p>In symbols, the current horizon is $\mathcal H_t=\{t,\ldots,t+H-1\}$. At the start of a solve, initial battery states, base prices and forecasts are fixed. The first slot becomes the actual decision. The rest is a plan to revisit.</p>
+
+        <h2>What makes a plan feasible?</h2>
+        <dl class="mpc-model-rules">
+          <div><dt class="mpc-buyer">Charging EV</dt><dd>Purchases from all suppliers must add up to the requested charge. The slider above keeps that total at 4 kWh.</dd></div>
+          <div><dt class="mpc-storage">Trading EV</dt><dd>Energy carried over plus charging minus discharging gives the new stored energy. The result must fit in the capacity offered to the community.</dd></div>
+          <div><dt class="mpc-home">Prosumer</dt><dd>Solar generation, imports and energy returned from storage must cover consumption, exports, EV sales and energy sent into storage.</dd></div>
+        </dl>
+        <details>
+        <summary>Equations and bounds for each participant</summary>
+        <h3>Charging EV</h3>
+        <p>A charging EV $k$ buys $r_{kh}$ from the retailer and $q_{ikh}$ from prosumer $i$. Its forecast intake $d_{kh}=\pi_{kh}I^{\mathrm{op}}_{kh}$ combines the connection probability $\pi_{kh}$ with a target intake computed from a desired battery trajectory. The allocation can change across suppliers while the total intake stays fixed.</p>
+        $$\begin{aligned}
+          r_{kh}+\sum_i q_{ikh}&=d_{kh},\\
+          0\le r_{kh}\le M_{RC},\qquad &0\le q_{ikh}\le M_{PC}.
+        \end{aligned}$$
+        <details>
+          <summary>Computing the charging target from the battery measurement</summary>
+          <p>With battery target $\bar S_k$, initial state $s_{k,t-1}$ and rate $\gamma_k&gt;0$, define $s^{\mathrm{op}}_{k,t-1}=s_{k,t-1}$ and, for $h\in\mathcal H_t$,</p>
+          $$\begin{aligned}
+          s^{\mathrm{op}}_{kh}
+          &=\bar S_k+(s_{k,t-1}-\bar S_k)e^{-\gamma_k(h-t+1)},\\
+          v_{kh}&=(s^{\mathrm{op}}_{kh}-\alpha s^{\mathrm{op}}_{k,h-1})/\hat\eta,\\
+          I^{\mathrm{op}}_{kh}&=\min\{v_{kh},M_{RC}+|\mathcal P|M_{PC}\}.
+          \end{aligned}$$
+          <p>Here $\alpha$ is retention and $\hat\eta&gt;0$ is charging efficiency. The realized battery equation uses the energy actually taken in, $s_{kh}=\alpha s_{k,h-1}+\hat\eta(r_{kh}+\sum_i q_{ikh})$ when that plan is applied. The planning model requires nonnegative feasible intake.</p>
+        </details>
+
+        <h3>Trading EV</h3>
+        <p>A trading EV $j$ holds $w_{ijh}$ of expected stored energy for prosumer $i$. Its charge and discharge allocations are $\hat b_{ijh}$ and $\check b_{ijh}$. With connection probability $\pi_{jh}$, retention $\alpha$, and charge and discharge coefficients $\hat\eta,\check\eta$, its constraints are</p>
+        $$\begin{aligned}
+          w_{ijh}&=\pi_{jh}(\alpha w_{ij,h-1}+\hat\eta\hat b_{ijh}-\check\eta\check b_{ijh}),\\
+          w_{ijh}&\ge0,\qquad \sum_i w_{ijh}\le\bar Z_j-Z_j,\\
+          \hat b_{ijh},\check b_{ijh}&\ge0,\qquad \hat b_{ijh}+\check b_{ijh}\le M_{PS}.
+        \end{aligned}$$
+        <p>The right-hand side $\bar Z_j-Z_j$ is the capacity offered to the community. At the first slot, $w_{ij,t-1}$ comes from a measurement. Subsequent storage levels link adjacent slots.</p>
+
+        <h3>Prosumer</h3>
+        <p>Prosumer $i$ balances forecast generation $G_{ih}$ and demand $D_{ih}$ with retailer trades, EV sales and storage. In the expected-energy balance, charging the tEV and selling to the cEV draw energy from the prosumer.</p>
+        $$\begin{aligned}
+          0={}&G_{ih}-D_{ih}+\hat a_{ih}-\check a_{ih}\\
+              &-\sum_j\pi_{jh}\hat d_{ijh}+\sum_j\pi_{jh}\check d_{ijh}
+                -\sum_k\pi_{kh}p_{ikh}.
+        \end{aligned}$$
+        <p>The state copy $u_{ijh}$ follows the same recursion as $w_{ijh}$ with $\hat d,\check d$ in place of $\hat b,\check b$. It starts at the corresponding measured level and satisfies $u_{ijh}\ge0$. The bounds are $0\le\hat a_{ih},\check a_{ih}\le M_{RP}$, $0\le p_{ikh}\le M_{PC}$ and $\hat d_{ijh},\check d_{ijh}\ge0$ with $\hat d_{ijh}+\check d_{ijh}\le M_{PS}$.</p>
+        </details>
+        <p>Collect the local equations, limits and matching conditions into $C_t$, the set of jointly feasible plans. The equations and limits are linear, so $C_t$ is a polytope. A linear feasibility solve can check whether it contains a plan for the current forecasts.</p>
+
+        <h2>Who pays for what?</h2>
+        <p>Each participant has its own bill. A local sale is a cost to the buyer and revenue to the seller. The model also tracks costs incurred by the community, such as purchases from the retailer and battery wear.</p>
+        <div class="mpc-cost-flow">
+          <div><strong>Inside the community</strong><p>Charging payments, storage service fees and settlements when a vehicle leaves.</p></div>
+          <div><strong>External cost and battery use</strong><p>Retail purchases and export credits, battery degradation, and the external value of stored energy at departure.</p></div>
+        </div>
+        <p>The price index $\chi=1+\tau s$ depends on the charging fleet’s total retailer exposure $s$. More exposure raises the index when $\tau&gt;0$. It sets the marginal rate for additional cEV purchases from the retailer and scales selected external cost terms for the other participants. Agreed prices on internal trades stay fixed.</p>
+        <details>
+        <summary>Cost functions and the indexed tariff</summary>
+        <p>All sums run over the current horizon. Prices $\psi_{ikh}$, $\hat\phi_{ijh}$, $\check\phi_{ijh}$ and $\theta_{ijh}$ are the agreed internal charging, storage service and departure settlement prices. The cEV separates its base retailer exposure $s_k$ from its internal payment $Q_k$.</p>
+        $$\begin{aligned}
+          s_k&=\sum_h\pi_{kh}\hat K_h r_{kh},\\
+          Q_k&=\sum_{h,i}\pi_{kh}\psi_{ikh}q_{ikh},\\
+          s&=\sum_k s_k,\qquad \chi=1+\tau s,\qquad \tau\ge0.
+        \end{aligned}$$
+        <p>The index charges an incremental retailer exposure at the marginal rate $1+\tau(z+s_{-k})$, where $s_{-k}=s-s_k$ is held fixed by cEV $k$. Integrating in $z$ from $0$ to $s_k$ gives</p>
+        $$J_k^C=Q_k+s_k+\tau\big(\tfrac12s_k^2+s_k s_{-k}\big).$$
+        <p>The tEV uses battery degradation and the external value of energy upon departure to define $D_j^S$. Its internal settlements $T_j$ remain at the agreed prices.</p>
+        $$\begin{aligned}
+          D_j^S={}&\sum_{h,i}\pi_{jh}\zeta(\hat b_{ijh}+\check b_{ijh})^2\\
+            &-\sum_{h,i}(1-\pi_{jh})\hat K_h w_{ij,h-1},\\
+          T_j={}&\sum_{h,i}(1-\pi_{jh})\theta_{ijh}w_{ij,h-1}\\
+            &-\sum_{h,i}\pi_{jh}(\hat\phi_{ijh}\hat b_{ijh}+\check\phi_{ijh}\check b_{ijh}),\\
+          J_j^S={}&T_j+\chi D_j^S.
+        \end{aligned}$$
+        <p>For a prosumer, $E_i$ is its net retailer bill. $I_i$ combines revenue from cEV sales, tEV service payments, and settlement of stored energy when a tEV leaves.</p>
+        $$\begin{aligned}
+          E_i={}&\sum_h(\hat K_h\hat a_{ih}-\check K_h\check a_{ih}),\\
+          I_i={}&-\sum_{h,k}\pi_{kh}\psi_{ikh}p_{ikh}\\
+                 &+\sum_{h,j}\pi_{jh}(\hat\phi_{ijh}\hat d_{ijh}+\check\phi_{ijh}\check d_{ijh})\\
+                 &-\sum_{h,j}(1-\pi_{jh})\theta_{ijh}u_{ij,h-1},\\
+          J_i^P={}&I_i+\chi E_i.
+        \end{aligned}$$
+        <p>With nonnegative retailer selling prices and $\tau\ge0$ we have $\chi\ge1$. Each cost is convex in the corresponding agent's decision block. For a cEV, the quadratic own term is a nonnegative multiple of the square of a linear form. For a tEV or prosumer, the index is fixed during its unilateral optimization. With $\tau=0$, all three costs reduce to the base settlement.</p>
+
+        </details>
+        <p>Which jointly feasible plan counts as an equilibrium when each participant has its own bill? The next note starts with a 1 kWh trade and builds the variational inequality from there.</p>
+
+        <h2>References</h2>
+        <ul class="refs">
+          <li>N. Mignoni, R. Carli and M. Dotoli, <a href="https://doi.org/10.1109/TCST.2023.3291549"><em>Distributed Noncooperative MPC for Energy Scheduling of Charging and Trading Electric Vehicles in Energy Communities</em></a>, 2023.</li>
+          <li><em>Numerical Examples</em>, §4.3 and Appendix A, source manuscript for the indexed settlement and the model notation.</li>
+        </ul>
+      </div>
+
+      <nav class="post-nav" id="post-nav" aria-label="More notes"></nav>
+    </article>
+    <footer class="footer" id="footer"></footer>
+  </main>
+
+  <script src="../../content.js"></script>
+  <script src="../notes.js"></script>
+  <script defer src="../mpc.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.querySelector('.post-body'), { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false })"></script>
+</body>
+</html>

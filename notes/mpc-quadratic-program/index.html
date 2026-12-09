@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Why Linear MPC Leads to a Quadratic Program | Notes | Hai Canh LE</title>
+  <meta name="description" content="Condensing linear dynamics, box-constrained quadratic programs, and the VI of a two-move plan.">
+  <meta name="author" content="Hai Canh LE">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Why Linear MPC Leads to a Quadratic Program">
+  <meta property="og:description" content="Condensing linear dynamics, box-constrained quadratic programs, and the VI of a two-move plan.">
+  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("theme");
+        if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <link rel="stylesheet" href="../notes.css">
+  <link rel="stylesheet" href="../vi.css">
+  <link rel="stylesheet" href="../mpc-foundations.css">
+</head>
+<body class="notes-page vi-note mpc-foundation" data-root="../../" data-slug="mpc-quadratic-program">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="progress" aria-hidden="true"></div>
+
+  <header class="navbar">
+    <div class="navbar-inner">
+      <a class="brand" href="../../">Hai Canh LE</a>
+      <nav class="nav-links" id="nav-links" aria-label="Site"></nav>
+      <div class="nav-tools">
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch theme">
+          <span class="thumb">
+            <svg class="i moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <svg class="i sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v2.2M12 20.3v2.2M4.6 4.6l1.5 1.5M17.9 17.9l1.5 1.5M1.5 12h2.2M20.3 12h2.2M4.6 19.4l1.5-1.5M17.9 6.1l1.5-1.5"/></svg>
+          </span>
+        </button>
+        <button class="menu-btn" id="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links">
+          <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="l1" d="M3 7h18"/><path class="l2" d="M3 12h18"/><path class="l3" d="M3 17h18"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="notes-main" id="main">
+    <article>
+      <p class="crumbs" id="crumbs"><a href="../">Notes</a></p>
+      <h1 class="notes-title" id="post-title">Why Linear MPC Leads to a Quadratic Program</h1>
+      <div class="post-meta" id="post-meta"></div>
+
+      <div class="post-body">
+        <p>For linear dynamics, every predicted state is an affine function of the measured state and the planned inputs. Substitution into a quadratic cost yields a quadratic program (QP). Its first-order condition is a variational inequality, with a particularly simple projection when the constraints are input bounds.</p>
+
+        <h2>Stack the predicted states</h2>
+        <p>Consider $x_{j+1}=Ax_j+Bu_j$ over $N$ steps from $x_0=x$. Stack the predicted states $x_1,\ldots,x_N$ into $X$ and the moves $u_0,\ldots,u_{N-1}$ into $U$. Repeated substitution gives $X=Sx+TU$. The $j$th block row of $S$ is $A^j$. In the same row of $T$, the block multiplying $u_i$ is $A^{j-1-i}B$ for $i&lt;j$ and zero otherwise.</p>
+        <p>For a quadratic regulation cost $\tfrac12 X^\top\bar Q X+\tfrac12 U^\top\bar R U$, substituting the prediction gives</p>
+        $$\begin{aligned}
+          f_x(U)&=\tfrac12 U^\top H U+g(x)^\top U+c(x),\\
+          H&=T^\top\bar Q T+\bar R,\\
+          g(x)&=T^\top\bar Q Sx .
+        \end{aligned}$$
+        <p>The scalar $c(x)$ is constant during a solve. With $\bar Q\succeq0$ and $\bar R\succ0$, the symmetric Hessian satisfies $H\succ0$, so the objective is strongly convex. This elimination of the state variables is called <strong>condensing</strong>. Fixed quadratic weights and fixed dynamics make $H$ independent of the current measurement.</p>
+        <p>Input bounds give a box $C=[\ell,h]$ for $U$. Linear state and terminal constraints, when present, become additional inequalities involving $T U$ and $Sx$. They generally couple different moves and can make the feasible set depend on $x$.</p>
+
+        <h2>Read the QP as a VI</h2>
+        <p>For input bounds alone, let $F_x(U)=HU+g(x)$. The unique optimum $U^\star$ is the point of $C$ satisfying</p>
+        $$\langle F_x(U^\star),V-U^\star\rangle\ge0
+          \quad\text{for all }V\in C.$$
+        <p>The <a href="../vi-formulations/">fixed-point characterization</a> gives $U^\star=P_C(U^\star-\tau F_x(U^\star))$ for each $\tau&gt;0$. Projecting on a box clips each coordinate to its interval. The corresponding iteration is projected gradient descent, whose convergence follows from the <a href="../vi-classical-methods/">projection method</a>.</p>
+
+        <h2>Two moves in the plane</h2>
+        <p>Return to $x_{j+1}=x_j+u_j$ with $N=2$ and $|u_j|\le1$. The predicted states are $x+u_0$ and $x+u_0+u_1$. Expanding the two-step objective gives</p>
+        $$H=\begin{pmatrix}3&1\\1&2\end{pmatrix},
+          \qquad g(x)=\begin{pmatrix}2x\\x\end{pmatrix}.$$
+        <p>The free minimizer is $(-3x/5,-x/5)$. For $|x|\le 5/3$ it is feasible. For $x&gt;5/3$, the optimal first move is $u_0^\star=-1$. Minimizing along that edge yields $u_1^\star=\max\{-1,-(x-1)/2\}$. At $x=3$ the second input reaches its bound. For negative $x$ the solution follows by sign symmetry. These formulas follow by checking the coordinate tests in the <a href="../mpc-active-constraints/">next note</a>.</p>
+
+        <figure class="figure wide vi-figure" data-math-demo="box-qp">
+          <canvas width="640" height="340" role="img" aria-label="Quadratic objective contours and the optimum in a square input box"></canvas>
+          <label class="fig-ctrl"><span>Initial state <i>x</i></span><input type="range" min="-4" max="4" step="0.05" value="2.25"><span class="vi-value" aria-hidden="true"></span></label>
+          <p class="fig-status" data-status role="status"></p>
+          <figcaption class="fig-caption">The box is the feasible set of plans $(u_0,u_1)$. When the free minimum leaves the box, the highlighted ellipse is the lowest objective contour that meets the box. Try $x=0$, $x=2.25$ and $x=3.5$ to see a solution in the interior, on an edge and at a corner.</figcaption>
+        </figure>
+
+        <p>Clipping and optimization play different roles here. The projected step clips the point produced by a gradient evaluation. To find the constrained optimum directly from the free minimum, one would need projection in the metric induced by $H$. In this example $H$ has an off-diagonal entry, and at $x=2.25$ the optimal $u_1=-0.625$ differs from the clipped free value $-0.45$.</p>
+        <p>In a sparse QP formulation, the states remain explicit and the dynamics are linear equality constraints. The optimal plans are the same. The explicit formulation preserves the time structure, while condensing reduces the number of variables and can create a dense Hessian.</p>
+
+        <h2>References</h2>
+        <ul class="refs">
+          <li>J. B. Rawlings, D. Q. Mayne and M. M. Diehl, <a href="https://sites.engineering.ucsb.edu/~jbraw/mpc/"><em>Model Predictive Control</em></a>, 2nd ed.</li>
+          <li>S. Boyd and L. Vandenberghe, <a href="https://web.stanford.edu/~boyd/cvxbook/"><em>Convex Optimization</em></a>, 2004, Chapters 4–5.</li>
+        </ul>
+      </div>
+
+      <nav class="post-nav" id="post-nav" aria-label="More notes"></nav>
+    </article>
+    <footer class="footer" id="footer"></footer>
+  </main>
+
+  <script src="../../content.js"></script>
+  <script src="../notes.js"></script>
+  <script defer src="../note-plots.js"></script>
+  <script defer src="../mpc-foundations.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.querySelector('.post-body'), { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false })"></script>
+</body>
+</html>

@@ -359,19 +359,30 @@ window.SITE = {
   /* ---------- Notes (separate pages under notes/) ---------- */
   // Each post lives in notes/<slug>/index.html (copy notes/_template/ to start).
   // A series only shows on the Notes page once it has a post.
-  // series: one of the ids below; part: its number inside the series;
-  // summary and desc are optional.
+  // For a grouped series, use a group id below and number parts within that group.
+  // Publication dates are kept here as metadata.
   notes: {
-    intro: "Notes on the mathematics I work with.",
     series: [
-      { id: "optimization", title: "Optimization &amp; Variational Inequalities" },
+      { id: "optimization", title: "Optimization &amp; Variational Inequalities", label: "Optimization &amp; VI", groups: [{ id: "theory", title: "Theory" }, { id: "applications", title: "Applications" }] },
+      { id: "mpc", title: "Model Predictive Control", label: "MPC", groups: [{ id: "theory", title: "Theory" }, { id: "models", title: "Models" }] },
       { id: "dynamics", title: "Dynamical Systems" },
       { id: "modelling", title: "Mathematical Modelling" },
       { id: "numerical", title: "Numerical Analysis" },
-      { id: "control", title: "Control Theory", desc: "Notes from the lectures <i>Introduction to Control Theory</i> by <a href='https://tnguye13.math.ncsu.edu/' target='_blank' rel='noopener'>Khai T. Nguyen</a> (North Carolina State University), <a href='https://viasm.edu.vn/en/hdkh/SWOPDT-2026' target='_blank' rel='noopener'>Summer School on Optimization and Decision Theory</a>, Vietnam Institute for Advanced Study in Mathematics, Quy Nhon, July 2026." },
+      { id: "control", title: "Control Theory", desc: "Notes from <a href='https://tnguye13.math.ncsu.edu/' target='_blank' rel='noopener'>Khai T. Nguyen</a>’s <i>Introduction to Control Theory</i> lectures at the <a href='https://viasm.edu.vn/en/hdkh/SWOPDT-2026' target='_blank' rel='noopener'>VIASM summer school</a> in Quy Nhon." },
     ],
     posts: [
       // { slug: "ten-bai", series: "optimization", part: 1, title: "...", date: "Jan 2027", summary: "..." },
+      { slug: "vi-foundations", series: "optimization", group: "theory", part: 1, title: "Variational Inequalities: Foundations", date: "Dec 2026", summary: "The VI condition, projection, normal cones, operator assumptions, and the Stampacchia–Minty relationship." },
+      { slug: "vi-formulations", series: "optimization", group: "theory", part: 2, title: "Variational Inequalities: Equivalent Formulations", date: "Dec 2026", summary: "Convex minimization, fixed points, Nash equilibria, saddle points, zero inclusions, and complementarity." },
+      { slug: "vi-classical-methods", series: "optimization", group: "theory", part: 3, title: "Variational Inequalities: Classical Solution Methods", date: "Dec 2026", summary: "Projection, extragradient, Tseng’s forward–backward–forward method, and proximal point, with interactive comparisons." },
+      // { slug: "vi-residual-error-bounds", series: "optimization", group: "theory", part: 4, title: "What Does a Small Residual Tell Us?", date: "Dec 2026", summary: "The natural projection residual, conditioning, and distance bounds for VI and MPC." },
+      { slug: "vi-vaccine-allocation", series: "optimization", group: "applications", part: 1, title: "Vaccine Allocation Between Two Connected Regions", date: "Dec 2026", summary: "A shared vaccine stock, a generalized Nash game, and a VI that compares marginal benefits." },
+      { slug: "mpc-receding-horizon", series: "mpc", group: "theory", part: 1, title: "From Optimal Control to MPC", date: "Dec 2026", summary: "Receding-horizon feedback, the first applied move, and a simulator with a disturbance." },
+      { slug: "mpc-quadratic-program", series: "mpc", group: "theory", part: 2, title: "Why Linear MPC Leads to a Quadratic Program", date: "Dec 2026", summary: "Condensing linear dynamics, box-constrained quadratic programs, and the VI of a two-move plan." },
+      { slug: "mpc-active-constraints", series: "mpc", group: "theory", part: 3, title: "Active Constraints and Saturation", date: "Dec 2026", summary: "The gradient test at an input bound, KKT multipliers, and active-set identification." },
+      { slug: "mpc-early-stopping", series: "mpc", group: "theory", part: 4, title: "When Can an MPC Solver Stop?", date: "Dec 2026", summary: "Feasibility, objective accuracy, and a certified interval for the first input." },
+      { slug: "mpc-energy-community", series: "mpc", group: "models", part: 1, title: "Model Predictive Control for Energy Communities", date: "Dec 2026", summary: "Charging EVs, trading EVs, and prosumers plan and match energy transactions over a moving horizon." },
+      { slug: "mpc-energy-vi", series: "mpc", group: "models", part: 2, title: "From Energy Scheduling to a Variational Inequality", date: "Dec 2026", summary: "The variational equilibrium, its equivalent convex QP, and methods for solving both formulations." },
       { slug: "control-systems", series: "control", part: 1, title: "Control Systems and Optimal Control Problems", date: "Dec 2026", summary: "Controlled ODEs, admissible controls, and the standard problems: minimum time, optimal harvesting, the rocket railroad car." },
       { slug: "linear-control", series: "control", part: 2, title: "Linear Control Systems: Bang-Bang Controls and Stabilization", date: "Dec 2026", summary: "Reachable sets, the bang-bang principle, controllability, and stabilization with Lyapunov functions." },
       { slug: "pontryagin", series: "control", part: 3, title: "The Bolza Problem and the Pontryagin Maximum Principle", date: "Dec 2026", summary: "Existence of trajectories and of optimal controls, and the necessary conditions of Pontryagin, worked out on the linear pendulum." },

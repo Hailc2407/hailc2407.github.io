@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Active Constraints and Saturation | Notes | Hai Canh LE</title>
+  <meta name="description" content="The gradient test at an input bound, KKT multipliers, and active-set identification.">
+  <meta name="author" content="Hai Canh LE">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Active Constraints and Saturation">
+  <meta property="og:description" content="The gradient test at an input bound, KKT multipliers, and active-set identification.">
+  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("theme");
+        if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <link rel="stylesheet" href="../notes.css">
+  <link rel="stylesheet" href="../vi.css">
+  <link rel="stylesheet" href="../mpc-foundations.css">
+</head>
+<body class="notes-page vi-note mpc-foundation" data-root="../../" data-slug="mpc-active-constraints">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="progress" aria-hidden="true"></div>
+
+  <header class="navbar">
+    <div class="navbar-inner">
+      <a class="brand" href="../../">Hai Canh LE</a>
+      <nav class="nav-links" id="nav-links" aria-label="Site"></nav>
+      <div class="nav-tools">
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch theme">
+          <span class="thumb">
+            <svg class="i moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <svg class="i sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v2.2M12 20.3v2.2M4.6 4.6l1.5 1.5M17.9 17.9l1.5 1.5M1.5 12h2.2M20.3 12h2.2M4.6 19.4l1.5-1.5M17.9 6.1l1.5-1.5"/></svg>
+          </span>
+        </button>
+        <button class="menu-btn" id="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links">
+          <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="l1" d="M3 7h18"/><path class="l2" d="M3 12h18"/><path class="l3" d="M3 17h18"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="notes-main" id="main">
+    <article>
+      <p class="crumbs" id="crumbs"><a href="../">Notes</a></p>
+      <h1 class="notes-title" id="post-title">Active Constraints and Saturation</h1>
+      <div class="post-meta" id="post-meta"></div>
+
+      <div class="post-body">
+        <p>An input is saturated when its optimal value is at a physical limit. The gradient at that value tells us whether the objective would improve by moving farther past the bound. The Karush–Kuhn–Tucker (KKT) conditions make this statement precise, coordinate by coordinate.</p>
+
+        <h2>Three cases for one coordinate</h2>
+        <p>Let $f$ be differentiable and convex, and minimize it on a box $\ell\le U\le h$ with $\ell_i&lt;h_i$. Write $g_i=\partial_i f(U^\star)$. The VI tests any feasible change of one coordinate. At the lower bound, only increases are possible, so $g_i\ge0$. At the upper bound, only decreases are possible, so $g_i\le0$. Both signs of motion are possible in the interior, so $g_i=0$. The three tests also imply the full VI, since a feasible displacement is a sum of feasible coordinate displacements.</p>
+
+        <div class="vi-table" role="region" aria-label="Box optimality conditions by coordinate" tabindex="0">
+          <table>
+            <thead><tr><th scope="col">Location</th><th scope="col">Feasible change</th><th scope="col">Gradient test</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">$U_i^\star=\ell_i$</th><td>Increase</td><td>$g_i\ge0$</td></tr>
+              <tr><th scope="row">$\ell_i&lt;U_i^\star&lt;h_i$</th><td>Increase or decrease</td><td>$g_i=0$</td></tr>
+              <tr><th scope="row">$U_i^\star=h_i$</th><td>Decrease</td><td>$g_i\le0$</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>Multipliers and complementary slackness</h2>
+        <p>Associate multipliers $\lambda^-\ge0$ with $\ell-U\le0$ and $\lambda^+\ge0$ with $U-h\le0$. At a feasible optimum, stationarity and complementary slackness are</p>
+        $$\begin{aligned}
+        \nabla f(U^\star)-\lambda^-+\lambda^+&=0,\\
+        \lambda_i^-(U_i^\star-\ell_i)&=0,\\
+        \lambda_i^+(h_i-U_i^\star)&=0.
+        \end{aligned}$$
+        <p>At a lower bound $\lambda_i^-=g_i$ and $\lambda_i^+=0$. At an upper bound $\lambda_i^+=-g_i$ and $\lambda_i^-=0$. In the interior both are zero. A bound is called <strong>active</strong> when it holds with equality. At a transition where the free minimum meets a bound exactly, that bound is active and its multiplier is zero. A positive multiplier on every active bound is called <strong>strict complementarity</strong> in this box setting.</p>
+
+        <figure class="figure wide vi-figure" data-math-demo="saturation">
+          <canvas width="640" height="340" role="img" aria-label="The quadratic cost restricted to an interval, with its constrained minimizer and free minimizer"></canvas>
+          <label class="fig-ctrl"><span>Free minimizer <i>b</i></span><input type="range" min="-2" max="2" step="0.05" value="1.3"><span class="vi-value" aria-hidden="true"></span></label>
+          <p class="fig-status" data-status role="status"></p>
+          <figcaption class="fig-caption">For $f(u)=\tfrac12(u-b)^2$ over $[-1,1]$, the grey dot marks $b$ on the input axis and the teal dot marks $(u^\star,f(u^\star))$. The violet curve is the objective on the feasible interval. Try $b=1$ and $b=1.05$ to distinguish an active bound with zero multiplier from an active bound with positive multiplier.</figcaption>
+        </figure>
+
+        <h2>What the active set can tell a solver</h2>
+        <p>For the box QP, suppose a candidate active set gives a set $A$ of coordinates fixed at their bounds and a set $I$ of free coordinates. Solving the zero-gradient equations on $I$ reduces to</p>
+        $$H_{II}U_I=-g_I-H_{IA}U_A.$$
+        <p>Here $g$ is the linear term of the QP objective, and $H_{II}$ is positive definite when $I$ is nonempty. The candidate solves the full QP if its free coordinates satisfy their bounds and the gradient has the prescribed signs on $A$. This is a direct optimality check for a guessed active set. At the next MPC sample, a solver can start with a guess informed by the preceding solution.</p>
+        <p>There is also an identification property for projected gradient. Suppose $U^j\to U^\star$, the gradient is continuous and the projection step size $\tau&gt;0$ is fixed. At an active upper bound with $g_i&lt;0$, the trial value $U_i^j-\tau\partial_i f(U^j)$ is eventually above $h_i$, so clipping sets the next iterate to $h_i$ exactly. The lower-bound argument is analogous for $g_i&gt;0$. When the limiting gradient is zero at an active bound, this argument provides no strict margin.</p>
+        <p>A bound appearing active at one iterate can be checked using the complete KKT conditions or a separate bound on the solution. The <a href="../mpc-early-stopping/">next note</a> uses a solution region to bound an input error even while the full active set is uncertain.</p>
+
+        <h2>References</h2>
+        <ul class="refs">
+          <li>S. Boyd and L. Vandenberghe, <a href="https://web.stanford.edu/~boyd/cvxbook/"><em>Convex Optimization</em></a>, 2004, Chapter 5.</li>
+          <li>F. Facchinei and J.-S. Pang, <a href="https://link.springer.com/book/10.1007/b97544"><em>Finite-Dimensional Variational Inequalities and Complementarity Problems</em></a>, 2003.</li>
+        </ul>
+      </div>
+
+      <nav class="post-nav" id="post-nav" aria-label="More notes"></nav>
+    </article>
+    <footer class="footer" id="footer"></footer>
+  </main>
+
+  <script src="../../content.js"></script>
+  <script src="../notes.js"></script>
+  <script defer src="../note-plots.js"></script>
+  <script defer src="../mpc-foundations.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.querySelector('.post-body'), { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false })"></script>
+</body>
+</html>

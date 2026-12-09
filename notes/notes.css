@@ -21,31 +21,67 @@
 .notes-intro { max-width: 640px; margin-top: 14px; color: var(--text-2); }
 
 /* ---------- List page ---------- */
-.series { padding: 44px 0 8px; border-top: 1px solid var(--border-soft); margin-top: 40px; }
-.series + .series { margin-top: 0; }
-.series-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 6px; }
-.series-head h2 { font-family: var(--display); font-size: 22px; font-weight: 600; letter-spacing: -0.015em; }
-.series-count { color: var(--faint); font-family: var(--mono); font-size: 12px; white-space: nowrap; }
-.series-desc { color: var(--muted); font-size: 14.5px; }
+.notes-topics {
+  position: sticky;
+  top: var(--nav-h);
+  z-index: 2;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  margin-top: 18px;
+  padding: 8px 0 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+}
+.notes-topics:not([hidden]) { display: flex; }
+.notes-topics a {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 4px 12px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: var(--text-2);
+  font-size: 14px;
+  font-weight: 600;
+}
+.notes-topics a:hover { background: var(--surface); text-decoration: none; }
+.notes-topics a[aria-current="true"] {
+  border-color: var(--coral);
+  background: var(--coral-soft);
+  color: var(--coral-strong);
+}
+
+.series { margin-top: 22px; padding-bottom: 8px; scroll-margin-top: 60px; }
+.series-title { font-family: var(--display); font-size: 24px; font-weight: 600; letter-spacing: -0.02em; }
+.series-desc { max-width: 64ch; margin: 5px 0 0; color: var(--muted); font-size: 14px; }
+.series-groups { display: grid; gap: 24px 32px; margin-top: 14px; }
+.series-group h3 { color: var(--text); font-size: 15px; font-weight: 650; }
+.note-list { margin: 12px 0 0; padding: 0; list-style: none; }
+.note-list li { border-top: 1px solid var(--border-soft); }
+.note-list li:last-child { border-bottom: 1px solid var(--border-soft); }
 
 .note-card {
   display: grid;
-  grid-template-columns: 64px minmax(0, 1fr);
-  gap: 18px;
-  margin-top: 16px;
-  padding: 18px 20px;
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  background: var(--surface);
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 10px;
+  padding: 10px 8px;
   color: inherit;
-  transition: border-color 0.2s, transform 0.2s;
 }
-.note-card:hover { border-color: var(--coral); transform: translateY(-2px); text-decoration: none; }
-.note-part { color: var(--coral); font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; line-height: 2; }
-.note-card h3 { color: var(--text); font-size: 17px; font-weight: 600; line-height: 1.45; }
-.note-card p { margin: 6px 0 8px; color: var(--text-2); font-size: 14.5px; }
-.note-meta { color: var(--faint); font-family: var(--mono); font-size: 12px; }
+.note-card:hover { background: var(--surface); text-decoration: none; }
+.note-part { color: var(--coral-strong); font-family: var(--mono); font-size: 11px; font-weight: 600; line-height: 22px; }
+.note-card :is(h3, h4) { margin: 0; color: var(--text); font-size: 15.5px; font-weight: 650; line-height: 1.4; }
+.note-card:hover :is(h3, h4) { color: var(--coral-strong); }
+.note-card p { margin: 3px 0 0; color: var(--muted); font-size: 13.5px; line-height: 1.45; }
 .note-soon { margin-top: 14px; color: var(--faint); font-size: 14px; font-style: italic; }
+
+@media (min-width: 760px) {
+  .series-groups { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+}
+@media (max-width: 440px) {
+  .notes-topics { gap: 4px; }
+  .notes-topics a { padding-inline: 7px; font-size: 13px; }
+  .series { scroll-margin-top: 102px; }
+}
 
 /* ---------- Post page ---------- */
 .post-meta { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 16px; color: var(--faint); font-family: var(--mono); font-size: 12.5px; }
@@ -118,7 +154,6 @@
 
 @media (max-width: 720px) {
   .notes-main { padding-top: calc(var(--nav-h) + 32px); }
-  .note-card { grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 16px; }
   .post-body { font-size: 16px; }
   .figure { padding: 12px; }
   .post-nav { grid-template-columns: minmax(0, 1fr); }

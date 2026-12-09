@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Variational Inequalities: Equivalent Formulations | Notes | Hai Canh LE</title>
+  <meta name="description" content="Convex minimization, fixed points, Nash equilibria, saddle points, zero inclusions, and complementarity.">
+  <meta name="author" content="Hai Canh LE">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Variational Inequalities: Equivalent Formulations">
+  <meta property="og:description" content="Convex minimization, fixed points, Nash equilibria, saddle points, zero inclusions, and complementarity.">
+  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("theme");
+        if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <link rel="stylesheet" href="../notes.css">
+  <link rel="stylesheet" href="../vi.css">
+</head>
+<body class="notes-page vi-note" data-root="../../" data-slug="vi-formulations">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="progress" aria-hidden="true"></div>
+
+  <header class="navbar">
+    <div class="navbar-inner">
+      <a class="brand" href="../../">Hai Canh LE</a>
+      <nav class="nav-links" id="nav-links" aria-label="Site"></nav>
+      <div class="nav-tools">
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch theme">
+          <span class="thumb">
+            <svg class="i moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <svg class="i sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v2.2M12 20.3v2.2M4.6 4.6l1.5 1.5M17.9 17.9l1.5 1.5M1.5 12h2.2M20.3 12h2.2M4.6 19.4l1.5-1.5M17.9 6.1l1.5-1.5"/></svg>
+          </span>
+        </button>
+        <button class="menu-btn" id="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links">
+          <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="l1" d="M3 7h18"/><path class="l2" d="M3 12h18"/><path class="l3" d="M3 17h18"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="notes-main" id="main">
+    <article>
+      <p class="crumbs" id="crumbs"><a href="../">Notes</a></p>
+      <h1 class="notes-title" id="post-title">Variational Inequalities: Equivalent Formulations</h1>
+      <div class="post-meta" id="post-meta"></div>
+
+      <div class="post-body">
+        <p>Several familiar problems have the form $\langle F(x^\star),y-x^\star\rangle\ge 0$ for all $y\in C$. The correspondence depends on how $F$ and $C$ are constructed. Throughout, $C$ is nonempty, closed and convex.</p>
+
+        <nav class="vi-outline" aria-label="On this page">
+          <ul>
+            <li><a href="#optimization">Convex minimization</a></li>
+            <li><a href="#fixed-points">Fixed points</a></li>
+            <li><a href="#nash">Nash equilibrium</a></li>
+            <li><a href="#saddle-points">Saddle points</a></li>
+            <li><a href="#complementarity">Complementarity</a></li>
+            <li><a href="#kkt">KKT conditions</a></li>
+          </ul>
+        </nav>
+
+        <h2 id="optimization">Convex minimization</h2>
+        <p>Let $f$ be convex and differentiable on an open convex set containing $C$. Then</p>
+        $$x^\star\in\operatorname*{argmin}_{x\in C} f(x)
+        \iff x^\star\in \operatorname{SOL}(C,\nabla f).$$
+        <p>At a minimizer, differentiating along $x^\star+t(y-x^\star)$ as $t\downarrow0$ gives the VI. Conversely, the convex supporting inequality $f(y)\ge f(x^\star)+\langle\nabla f(x^\star),y-x^\star\rangle$ gives $f(y)\ge f(x^\star)$. For differentiable nonconvex $f$, the VI still gives a first-order necessary condition at a local minimizer on $C$.</p>
+        <p>To obtain this formulation from a given $F$, one needs a convex potential $f$ with $F=\nabla f$. On an open convex subset of $\mathbb R^n$, a continuously differentiable $F$ is the gradient of a convex potential exactly when its Jacobian is symmetric positive semidefinite everywhere. The rotation in Part 1 is monotone and has a skew-symmetric Jacobian.</p>
+
+        <figure class="figure wide vi-figure" data-vi="optimization">
+          <canvas width="640" height="340" role="img" aria-label="Level curves of a squared-distance objective meet the boundary of a feasible half-plane"></canvas>
+          <label class="fig-ctrl"><span>Objective center <i>b</i><sub>1</sub></span><input type="range" min="-1.45" max="1.45" step="0.05" value="1.1" aria-label="First coordinate of the objective center"><span class="vi-value" aria-hidden="true"></span></label>
+          <p class="fig-status" data-status></p>
+          <figcaption class="fig-caption">Minimize $f(x)=\tfrac12\|x-b\|^2$ over $x_1\le0$. Move $b$ across the boundary. The optimum is $b$ in the feasible half-plane and moves to the boundary when $b_1&gt;0$. The arrow shows $\nabla f(x^\star)$.</figcaption>
+        </figure>
+
+        <h2 id="fixed-points">Fixed points and the natural residual</h2>
+        <p>Define $T_\lambda(x)=P_C(x-\lambda F(x))$ for any $\lambda&gt;0$. Substituting $z=x^\star-\lambda F(x^\star)$ and $p=x^\star$ into the projection inequality and dividing by $-\lambda$ shows</p>
+        $$x^\star\in\operatorname{SOL}(C,F)
+          \iff x^\star=T_\lambda(x^\star)
+          \iff r_\lambda(x^\star)=0,\qquad r_\lambda=I-T_\lambda.$$
+        <p>The norm $\|r_\lambda(x)\|$ is a natural stopping diagnostic. Use a common $\lambda$ when comparing residuals. A distance estimate additionally requires an error bound such as $\operatorname{dist}(x,\operatorname{SOL}(C,F))\le \kappa\|r_\lambda(x)\|$. For example, $F(x)=x^3$ on $\mathbb R$ has $\|r_\lambda(x)\|=\lambda|x|^3$ and distance $|x|$ to its unique solution. Their ratio grows without bound near zero. <!-- The <a href="../vi-residual-error-bounds/">note on residuals</a> derives conditions that give a distance bound. --></p>
+
+        <figure class="figure wide vi-figure" data-vi="fixed-point">
+          <canvas width="640" height="340" role="img" aria-label="Graph of a projected map and the diagonal, with their vertical separation at a test point"></canvas>
+          <label class="fig-ctrl"><span>Test point <i>x</i></span><input type="range" min="0" max="1" step="0.01" value="0.1" aria-label="Test point for the fixed-point map"><span class="vi-value" aria-hidden="true"></span></label>
+          <label class="fig-ctrl"><span>Step size <i>λ</i></span><input type="range" min="0.2" max="1.5" step="0.05" value="1.2" aria-label="Step size for the fixed-point map"><span class="vi-value" aria-hidden="true"></span></label>
+          <p class="fig-status" data-status></p>
+          <figcaption class="fig-caption">For $C=[0,1]$ and $F(x)=2(x-0.4)$, the violet curve is $T_\lambda(x)$ and the dotted line is the raw step $x-\lambda F(x)$. Increase $\lambda$ to see the projection create flat segments at the bounds. The violet curve always meets the diagonal at $x^\star=0.4$. The vertical green segment measures $|r_\lambda(x)|$.</figcaption>
+        </figure>
+
+        <h2 id="nash">Nash equilibrium</h2>
+        <p>Consider players $i=1,\dots,m$ with independent nonempty closed convex strategy sets $C_i$. Player $i$ minimizes a cost $J_i(x_i,x_{-i})$ that is differentiable and convex in $x_i$ for each fixed $x_{-i}$. A Nash equilibrium satisfies $J_i(x_i^\star,x_{-i}^\star)\le J_i(y_i,x_{-i}^\star)$ for each player and each $y_i\in C_i$. Define the <strong>pseudogradient</strong> by stacking the players' own partial gradients.</p>
+        $$C=\prod_{i=1}^m C_i,\qquad F(x)=\big(\nabla_{x_i}J_i(x)\big)_{i=1}^m.$$
+        <p>Apply the convex minimization condition to each player and sum to obtain the VI on $C$. To recover a player's condition from the VI, vary only that player's coordinate. The product structure makes every combination of feasible strategies available.</p>
+
+        <figure class="figure wide vi-figure" data-vi="nash">
+          <canvas width="640" height="340" role="img" aria-label="Best-response curves for two players and their intersection at Nash equilibrium"></canvas>
+          <label class="fig-ctrl"><span>Player 1 offset <i>a</i></span><input type="range" min="0" max="1" step="0.01" value="0.2" aria-label="Offset in the first best-response function"><span class="vi-value" aria-hidden="true"></span></label>
+          <p class="fig-status" data-status></p>
+          <figcaption class="fig-caption">The two costs on $[0,1]^2$ are $\tfrac12(x_1-a-0.4x_2)^2$ and $\tfrac12(x_2-0.2-0.5x_1)^2$. The response curves $x_1=a+0.4x_2$ and $x_2=0.2+0.5x_1$ are clipped to the strategy bounds in the responding coordinate. Their intersection satisfies both unilateral optimality conditions.</figcaption>
+        </figure>
+        <p>If all players instead share a convex constraint set $K$, player $i$ may choose $y_i$ only when $(y_i,x_{-i})\in K$. A solution of $\operatorname{VI}(K,F)$ is a <strong>variational equilibrium</strong>. Testing it with a unilateral deviation gives the corresponding generalized Nash condition. The VI also tests joint deviations. For instance, on $K=\{x\ge0:x_1+x_2\le1\}$ with costs $J_i(x)=-a_i x_i$ and $a_1&gt;a_2&gt;0$, every pair with $x_1+x_2=1$ is a generalized Nash equilibrium. The VI has the unique solution $(1,0)$ because it minimizes $-a_1x_1-a_2x_2$ over $K$.</p>
+        <p>The same distinction arises when <a href="../vi-vaccine-allocation/">two regions allocate a shared vaccine stock</a>. There the individual costs come from simulated trajectories, and the VI compares the marginal effects of moving doses between regions.</p>
+
+        <h2 id="saddle-points">Convex–concave saddle points</h2>
+        <p>Suppose $\mathcal L(u,v)$ is differentiable, convex in $u$ and concave in $v$, with $u\in U$ and $v\in V$ for nonempty closed convex $U,V$. A saddle point satisfies $\mathcal L(u^\star,v)\le\mathcal L(u^\star,v^\star)\le\mathcal L(u,v^\star)$ for all $u,v$. This is the Nash formulation with costs $\mathcal L$ and $-\mathcal L$, so the corresponding operator is</p>
+        $$F(u,v)=\big(\nabla_u\mathcal L(u,v),-\nabla_v\mathcal L(u,v)\big).$$
+        <p>For $\mathcal L(u,v)=-uv$ on $\mathbb R^2$, this is exactly the rotation from Part 1. Its level sets are the hyperbolas $uv=\text{constant}$ and its two axes form the zero level set. The origin is the saddle. The trajectory figure in the next note shows what happens when a method follows the rotated field near that saddle.</p>
+
+        <figure class="figure wide vi-figure" data-vi="saddle">
+          <canvas width="640" height="340" role="img" aria-label="Hyperbolic level curves of the bilinear saddle objective, with opposing block optimization directions"></canvas>
+          <label class="fig-ctrl"><span>Coordinate <i>u</i></span><input type="range" min="-0.8" max="0.8" step="0.05" value="0.65" aria-label="Horizontal coordinate of the saddle test point"><span class="vi-value" aria-hidden="true"></span></label>
+          <label class="fig-ctrl"><span>Coordinate <i>v</i></span><input type="range" min="-0.8" max="0.8" step="0.05" value="0.65" aria-label="Vertical coordinate of the saddle test point"><span class="vi-value" aria-hidden="true"></span></label>
+          <p class="fig-status" data-status></p>
+          <figcaption class="fig-caption">The green arrow follows descent in $u$ and the blue arrow follows ascent in $v$. Move the point across either axis to see one direction change sign. Set both coordinates to zero to see both arrows vanish at the saddle.</figcaption>
+        </figure>
+
+        <h2 id="complementarity">Zero inclusions and complementarity</h2>
+        <p>By the normal-cone definition, solving the VI is equivalent to solving the inclusion $0\in F(x^\star)+N_C(x^\star)$. For $C=H$, this reduces to $F(x^\star)=0$. For $C=\mathbb R_+^n$, it becomes the nonlinear complementarity problem</p>
+        $$x^\star\ge0,\qquad F(x^\star)\ge0,\qquad x_i^\star F_i(x^\star)=0\quad(i=1,\ldots,n).$$
+        <p>Testing $y=x^\star+t e_i$ with $t&gt;0$ gives $F_i(x^\star)\ge0$. If $x_i^\star&gt;0$, one can also decrease that coordinate slightly, forcing $F_i(x^\star)=0$. Conversely, these componentwise conditions make $\langle F(x^\star),y-x^\star\rangle=\langle F(x^\star),y\rangle\ge0$ for every $y\ge0$.</p>
+
+        <figure class="figure wide vi-figure" data-vi="complementarity">
+          <canvas width="640" height="340" role="img" aria-label="The two branches of scalar complementarity and the intersection with a line of slope one"></canvas>
+          <label class="fig-ctrl"><span>Offset <i>b</i></span><input type="range" min="-1" max="1" step="0.05" value="-0.7" aria-label="Offset in the scalar complementarity problem"><span class="vi-value" aria-hidden="true"></span></label>
+          <p class="fig-status" data-status></p>
+          <figcaption class="fig-caption">The thick branches satisfy $x\ge0$, $w\ge0$ and $xw=0$. Slide the line $w=x+b$ to see which variable is positive. At $b=0$, both are zero.</figcaption>
+        </figure>
+
+        <h2 id="kkt">Polyhedral constraints and KKT conditions</h2>
+        <p>For a nonempty polyhedron $C=\{x:Ax\le b\}$, the normal cone is generated by the outward normals of the active inequalities. The VI is therefore equivalent to feasibility of $x^\star$ together with the existence of a multiplier $\eta$ satisfying</p>
+        $$\begin{aligned}
+          0&=F(x^\star)+A^\top\eta,\\
+          0&\le\eta\ \perp\ b-Ax^\star\ge0.
+        \end{aligned}$$
+        <p>The perpendicular symbol denotes componentwise complementarity. Only an active constraint, with zero slack, can carry a positive multiplier. When $F=\nabla f$ for convex differentiable $f$, these are the Karush–Kuhn–Tucker conditions for minimizing $f$ over $Ax\le b$. In the <a href="#optimization">half-plane figure</a>, the outward normal is $(1,0)$ and the multiplier is $\eta=\max(0,b_1)$, the length of the arrow when the constraint binds.</p>
+
+        <h2>References</h2>
+        <ul class="refs">
+          <li>F. Facchinei and J.-S. Pang, <a href="https://link.springer.com/book/10.1007/b97544"><em>Finite-Dimensional Variational Inequalities and Complementarity Problems</em></a>, Springer, 2003.</li>
+          <li>P. L. Combettes, <a href="https://arxiv.org/abs/1802.02694"><em>Monotone Operator Theory in Convex Optimization</em></a>, 2018.</li>
+          <li>F. Facchinei, A. Fischer and V. Piccialli, <a href="https://www.sciencedirect.com/science/article/abs/pii/S0167637706000484"><em>On Generalized Nash Games and Variational Inequalities</em></a>, 2007.</li>
+        </ul>
+      </div>
+
+      <nav class="post-nav" id="post-nav" aria-label="More notes"></nav>
+    </article>
+    <footer class="footer" id="footer"></footer>
+  </main>
+
+  <script src="../../content.js"></script>
+  <script src="../notes.js"></script>
+  <script defer src="../note-plots.js"></script>
+  <script defer src="../vi.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.querySelector('.post-body'), { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false })"></script>
+</body>
+</html>

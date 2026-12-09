@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>From Optimal Control to MPC | Notes | Hai Canh LE</title>
+  <meta name="description" content="Receding-horizon feedback, the first applied move, and a simulator with a disturbance.">
+  <meta name="author" content="Hai Canh LE">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="From Optimal Control to MPC">
+  <meta property="og:description" content="Receding-horizon feedback, the first applied move, and a simulator with a disturbance.">
+  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("theme");
+        if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <link rel="stylesheet" href="../notes.css">
+  <link rel="stylesheet" href="../vi.css">
+  <link rel="stylesheet" href="../mpc-foundations.css">
+</head>
+<body class="notes-page vi-note mpc-foundation" data-root="../../" data-slug="mpc-receding-horizon">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="progress" aria-hidden="true"></div>
+
+  <header class="navbar">
+    <div class="navbar-inner">
+      <a class="brand" href="../../">Hai Canh LE</a>
+      <nav class="nav-links" id="nav-links" aria-label="Site"></nav>
+      <div class="nav-tools">
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch theme">
+          <span class="thumb">
+            <svg class="i moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <svg class="i sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v2.2M12 20.3v2.2M4.6 4.6l1.5 1.5M17.9 17.9l1.5 1.5M1.5 12h2.2M20.3 12h2.2M4.6 19.4l1.5-1.5M17.9 6.1l1.5-1.5"/></svg>
+          </span>
+        </button>
+        <button class="menu-btn" id="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links">
+          <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="l1" d="M3 7h18"/><path class="l2" d="M3 12h18"/><path class="l3" d="M3 17h18"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="notes-main" id="main">
+    <article>
+      <p class="crumbs" id="crumbs"><a href="../">Notes</a></p>
+      <h1 class="notes-title" id="post-title">From Optimal Control to MPC</h1>
+      <div class="post-meta" id="post-meta"></div>
+
+      <div class="post-body">
+        <p>At each sampling instant, model predictive control (MPC) solves a finite-horizon optimal control problem from the current state. The resulting plan contains several future inputs. The controller applies its first input, observes the next state and solves again. This turns finite-horizon planning into feedback.</p>
+
+        <h2>A finite-horizon problem at time $k$</h2>
+        <p>Let $x_k$ be the state available to the controller at sample $k$. Write $x_{j|k}$ and $u_{j|k}$ for the state and input predicted $j$ steps ahead at that sample. For a prediction model $x^+=f(x,u)$ and a horizon of $N$ moves, the nominal MPC problem is</p>
+        $$\begin{aligned}
+          \min_{u_{0|k},\ldots,u_{N-1|k}}\quad
+          &\sum_{j=0}^{N-1}\ell(x_{j|k},u_{j|k})+V_f(x_{N|k})\\
+          \text{subject to}\quad & x_{0|k}=x_k,\\
+          &x_{j+1|k}=f(x_{j|k},u_{j|k}),\\
+          &(x_{j|k},u_{j|k})\in\mathcal Z,\\
+          &x_{N|k}\in\mathcal X_f.
+        \end{aligned}$$
+        <p>The dynamics and stage constraint hold for $j=0,\ldots,N-1$. The stage cost $\ell$ measures the performance of each predicted move. The terminal cost $V_f$ assigns a value to the state at the end of the horizon, and the terminal set $\mathcal X_f$ can restrict which end states are allowed. The state $x_k$ is a parameter of the optimization, while the input sequence is a decision.</p>
+
+        <h2>Apply, measure and replan</h2>
+        <ol>
+          <li>Solve the horizon problem from $x_k$ to obtain $U_k^\star=(u_{0|k}^\star,\ldots,u_{N-1|k}^\star)$.</li>
+          <li>Apply $u_k=u_{0|k}^\star$ for one sampling interval.</li>
+          <li>Use the new measured or estimated state $x_{k+1}$ to initialize the next horizon.</li>
+        </ol>
+        <p>The policy $\kappa_N(x)=u_{0|k}^\star$ depends on the state used in the solve. A disturbance can move the plant away from its previous prediction, and the next problem starts at that new state. The previous plan can also provide a warm start by shifting its remaining inputs and supplying a terminal move.</p>
+
+        <h2>Watch the horizon move</h2>
+        <p>The plant below is $x_{k+1}=x_k+u_k+d_k$. The prediction assumes $d_k=0$, uses only the input bounds $|u_{j|k}|\le b$ and minimizes</p>
+        $$J=\tfrac12\sum_{j=0}^{N-1}\big(x_{j+1|k}^2+u_{j|k}^2\big).$$
+        <p>Each step of the simulation recomputes the plan by minimizing the same strictly convex quadratic over the selected input interval. The initial state is $2.4$. A disturbance acts only in the transition from sample $3$ to sample $4$.</p>
+
+        <figure class="figure wide vi-figure" data-math-demo="horizon">
+          <canvas width="640" height="340" role="img" aria-label="State history, previous forecast and current horizon prediction as functions of time"></canvas>
+          <ul class="vi-legend" aria-label="Trajectory legend">
+            <li class="vi-coral">Measured state</li><li class="vi-gold">Current prediction</li><li class="vi-muted">Previous forecast</li>
+          </ul>
+          <label class="fig-ctrl"><span>Horizon <i>N</i></span><input type="range" min="1" max="8" step="1" value="4" data-digits="0"><span class="vi-value" aria-hidden="true"></span></label>
+          <label class="fig-ctrl"><span>Input limit <i>b</i></span><input type="range" min="0.2" max="1.5" step="0.05" value="0.8"><span class="vi-value" aria-hidden="true"></span></label>
+          <label class="fig-ctrl"><span>Disturbance <i>d</i><sub>3</sub></span><input type="range" min="0" max="1.5" step="0.05" value="0.9"><span class="vi-value" aria-hidden="true"></span></label>
+          <label class="fig-ctrl"><span>Current sample <i>k</i></span><input type="range" min="0" max="10" step="1" value="4" data-digits="0"><span class="vi-value" aria-hidden="true"></span></label>
+          <div class="fig-btns">
+            <button type="button" class="fig-btn" data-step-delta="-1">Previous sample</button>
+            <button type="button" class="fig-btn" data-step-delta="1">Next sample</button>
+            <button type="button" class="fig-btn" data-step-delta="reset">First sample</button>
+          </div>
+          <p class="fig-status" data-status role="status"></p>
+          <figcaption class="fig-caption">At sample $4$, the grey forecast shows where the model expected the plant to be before the disturbance. The violet forecast starts at the new measured state. Set $d_3=0$ to see the measured state agree with the old one-step prediction.</figcaption>
+        </figure>
+
+        <h2>Feasibility at the next sample</h2>
+        <p>With state constraints, a feasible plan at time $k$ is only the starting point of the argument. <strong>Recursive feasibility</strong> asks whether the next problem remains feasible when the controller applies its first input. Under exact nominal dynamics, the usual construction shifts the plan and appends a terminal control that preserves $\mathcal X_f$ and satisfies the constraints. A terminal cost decrease condition can then be used to establish decrease of the optimal value along the closed loop. These ideas return in <a href="../mpc-early-stopping/">When Can an MPC Solver Stop?</a></p>
+        <p>The scalar example has only input bounds. For $N=2$ its entire decision fits in a plane, which makes the <a href="../mpc-quadratic-program/">quadratic program and its VI condition</a> visible.</p>
+
+        <h2>References</h2>
+        <ul class="refs">
+          <li>J. B. Rawlings, D. Q. Mayne and M. M. Diehl, <a href="https://sites.engineering.ucsb.edu/~jbraw/mpc/"><em>Model Predictive Control</em></a>, 2nd ed., Chapters 1–2.</li>
+          <li>D. Q. Mayne, J. B. Rawlings, C. V. Rao and P. O. M. Scokaert, <a href="https://doi.org/10.1016/S0005-1098(99)00214-9"><em>Constrained Model Predictive Control: Stability and Optimality</em></a>, 2000.</li>
+        </ul>
+      </div>
+
+      <nav class="post-nav" id="post-nav" aria-label="More notes"></nav>
+    </article>
+    <footer class="footer" id="footer"></footer>
+  </main>
+
+  <script src="../../content.js"></script>
+  <script src="../notes.js"></script>
+  <script defer src="../note-plots.js"></script>
+  <script defer src="../mpc-foundations.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.querySelector('.post-body'), { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false })"></script>
+</body>
+</html>

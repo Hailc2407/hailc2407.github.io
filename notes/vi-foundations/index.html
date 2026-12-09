@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Variational Inequalities: Foundations | Notes | Hai Canh LE</title>
+  <meta name="description" content="The VI condition, projection, normal cones, operator assumptions, and the Stampacchia–Minty relationship.">
+  <meta name="author" content="Hai Canh LE">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Variational Inequalities: Foundations">
+  <meta property="og:description" content="The VI condition, projection, normal cones, operator assumptions, and the Stampacchia–Minty relationship.">
+  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("theme");
+        if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <link rel="stylesheet" href="../notes.css">
+  <link rel="stylesheet" href="../vi.css">
+</head>
+<body class="notes-page vi-note" data-root="../../" data-slug="vi-foundations">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="progress" aria-hidden="true"></div>
+
+  <header class="navbar">
+    <div class="navbar-inner">
+      <a class="brand" href="../../">Hai Canh LE</a>
+      <nav class="nav-links" id="nav-links" aria-label="Site"></nav>
+      <div class="nav-tools">
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch theme">
+          <span class="thumb">
+            <svg class="i moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <svg class="i sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v2.2M12 20.3v2.2M4.6 4.6l1.5 1.5M17.9 17.9l1.5 1.5M1.5 12h2.2M20.3 12h2.2M4.6 19.4l1.5-1.5M17.9 6.1l1.5-1.5"/></svg>
+          </span>
+        </button>
+        <button class="menu-btn" id="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links">
+          <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="l1" d="M3 7h18"/><path class="l2" d="M3 12h18"/><path class="l3" d="M3 17h18"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="notes-main" id="main">
+    <article>
+      <p class="crumbs" id="crumbs"><a href="../">Notes</a></p>
+      <h1 class="notes-title" id="post-title">Variational Inequalities: Foundations</h1>
+      <div class="post-meta" id="post-meta"></div>
+
+      <div class="post-body">
+        <p>A variational inequality (VI) asks for a point where an operator and a feasible set satisfy a common geometric condition. The feasible set determines which displacements are available. The operator determines how those displacements are tested.</p>
+
+        <nav class="vi-outline" aria-label="On this page">
+          <ul>
+            <li><a href="#the-problem">Definition</a></li>
+            <li><a href="#projection">Projection and normals</a></li>
+            <li><a href="#operator-assumptions">Operator assumptions</a></li>
+            <li><a href="#existence-and-minty">Existence and Minty VI</a></li>
+          </ul>
+        </nav>
+
+        <h2 id="the-problem">The problem</h2>
+        <p>Let $H$ be a real Hilbert space with inner product $\langle\cdot,\cdot\rangle$ and norm $\|\cdot\|$. Let $C\subset H$ be nonempty, closed and convex, and let $F:C\to H$ be a single-valued operator. The <strong>Stampacchia variational inequality</strong> $\operatorname{VI}(C,F)$ is to find $x^\star\in C$ such that</p>
+        $$\boxed{\langle F(x^\star),y-x^\star\rangle\ge 0\quad\text{for all }y\in C.}$$
+        <p>Write $\operatorname{SOL}(C,F)$ for the set of all solutions.</p>
+        <p>In $\mathbb R^n$, the inner product is the usual dot product. If $F(x^\star)\ne 0$, all of $C$ must lie in the closed half-space through $x^\star$ toward which $F(x^\star)$ points. At an interior solution the test can be made in both signs of every direction, which forces $F(x^\star)=0$. At a boundary solution a nonzero $F(x^\star)$ can satisfy the condition.</p>
+
+        <figure class="figure wide vi-figure" data-vi="geometry">
+          <canvas width="640" height="340" role="img" aria-label="A feasible disk, a test point and the half-space defined by the operator at a boundary solution"></canvas>
+          <label class="fig-ctrl"><span>Test point angle</span><input type="range" min="-180" max="180" value="115" aria-label="Test point angle in degrees"><span class="vi-value" aria-hidden="true"></span></label>
+          <p class="fig-status" data-status></p>
+          <figcaption class="fig-caption">On the unit disk, take $x^\star=(1,0)$ and $F(x^\star)=(-1,0)$. Move $y$ around the circle to test the sign of the inner product. The shaded half-plane contains the entire disk.</figcaption>
+        </figure>
+
+        <h2 id="projection">Projection and the normal cone</h2>
+        <p>A set is convex when it contains the segment between any two of its points. In a real Hilbert space, the projection theorem gives a unique nearest point $P_C(z)$ in any nonempty closed convex $C$, for each $z\in H$. The projection is characterized by</p>
+        $$p=P_C(z)\iff p\in C\quad\text{and}\quad
+        \langle z-p,y-p\rangle\le 0\quad(\forall y\in C).$$
+        <p>Differentiate $\tfrac12\|z-[p+t(y-p)]\|^2$ at $t=0$ to obtain the forward implication. Expanding $\|z-y\|^2$ gives the converse. Applying the inequality to the projections of two points and adding yields <strong>firm nonexpansiveness</strong>.</p>
+        $$\|p-q\|^2\le\langle z-w,p-q\rangle,\qquad p=P_C(z),\quad q=P_C(w).$$
+        <p>By Cauchy–Schwarz, the projection is therefore $1$-Lipschitz.</p>
+        <p>The <strong>normal cone</strong> at $p\in C$ collects every outward normal, including the zero vector.</p>
+        $$N_C(p)=\{v\in H:\langle v,y-p\rangle\le 0\text{ for all }y\in C\}.$$
+        <p>Set $N_C(p)=\varnothing$ outside $C$. Then $z-p\in N_C(p)$ describes the projection condition and $-F(x^\star)\in N_C(x^\star)$ describes the VI. For the unit disk, every nonzero outward normal at a boundary point is a positive multiple of the radius through that point.</p>
+
+        <figure class="figure wide vi-figure" data-vi="projection">
+          <canvas width="640" height="340" role="img" aria-label="Projection onto the unit disk, showing the outward normal and a feasible displacement"></canvas>
+          <label class="fig-ctrl"><span>Input coordinate <i>z</i><sub>1</sub></span><input type="range" min="-1.5" max="1.5" step="0.05" value="1.3" aria-label="First coordinate of the projection input"><span class="vi-value" aria-hidden="true"></span></label>
+          <p class="fig-status" data-status></p>
+          <figcaption class="fig-caption">Slide $z=(z_1,0.65)$ through the disk. When $z$ is outside, the green arrow $z-p$ points outward from $p=P_C(z)$ and forms an obtuse angle with the blue feasible displacement $y-p$. Inside the disk, $p=z$ and the green arrow vanishes.</figcaption>
+        </figure>
+
+        <h2 id="operator-assumptions">What the operator assumptions measure</h2>
+        <p>Write $d=x-y$ and $e=F(x)-F(y)$ for any $x,y\in C$. Each condition below constrains a different aspect of the relation between $d$ and $e$.</p>
+        <ul>
+          <li><strong>$L$-Lipschitz continuity.</strong> $\|e\|\le L\|d\|$ bounds the change in $F$.</li>
+          <li><strong>Monotonicity.</strong> $\langle e,d\rangle\ge 0$ places the two differences at an angle of at most $90^\circ$ when both are nonzero.</li>
+          <li><strong>$\mu$-strong monotonicity.</strong> $\langle e,d\rangle\ge\mu\|d\|^2$ for $\mu&gt;0$ gives a uniform lower bound in the direction of $d$.</li>
+          <li><strong>$\beta$-cocoercivity.</strong> $\langle e,d\rangle\ge\beta\|e\|^2$ for $\beta&gt;0$ controls the operator difference itself.</li>
+          <li><strong>Pseudomonotonicity in the pointwise VI sense.</strong> If $\langle F(x),y-x\rangle\ge 0$, then $\langle F(y),y-x\rangle\ge 0$. This transfers the sign test from one endpoint to the other.</li>
+        </ul>
+        <p>Monotonicity implies pseudomonotonicity by adding $\langle F(y)-F(x),y-x\rangle\ge0$ to the premise. Cocoercivity implies monotonicity and $1/\beta$-Lipschitz continuity by Cauchy–Schwarz. Strong monotonicity plus $L$-Lipschitz continuity implies $\mu/L^2$-cocoercivity. A gradient of a convex differentiable function on $H$ with an $L$-Lipschitz gradient is $1/L$-cocoercive by the Baillon–Haddad theorem.</p>
+
+        <figure class="figure wide vi-figure" data-vi="operator">
+          <canvas width="640" height="340" role="img" aria-label="The displacement and operator difference for a mixture of the identity and a ninety-degree rotation"></canvas>
+          <label class="fig-ctrl"><span>Identity coefficient <i>a</i></span><input type="range" min="-0.75" max="1.5" step="0.05" value="0" aria-label="Identity coefficient"><span class="vi-value" aria-hidden="true"></span></label>
+          <p class="fig-status" data-status></p>
+          <figcaption class="fig-caption">For $F=aI+R$ and $R(u,v)=(-v,u)$, $\langle e,d\rangle=a\|d\|^2$ and $\|e\|=\sqrt{a^2+1}\|d\|$. At $a=0$ the operator is monotone and $1$-Lipschitz, while its nonzero perpendicular component rules out cocoercivity.</figcaption>
+        </figure>
+        <p>For $F(x)=Ax+b$ on $\mathbb R^n$, monotonicity is equivalent to positive semidefiniteness of $(A+A^\top)/2$. The skew-symmetric part vanishes in $d^\top A d$, although it can still change the trajectory of an algorithm. Pseudomonotonicity can hold for a decreasing map. For example, $F(x)=2-x$ is positive on $[0,1]$, so the premise of the sign test forces $y\ge x$ and the conclusion follows.</p>
+
+        <h2 id="existence-and-minty">Existence, uniqueness and the Minty formulation</h2>
+        <p>In finite dimensions, a continuous $F$ on a nonempty compact convex $C$ has a VI solution. For any $\lambda&gt;0$, the continuous map $x\mapsto P_C(x-\lambda F(x))$ maps $C$ into itself. Brouwer's theorem gives a fixed point, which satisfies the VI by the projection inequality. On a general closed convex subset of a Hilbert space, strong monotonicity and Lipschitz continuity make the same map a contraction for $0&lt;\lambda&lt;2\mu/L^2$. Banach's fixed-point theorem then gives existence and uniqueness. To see why strong monotonicity alone gives at most one solution, test each of two solutions against the other and add. The result bounds $\mu\|x^\star-z^\star\|^2$ by zero.</p>
+        <p>The <strong>Minty (dual) VI</strong> seeks $x^\star\in C$ with $\langle F(y),y-x^\star\rangle\ge0$ for every $y\in C$. The Stampacchia condition evaluates $F$ at the candidate $x^\star$. The Minty condition evaluates it at the test point $y$.</p>
+        <ul>
+          <li><strong>Stampacchia implies Minty under pseudomonotonicity.</strong> Apply the sign implication above with $x=x^\star$ and each $y\in C$.</li>
+          <li><strong>Minty implies Stampacchia under continuity along segments.</strong> In the Minty condition take $y=x^\star+t(z-x^\star)$ for $z\in C$ and $t\in(0,1]$. Divide by $t$ and let $t\downarrow 0$ to obtain the Stampacchia condition for $z$.</li>
+        </ul>
+        <p>The Minty solution set is always the intersection of $C$ with closed half-spaces, one for each test point $y$. This makes it closed and convex. For a continuous map where the two formulations differ, take $C=[-1,1]$ and $F(x)=-x$. The Stampacchia solutions are $-1$, $0$ and $1$. The Minty tests $y=1$ and $y=-1$ require $x^\star\ge1$ and $x^\star\le-1$, respectively, so the Minty solution set is empty.</p>
+
+        <h2>References</h2>
+        <ul class="refs">
+          <li>F. Facchinei and J.-S. Pang, <a href="https://link.springer.com/book/10.1007/b97544"><em>Finite-Dimensional Variational Inequalities and Complementarity Problems</em></a>, Springer, 2003.</li>
+          <li>P. L. Combettes, <a href="https://arxiv.org/abs/1802.02694"><em>Monotone Operator Theory in Convex Optimization</em></a>, 2018.</li>
+        </ul>
+      </div>
+
+      <nav class="post-nav" id="post-nav" aria-label="More notes"></nav>
+    </article>
+    <footer class="footer" id="footer"></footer>
+  </main>
+
+  <script src="../../content.js"></script>
+  <script src="../notes.js"></script>
+  <script defer src="../note-plots.js"></script>
+  <script defer src="../vi.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.querySelector('.post-body'), { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false })"></script>
+</body>
+</html>

@@ -1,0 +1,88 @@
+.vi-outline {
+  margin: 24px 0 34px;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.post-body .vi-outline ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+.post-body .vi-outline li { margin: 0; }
+.vi-note h2[id] { scroll-margin-top: calc(var(--nav-h) + 20px); }
+.vi-proof {
+  margin: 24px 0;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.vi-proof summary { color: var(--text); font-weight: 600; cursor: pointer; }
+.vi-proof[open] summary { margin-bottom: 12px; }
+.vi-proof p:last-child { margin-bottom: 0; }
+.vi-figure canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: none;
+  aspect-ratio: 16 / 9;
+}
+.vi-figure .fig-ctrl {
+  display: grid;
+  grid-template-columns: minmax(8em, auto) minmax(0, 1fr) auto;
+}
+.vi-figure .fig-ctrl input { width: 100%; margin: 0; }
+.vi-value { min-width: 4ch; color: var(--coral); text-align: right; }
+.vi-note .katex { position: relative; white-space: nowrap; }
+.vi-note .katex .katex-mathml { inset: 0 auto auto 0; }
+.vi-figure select {
+  width: fit-content;
+  max-width: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+.vi-figure .fig-status { font-variant-numeric: tabular-nums; }
+.post-body .vi-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 18px;
+  margin: 14px 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+.vi-legend li::before {
+  display: inline-block;
+  width: 14px;
+  height: 3px;
+  margin-right: 6px;
+  vertical-align: middle;
+  background: var(--line-color);
+  content: "";
+}
+.vi-coral { --line-color: var(--coral); }
+.vi-gold { --line-color: var(--gold); }
+.vi-legend .vi-gold::before {
+  background: repeating-linear-gradient(to right, var(--line-color) 0 5px, transparent 5px 8px);
+}
+.vi-blue { --line-color: #2b7299; }
+[data-theme="dark"] .vi-blue { --line-color: #75c4eb; }
+.vi-table { overflow-x: auto; margin: 24px 0; }
+.vi-table table { width: 100%; min-width: 520px; border-collapse: collapse; font-size: 0.93em; }
+.vi-table td, .vi-table th { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+.vi-table thead { background: var(--surface); }
+@media (max-width: 540px) {
+  .vi-figure canvas { aspect-ratio: 5 / 4; }
+  .vi-figure .fig-ctrl { font-size: 12px; gap: 8px; }
+}

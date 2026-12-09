@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>From Energy Scheduling to a Variational Inequality | Notes | Hai Canh LE</title>
+  <meta name="description" content="Variational equilibria, cancellation of internal payments, and QP and VI methods for the energy scheduling problem.">
+  <meta name="author" content="Hai Canh LE">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="From Energy Scheduling to a Variational Inequality">
+  <meta property="og:description" content="Variational equilibria, cancellation of internal payments, and QP and VI methods for the energy scheduling problem.">
+  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("theme");
+        if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <link rel="stylesheet" href="../notes.css">
+  <link rel="stylesheet" href="../vi.css">
+  <link rel="stylesheet" href="../mpc.css">
+</head>
+<body class="notes-page vi-note mpc-note" data-root="../../" data-slug="mpc-energy-vi">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="progress" aria-hidden="true"></div>
+
+  <header class="navbar">
+    <div class="navbar-inner">
+      <a class="brand" href="../../">Hai Canh LE</a>
+      <nav class="nav-links" id="nav-links" aria-label="Site"></nav>
+      <div class="nav-tools">
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch theme">
+          <span class="thumb">
+            <svg class="i moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <svg class="i sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v2.2M12 20.3v2.2M4.6 4.6l1.5 1.5M17.9 17.9l1.5 1.5M1.5 12h2.2M20.3 12h2.2M4.6 19.4l1.5-1.5M17.9 6.1l1.5-1.5"/></svg>
+          </span>
+        </button>
+        <button class="menu-btn" id="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links">
+          <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="l1" d="M3 7h18"/><path class="l2" d="M3 12h18"/><path class="l3" d="M3 17h18"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="notes-main" id="main">
+    <article>
+      <p class="crumbs" id="crumbs"><a href="../">Notes</a></p>
+      <h1 class="notes-title" id="post-title">From Energy Scheduling to a Variational Inequality</h1>
+      <div class="post-meta" id="post-meta"></div>
+
+      <div class="post-body">
+        <p class="mpc-lead">Suppose the charging EV buys 1 kWh from the prosumer for €0.20. The EV pays €0.20 and the prosumer receives €0.20. What does that same trade add to the community’s combined bill?</p>
+
+        <figure class="figure mpc-figure" data-ledger>
+          <div class="mpc-route mpc-ledger-route">
+            <span class="mpc-actor mpc-home">Prosumer</span>
+            <span class="mpc-edge"><span aria-hidden="true">⟶</span><strong data-traded-energy>1 kWh</strong></span>
+            <span class="mpc-actor mpc-buyer">Charging EV</span>
+          </div>
+          <label class="mpc-control"><span>Energy traded at €0.20/kWh</span><input type="range" min="0" max="4" step="0.5" value="1" aria-label="Energy traded, in kilowatt-hours"></label>
+          <dl class="mpc-ledger" aria-live="polite">
+            <div><dt>EV pays</dt><dd data-paid>+€0.20</dd></div>
+            <div><dt>Home receives</dt><dd data-received>−€0.20</dd></div>
+            <div><dt>Combined cost</dt><dd>€0.00</dd></div>
+          </dl>
+          <figcaption class="fig-caption">A payment is a positive cost and a receipt is a negative cost. Change the quantity and watch the two entries move together.</figcaption>
+        </figure>
+
+        <h2>From a trade to an equilibrium test</h2>
+        <p>At one MPC step, keep the forecasts fixed. Call the current plan $x$ and a feasible alternative $y$. Changing the amount bought from the home requires the buyer and seller to update their records together. The vector $y-x$ is one such feasible change.</p>
+        <p>Compute each participant’s marginal costs by varying its own choices while holding the others fixed. Stack them to form $F_t^\chi(x)=\operatorname{col}_n\nabla_{x_n}J_n(x)$. The dot product with $y-x$ adds these own-choice contributions along the feasible change. A <strong>variational equilibrium</strong> has a nonnegative total for every feasible test direction.</p>
+        $$x^\star\in C_t,\qquad
+          \langle F_t^\chi(x^\star),y-x^\star\rangle\ge0
+          \quad\text{for every }y\in C_t.$$
+        <details>
+          <summary>How this relates to generalized Nash equilibrium</summary>
+          <p>Hold all but one block fixed and test every feasible unilateral deviation. Each agent's own-block convexity turns the resulting first-order condition into optimality for that agent. The VI also tests jointly feasible changes. With shared affine constraints, it represents the generalized Nash equilibria that admit a common multiplier for those constraints. See the <a href="../vi-formulations/">VI formulations note</a> for games with independent strategy sets.</p>
+        </details>
+
+        <h2>Why the VI reduces to a convex QP</h2>
+        <ol class="mpc-reduction">
+          <li><strong>Match the trades.</strong> The entries in the ledger cancel when both sides report the same quantity at the same price. The same cancellation holds for every internal payment in the model.</li>
+          <li><strong>Keep the external cost.</strong> Retail purchases and credits, battery wear and the external value of stored energy are collected in $\Phi_{\mathrm{ext}}$. The pricing index multiplies the remaining marginal-cost test by $\chi(x)&gt;0$, which preserves its sign.</li>
+          <li><strong>Minimize over the same plans.</strong> The resulting test is the first-order condition for minimizing $\Phi_{\mathrm{ext}}$ on $C_t$. This is a convex quadratic program (QP) because the costs are affine or convex quadratic and the constraints are linear.</li>
+        </ol>
+
+        <details>
+        <summary>Derivation of the equivalent QP</summary>
+        <p>Define the two accounting functions.</p>
+        $$\begin{aligned}
+          \Phi_{\mathrm{ext}}(x)&=\sum_k s_k+\sum_j D_j^S+\sum_i E_i,\\
+          \Phi_{\mathrm{int}}(x)&=\sum_k Q_k+\sum_j T_j+\sum_i I_i.
+        \end{aligned}$$
+        <p>The cEV's derivative with respect to $s_k$ is $1+\tau(s_k+s_{-k})=\chi(x)$. For the tEVs and prosumers, $\chi$ depends only on cEV blocks, so their own derivatives treat it as constant. Consequently,</p>
+        $$F_t^\chi(x)=\chi(x)\nabla\Phi_{\mathrm{ext}}(x)
+                  +\nabla\Phi_{\mathrm{int}}(x).$$
+        <p>Each internal payment appears with opposite signs for the two counterparties. With common internal prices and consistent initial storage records, matching makes $\Phi_{\mathrm{int}}(x)=0$ for every $x\in C_t$. As the function is affine, its gradient pairs to zero with every feasible displacement $y-x$. This applies to the sum of settlements. An individual agent can still have a positive or negative internal bill.</p>
+
+        <p>For $x,y\in C_t$, the equilibrium test is therefore</p>
+        $$\langle F_t^\chi(x),y-x\rangle
+          =\chi(x)\langle\nabla\Phi_{\mathrm{ext}}(x),y-x\rangle.$$
+        <p>The factor is positive, so it preserves the sign of every test. The same solution set is obtained by minimizing $\Phi_{\mathrm{ext}}$ over $C_t$. The objective is the sum of affine bills and nonnegative quadratic degradation terms, so the problem has the form</p>
+        $$\begin{aligned}
+          \min_x\quad &\tfrac12x^\top Q_t x+c_t^\top x\\
+          \text{subject to}\quad & E_t x=e_t,\qquad A_t x\le b_t,
+          \qquad Q_t\succeq0.
+        \end{aligned}$$
+        <p>The objective and set give existence whenever $C_t$ is nonempty, since it is compact. The Hessian can have a null space, so the equivalence alone gives no uniqueness guarantee for the plan or for the first-slot decision. For a fixed $C_t$ and fixed base data, varying $\tau$ leaves the variational equilibrium set unchanged. It can change algorithm iterates that evaluate $F_t^\chi$.</p>
+        <p>The scaling also explains the operator class. Monotonicity of $\nabla\Phi_{\mathrm{ext}}$ implies that a nonnegative directional test at $x$ stays nonnegative at $y$. The positive factors $\chi(x)$ and $\chi(y)$ then give <a href="../vi-foundations/">pseudomonotonicity on $C_t$</a>. Monotonicity of $F_t^\chi$ itself requires a different inequality involving the difference of its values.</p>
+        </details>
+
+        <h2>What does solving it look like?</h2>
+        <p>Picture a home with 4 kWh of surplus to split between selling now and storing for later. In this two-variable illustration, the cost favors 3 kWh for each use. The shaded triangle gives the plans the home can actually deliver.</p>
+        <figure class="figure mpc-figure" data-qp-steps>
+          <canvas aria-label="Feasible sales and storage form a triangle. Projected gradient moves toward a target outside the triangle and projects each trial point back into the feasible set."></canvas>
+          <ul class="mpc-plot-key" aria-label="Plot legend"><li class="mpc-key-target">Unconstrained target</li><li class="mpc-key-solution">QP solution</li><li class="mpc-key-iterate">Projected step</li></ul>
+          <label class="mpc-control"><span>Projected-gradient steps</span><input type="range" min="0" max="6" value="3" aria-label="Number of projected gradient steps"></label>
+          <p class="fig-status" data-qp-status></p>
+          <figcaption class="fig-caption">A gradient step moves toward the target $(3,3)$. When the trial point lies outside the shaded region, the dashed segment returns it to the closest feasible point. The QP solution is $(2,2)$.</figcaption>
+        </figure>
+
+        <div class="mpc-cost-flow">
+          <div><strong>Solve the QP objective</strong><p>Give the quadratic cost and all linear constraints to a solver such as OSQP. Both the objective and the feasible region enter the solve.</p></div>
+          <div><strong>Take projected steps</strong><p>Use the gradient to pick a trial plan. A projection then finds the closest feasible plan. For the full MPC model, this projection is itself a QP.</p></div>
+        </div>
+        <details>
+        <summary>QP solver options and projected gradient</summary>
+        <p>The figure minimizes $\tfrac12(s-3)^2+\tfrac12(b-3)^2$ with $s,b\ge0$ and $s+b\le4$, where $s$ is energy sold and $b$ is energy stored. Each gradient step moves 40% of the way toward $(3,3)$ before projection.</p>
+        <dl class="mpc-methods">
+          <dt>Direct QP with operator splitting</dt>
+          <dd>Give the objective Hessian, linear term, and the stacked equalities and inequalities to a solver such as OSQP. It solves the equivalent minimization directly. Across related horizons, one can warm-start from the previous plan. Reusing a numerical factorization depends on which matrix data and solver parameters have changed.</dd>
+          <dt>Active-set and interior-point QP methods</dt>
+          <dd>An active-set method solves equality-constrained subproblems for a working set and updates that set. A warm start is useful when bindings persist across time steps. A primal–dual interior-point method treats inequalities through slack and multiplier variables and exploits sparsity in the resulting linear systems. The time-local storage recursions make a sparse formulation natural.</dd>
+          <dt>Projected gradient or accelerated projected gradient</dt>
+          <dd>Use $G_t(x)=\nabla\Phi_{\mathrm{ext}}(x)=Q_tx+c_t$. The basic step is $x^{k+1}=P_{C_t}(x^k-\lambda G_t(x^k))$. If $L=\|Q_t\|_2&gt;0$, a standard choice is $\lambda=1/L$. Accelerated proximal gradient applies to the sum of the smooth convex quadratic and the indicator of $C_t$. Each projection here is a coupled QP because both the matches and energy balances must hold.</dd>
+        </dl>
+        </details>
+
+        <details>
+        <summary>Extragradient, Tseng and the original VI operator</summary>
+        <p>One option is to apply the <a href="../vi-classical-methods/">classical VI methods</a> to $G_t$ on $C_t$. It is monotone and globally Lipschitz. Korpelevich's extragradient uses two evaluations and two projections. Tseng's method uses two evaluations and one projection, with a corrected iterate that can leave $C_t$. Both have the standard monotone guarantees at $0&lt;\lambda&lt;1/L$ for a positive Lipschitz bound $L$.</p>
+        <p>To work with the original $F_t^\chi$, one can use a projected extragradient variant proved for continuous pseudomonotone operators, with every evaluation in $C_t$. For schemes requiring global Lipschitz continuity, the manuscript evaluates $F_t^\chi\circ P_{B_t}$ for a bounding box $B_t\supset C_t$. This makes the operator globally Lipschitz and preserves its values on $C_t$. A convergence result for the chosen scheme must accommodate its own monotonicity and domain assumptions.</p>
+        <p>The projection at a trial point $v$ minimizes $\tfrac12\|z-v\|^2$ subject to $E_tz=e_t$ and $A_tz\le b_t$. At a fixed horizon, changing $v$ only changes the linear term. A solver can reuse its problem setup and warm-start the next projection. This is a distinct use of a QP solver from solving the equivalent objective directly.</p>
+        </details>
+
+        <h2>What to check before applying the first slot</h2>
+        <p>Check the equality and inequality violations against a feasibility tolerance. For a VI solve, one can also evaluate $\|x-P_{C_t}(x-\lambda F_t^\chi(x))\|$ at a fixed diagnostic scale $\lambda&gt;0$ and a feasible $x$. It vanishes exactly at a VI solution. For direct QP, primal feasibility and dual stationarity are natural diagnostics. These checks concern the current finite-horizon solve. Guarantees about the closed loop require additional control assumptions.</p>
+
+        <h2>References</h2>
+        <ul class="refs">
+          <li>F. Facchinei, A. Fischer and V. Piccialli, <a href="https://doi.org/10.1016/j.orl.2006.03.004"><em>On Generalized Nash Games and Variational Inequalities</em></a>, 2007.</li>
+          <li>B. Stellato, G. Banjac, P. Goulart, A. Bemporad and S. Boyd, <a href="https://doi.org/10.1007/s12532-020-00179-2"><em>OSQP: An Operator Splitting Solver for Quadratic Programs</em></a>, 2020.</li>
+          <li>H. J. Ferreau, H. G. Bock and M. Diehl, <a href="https://doi.org/10.1002/rnc.1251"><em>An Online Active Set Strategy to Overcome the Limitations of Explicit MPC</em></a>, 2008.</li>
+          <li><em>Numerical Examples</em>, §4.3.2–4.3.4, source manuscript for the equilibrium reduction and projection formulation.</li>
+        </ul>
+      </div>
+
+      <nav class="post-nav" id="post-nav" aria-label="More notes"></nav>
+    </article>
+    <footer class="footer" id="footer"></footer>
+  </main>
+
+  <script src="../../content.js"></script>
+  <script src="../notes.js"></script>
+  <script defer src="../mpc.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.querySelector('.post-body'), { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false })"></script>
+</body>
+</html>

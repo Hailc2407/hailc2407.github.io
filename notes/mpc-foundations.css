@@ -1,0 +1,32 @@
+.mpc-foundation .fig-ctrl {
+  grid-template-columns: minmax(0, 10em) minmax(0, 1fr) auto;
+}
+
+.mpc-foundation .fig-btns .fig-btn {
+  min-height: 38px;
+  color: var(--text);
+}
+
+.mpc-foundation [data-math-demo="horizon"] .vi-muted {
+  --line-color: var(--muted);
+}
+
+.mpc-foundation .post-body dl {
+  margin: 1.25em 0;
+}
+
+.mpc-foundation .post-body dt {
+  margin-top: 0.8em;
+  color: var(--text);
+  font-weight: 700;
+}
+
+.mpc-foundation .post-body dd {
+  margin: 0.2em 0 0;
+}
+
+@media (max-width: 400px) {
+  .mpc-foundation .fig-ctrl {
+    grid-template-columns: minmax(0, 8em) minmax(0, 1fr) auto;
+  }
+}

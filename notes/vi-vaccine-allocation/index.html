@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vaccine Allocation Between Two Connected Regions | Notes | Hai Canh LE</title>
+  <meta name="description" content="A two-region vaccine allocation model, its shared-stock game, and the variational inequality for marginal benefits.">
+  <meta name="author" content="Hai Canh LE">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Vaccine Allocation Between Two Connected Regions">
+  <meta property="og:description" content="A two-region vaccine allocation model, its shared-stock game, and the variational inequality for marginal benefits.">
+  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("theme");
+        if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <link rel="stylesheet" href="../notes.css">
+  <link rel="stylesheet" href="../vi.css">
+</head>
+<body class="notes-page vi-note" data-root="../../" data-slug="vi-vaccine-allocation">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="progress" aria-hidden="true"></div>
+
+  <header class="navbar">
+    <div class="navbar-inner">
+      <a class="brand" href="../../">Hai Canh LE</a>
+      <nav class="nav-links" id="nav-links" aria-label="Site"></nav>
+      <div class="nav-tools">
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch theme">
+          <span class="thumb">
+            <svg class="i moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <svg class="i sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v2.2M12 20.3v2.2M4.6 4.6l1.5 1.5M17.9 17.9l1.5 1.5M1.5 12h2.2M20.3 12h2.2M4.6 19.4l1.5-1.5M17.9 6.1l1.5-1.5"/></svg>
+          </span>
+        </button>
+        <button class="menu-btn" id="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links">
+          <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="l1" d="M3 7h18"/><path class="l2" d="M3 12h18"/><path class="l3" d="M3 17h18"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="notes-main" id="main">
+    <article>
+      <p class="crumbs" id="crumbs"><a href="../">Notes</a></p>
+      <h1 class="notes-title" id="post-title">Vaccine Allocation Between Two Connected Regions</h1>
+      <div class="post-meta" id="post-meta"></div>
+
+      <div class="post-body">
+        <p>Two regions share a vaccine stock. Each wants to reduce new infections in its own population, and one region's allocation affects the other through their contact patterns. This note starts from the epidemic model, formulates the allocation as a game with a shared constraint, and derives the variational inequality (VI) that compares reallocations across the two regions.</p>
+        <p class="post-source">Adapted from Example 4.4, <em>Vaccine allocation between two connected regions</em>, in the draft numerical experiments for the single-call viscosity method. The numerical parameters below are synthetic.</p>
+
+        <nav class="vi-outline" aria-label="On this page">
+          <ul>
+            <li><a href="#model">Model and feasible set</a></li>
+            <li><a href="#game">The allocation game</a></li>
+            <li><a href="#vi">The variational inequality</a></li>
+            <li><a href="#example">Numerical example</a></li>
+          </ul>
+        </nav>
+
+        <h2 id="model">From doses to new infections</h2>
+        <p>Normalize each equally sized region's population to one. Let $S_i^-$ and $I_i^-$ be its susceptible and infectious fractions before the campaign. The decision $v_i$ is the fraction of region $i$ vaccinated at the start. With $V$ units of vaccine, measured relative to one region's population, the feasible allocations are</p>
+        $$C=\{(v_1,v_2)\in\mathbb R^2:v_1\ge0,\ v_2\ge0,\ v_1+v_2\le V\}.$$
+        <p>Assume $0&lt;V\le\min(S_1^-,S_2^-)$. Then the stock constraint also ensures $v_i\le S_i^-$. The model assigns vaccine to susceptible people and assumes immediate immunity, so $S_i(0)=S_i^--v_i$ and $I_i(0)=I_i^-$. The subsequent dynamics, for regions $i\ne j$, are</p>
+        $$\begin{aligned}
+        \dot S_i&=-S_i\lambda_i,\\
+        \dot I_i&=S_i\lambda_i-\gamma I_i,\\
+        \lambda_i&=\beta\bigl((1-\rho)I_i+\rho I_j\bigr).
+        \end{aligned}$$
+        <p>Here $\beta$ is the transmission rate, $\gamma$ is the recovery rate, and $\rho\in[0,1/2]$ is the share of contacts with the other region. At $\rho=0$ the trajectories are independent once $v$ is fixed. For $\rho&gt;0$, changing one allocation changes the initial susceptible fraction in that region and can affect both trajectories.</p>
+        <p>Let $S_i(t;v)$ denote the susceptible fraction arising from allocation $v$. Over a fixed horizon $T$, the cost to region $i$ is its cumulative fraction of <strong>new infections after the campaign</strong>.</p>
+        $$A_i(v)=\int_0^T S_i(t;v)\lambda_i(t;v)\,dt=S_i(0;v)-S_i(T;v).$$
+
+        <h2 id="game">A game with a shared stock</h2>
+        <p>Holding $v_j$ fixed, region $i$ solves a one-variable problem.</p>
+        $$\min_{0\le w_i\le V-v_j} A_i(w_i,v_j)\qquad(i\ne j).$$
+        <p>Here $A_i(w_i,v_j)$ denotes the cost with region $i$'s allocation replaced by $w_i$. At a generalized Nash equilibrium, each region solves its own problem given the other region's allocation. The feasible interval depends on the other player's choice because the same stock appears in both problems.</p>
+
+        <figure class="figure wide vi-figure" id="vaccine-feasible">
+          <canvas width="640" height="340" role="img" aria-label="The feasible vaccine allocation triangle, showing a point and the two directions of unilateral choice"></canvas>
+          <label class="fig-ctrl"><span>Stock used</span><input type="range" min="0" max="100" value="75" aria-label="Percentage of stock used"><span class="vi-value" aria-hidden="true"></span></label>
+          <label class="fig-ctrl"><span>Region 1 share</span><input type="range" min="0" max="100" value="55" aria-label="Region 1 share of the allocated doses"><span class="vi-value" aria-hidden="true"></span></label>
+          <p class="fig-status" data-status></p>
+          <figcaption class="fig-caption">A unilateral change follows a horizontal or vertical dashed segment. At full use, neither region can increase its own allocation while the other region's allocation is fixed. Moving along the sloped edge instead transfers doses between regions.</figcaption>
+        </figure>
+
+        <h2 id="vi">From the game to a variational inequality</h2>
+        <p>The operator collects each region's <em>own</em> marginal cost. It is the pseudogradient of the game.</p>
+        $$F(v)=\bigl(F_1(v),F_2(v)\bigr),\qquad F_i(v)=\frac{\partial A_i}{\partial v_i}(v).$$
+        <p>For example, $-F_i(v)$ is the marginal decrease in region $i$'s new infections from an increase in its own allocation. In a centralized problem that minimizes $A_1+A_2$, the corresponding component would also include $\partial A_j/\partial v_i$. This extra derivative measures the effect of the same dose on infections in the other region.</p>
+        <p>The <strong>variational equilibrium</strong> uses a single multiplier for the shared stock. Equivalently, it is the solution of the following VI.</p>
+        $$\boxed{\begin{aligned}
+        &\text{Find }v^\star\in C\text{ such that}\\
+        &\langle F(v^\star),w-v^\star\rangle\ge0\quad\text{for all }w\in C.
+        \end{aligned}}$$
+        <p>To see the common multiplier, write the condition as $-F(v^\star)\in N_C(v^\star)$. The active normals of the triangle give</p>
+        $$\begin{aligned}
+        F_i(v^\star)+\mu-\nu_i&=0,\qquad i=1,2,\\
+        \mu,\nu_i&\ge0,\\
+        \nu_i v_i^\star&=0,\\
+        \mu(V-v_1^\star-v_2^\star)&=0 .
+        \end{aligned}$$
+        <p>The same $\mu$ enters both equations because both regions draw doses from one stock. When both allocations are positive, $\nu_1=\nu_2=0$ and the two own-region marginal benefits are equal to $\mu$.</p>
+        <p>Existence of a VI solution follows from continuity of $F$ on the compact convex set $C$. The epidemic equations have bounded nonnegative trajectories for feasible allocations and smooth dependence on the initial state on $[0,T]$. Thus the derivatives defining $F$ exist and vary continuously.</p>
+
+        <h3>Why a generalized Nash equilibrium can leave the split undetermined</h3>
+        <p>Suppose $F_i(v)&lt;0$ for both regions throughout $C$. Then increasing its own allocation lowers a region's cost, so its best response is to use as much of the remaining stock as feasible. Every full-stock split is therefore a generalized Nash equilibrium. Every VI solution also uses the full stock. If there were slack, a feasible increase in one allocation would give a negative VI inner product. This reasoning uses the signs of the derivatives and applies even when the individual costs lack convexity.</p>
+        <p>On the full-stock edge write $v=(s,V-s)$. For another full-stock split $(t,V-t)$ the VI inner product is $g(s)(t-s)$, where</p>
+        $$g(s)=F_1(s,V-s)-F_2(s,V-s).$$
+        <p>Under the negativity assumption it suffices to test points on this edge. From any feasible $w$ with unused stock, increase one coordinate to reach an edge point $\bar w$. The inner product at $\bar w$ is at most the one at $w$, because the extra dot-product term uses a negative component of $F$. Thus the two-dimensional VI reduces to</p>
+        $$g(s^\star)(t-s^\star)\ge0\quad\text{for all }t\in[0,V].$$
+        <ul>
+          <li>An interior split satisfies $g(s^\star)=0$.</li>
+          <li>The endpoint $s^\star=0$ satisfies the scalar VI when $g(0)\ge0$.</li>
+          <li>The endpoint $s^\star=V$ satisfies it when $g(V)\le0$.</li>
+        </ul>
+
+        <h2 id="example">A numerical split</h2>
+        <p>The example takes equal pre-campaign susceptible fractions and different initial infectious fractions.</p>
+        $$\begin{aligned}
+        S^-&=(0.70,0.70),&amp; I^-&=(0.020,0.005),\\
+        \beta&=0.30,&amp; \gamma&=0.10,\\
+        V&=0.20,&amp; \rho&=0.25,\qquad T=60.
+        \end{aligned}$$
+        <p>Along the full-stock edge, the two marginal-benefit curves meet numerically at $v^\star\approx(0.107054,0.092946)$. This gives about $53.5\%$ of the available doses to region 1. Both displayed benefits there are approximately $1.26728$. The equality of the two components of $F$, with their common value negative, is also a direct check of the VI at an exact crossing. For any $w\in C$, the inner product then equals $\mu(V-w_1-w_2)\ge0$.</p>
+
+        <figure class="figure wide vi-figure" id="vaccine-marginals">
+          <canvas width="640" height="340" role="img" aria-label="The two own-region marginal-benefit curves along the full-stock edge and their crossing"></canvas>
+          <label class="fig-ctrl"><span>Region 1 share</span><input type="range" min="0" max="100" step="0.01" value="50" aria-label="Region 1 share of the entire stock"><span class="vi-value" aria-hidden="true"></span></label>
+          <ul class="vi-legend" aria-label="Curve legend">
+            <li class="vi-coral">Region 1: −F₁</li>
+            <li class="vi-gold">Region 2: −F₂</li>
+          </ul>
+          <p class="fig-status" data-status></p>
+          <figcaption class="fig-caption">Move the split along $v_1+v_2=V$. The crossing marks equal own-region marginal benefits. Away from it, the VI comparison points toward transferring doses to the region whose marginal benefit is larger.</figcaption>
+        </figure>
+        <p>The draft reports a single observed crossing and negative own marginal costs on a finite grid. The signs and uniqueness over the whole triangle would require bounds between sample points. The displayed split is a numerical result for this model.</p>
+
+        <details class="vi-proof">
+          <summary>How to evaluate the operator</summary>
+          <p>Set $z=(S_1,S_2,I_1,I_2)$ and call the right-hand side $G(z)$. For each dose coordinate $v_j$, integrate the sensitivity $p_j(t)=\partial z(t;v)/\partial v_j$ alongside $z$.</p>
+          $$\dot p_j=DG(z)p_j,\qquad p_j(0)=-e_j\quad(j=1,2).$$
+          <p>The initial sensitivity is $-e_j$ because the campaign changes only the corresponding susceptible fraction. Differentiating $A_i(v)=S_i(0;v)-S_i(T;v)$ yields</p>
+          $$F_i(v)=-1-[p_i(T)]_i.$$
+          <p>The figure integrates the state and both sensitivities with classical fourth-order Runge–Kutta at step $T/600$.</p>
+        </details>
+
+        <h2>References</h2>
+        <ul class="refs">
+          <li>F. Facchinei, A. Fischer and V. Piccialli, <a href="https://doi.org/10.1016/j.orl.2006.03.004"><em>On Generalized Nash Games and Variational Inequalities</em></a>, 2007.</li>
+          <li>M. J. Keeling and A. Shattock, <a href="https://doi.org/10.1016/j.epidem.2012.03.001"><em>Optimal but Unequitable Prophylactic Distribution of Vaccine</em></a>, 2012.</li>
+        </ul>
+      </div>
+
+      <nav class="post-nav" id="post-nav" aria-label="More notes"></nav>
+    </article>
+    <footer class="footer" id="footer"></footer>
+  </main>
+
+  <script src="../../content.js"></script>
+  <script src="../notes.js"></script>
+  <script defer src="../note-plots.js"></script>
+  <script defer src="../vi-vaccine-allocation.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.querySelector('.post-body'), { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false })"></script>
+</body>
+</html>

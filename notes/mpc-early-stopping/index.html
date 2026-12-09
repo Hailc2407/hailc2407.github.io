@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>When Can an MPC Solver Stop? | Notes | Hai Canh LE</title>
+  <meta name="description" content="Feasibility, objective accuracy, and a certified interval for the first input.">
+  <meta name="author" content="Hai Canh LE">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="When Can an MPC Solver Stop?">
+  <meta property="og:description" content="Feasibility, objective accuracy, and a certified interval for the first input.">
+  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("theme");
+        if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <link rel="stylesheet" href="../notes.css">
+  <link rel="stylesheet" href="../vi.css">
+  <link rel="stylesheet" href="../mpc-foundations.css">
+</head>
+<body class="notes-page vi-note mpc-foundation" data-root="../../" data-slug="mpc-early-stopping">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="progress" aria-hidden="true"></div>
+
+  <header class="navbar">
+    <div class="navbar-inner">
+      <a class="brand" href="../../">Hai Canh LE</a>
+      <nav class="nav-links" id="nav-links" aria-label="Site"></nav>
+      <div class="nav-tools">
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch theme">
+          <span class="thumb">
+            <svg class="i moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <svg class="i sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v2.2M12 20.3v2.2M4.6 4.6l1.5 1.5M17.9 17.9l1.5 1.5M1.5 12h2.2M20.3 12h2.2M4.6 19.4l1.5-1.5M17.9 6.1l1.5-1.5"/></svg>
+          </span>
+        </button>
+        <button class="menu-btn" id="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links">
+          <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="l1" d="M3 7h18"/><path class="l2" d="M3 12h18"/><path class="l3" d="M3 17h18"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="notes-main" id="main">
+    <article>
+      <p class="crumbs" id="crumbs"><a href="../">Notes</a></p>
+      <h1 class="notes-title" id="post-title">When Can an MPC Solver Stop?</h1>
+      <div class="post-meta" id="post-meta"></div>
+
+      <div class="post-body">
+        <p>An online MPC solver has one sampling interval to produce an input. The full predicted sequence matters to the optimization, while the plant receives only its first move. This makes several stopping tests possible. Each test answers a different mathematical question.</p>
+
+        <h2>What must the returned plan satisfy?</h2>
+        <dl>
+          <dt>Feasibility</dt>
+          <dd>Does the candidate obey the dynamics and all input, state and terminal constraints in the horizon problem? For an input-only condensed QP, feasibility is equivalent to lying in the input box.</dd>
+          <dt>Objective accuracy</dt>
+          <dd>How much larger can the candidate cost be than the optimal cost? If $U$ is feasible and $d$ is a valid lower bound on the optimum, then $0\le f(U)-f^\star\le f(U)-d$. A dual-feasible point provides one way to obtain $d$ by weak duality.</dd>
+          <dt>First-move accuracy</dt>
+          <dd>How far can the input about to be applied lie from the optimal first move? If $E_0$ selects the first input block, the quantity of interest is $\|E_0U-E_0U^\star\|$.</dd>
+        </dl>
+
+        <h2>From a cost bound to an interval for $u_0^\star$</h2>
+        <p>Suppose $f$ is $\mu$-strongly convex and $U,U^\star\in C$. Strong convexity at $U^\star$, together with its VI condition, gives</p>
+        $$\tfrac{\mu}{2}\|U-U^\star\|^2\le f(U)-f^\star\le f(U)-d.$$
+        <p>Thus $U^\star$ lies in the intersection of $C$ and the ball centered at $U$ with radius $R=\sqrt{2(f(U)-d)/\mu}$. Selecting the first block gives $\|E_0U-E_0U^\star\|\le R$ in the Euclidean norm. For a scalar first move with bounds $[\ell_0,h_0]$, intersect $[U_0-R,U_0+R]$ with that interval. The distance from $U_0$ to the farther endpoint gives a valid error bound. The shorter side of the interval can give a tighter one-sided bound near an input limit.</p>
+
+        <h2>A lower bound from a linear minimization</h2>
+        <p>Convexity places the graph of $f$ above its tangent plane at $U$. On a compact box $C$, let $S$ minimize $V\mapsto\langle\nabla f(U),V\rangle$ over $C$. Choose the lower bound in each coordinate with a positive gradient and the upper bound where the gradient is negative. A zero-gradient coordinate contributes zero. Then</p>
+        $$\begin{aligned}
+          d&=f(U)+\langle\nabla f(U),S-U\rangle\le f^\star,\\
+          G(U)&=\langle\nabla f(U),U-S\rangle\ge f(U)-f^\star .
+        \end{aligned}$$
+        <p>The computable quantity $G(U)$ is the Frank–Wolfe gap. The illustration uses it only to bound the cost error. The iterates themselves come from projected gradient descent.</p>
+
+        <figure class="figure wide vi-figure" data-math-demo="stopping">
+          <canvas width="640" height="340" role="img" aria-label="A certified ball around the QP iterate and its intersection with the first-input interval"></canvas>
+          <ul class="vi-legend" aria-label="Solution bound legend">
+            <li class="vi-coral">Current iterate</li><li class="vi-gold">Feasible box and reference optimum</li><li class="vi-blue">Ball and first-input interval</li>
+          </ul>
+          <label class="fig-ctrl"><span>Initial state <i>x</i></span><input type="range" min="-3.5" max="3.5" step="0.05" value="2.15"><span class="vi-value" aria-hidden="true"></span></label>
+          <label class="fig-ctrl"><span>Solver iterations</span><input type="range" min="0" max="12" step="1" value="3" data-digits="0"><span class="vi-value" aria-hidden="true"></span></label>
+          <label class="fig-ctrl"><span>Input tolerance <i>ε</i></span><input type="range" min="0.01" max="0.5" step="0.01" value="0.08"><span class="vi-value" aria-hidden="true"></span></label>
+          <p class="fig-status" data-status role="status"></p>
+          <figcaption class="fig-caption">This is the same two-step QP, with the smallest eigenvalue of $H$ as $\mu$. The solver starts at zero and uses step size $0.4$. The ball can extend beyond the plot at early iterations. The segment below the box bounds the first input. The figure evaluates the bound in floating-point arithmetic and rounds the displayed endpoints outward.</figcaption>
+        </figure>
+
+        <h2>From a first-move bound to the closed loop</h2>
+        <p>For $x^+=Ax+Bu$ and the same current state, an input error of at most $\epsilon$ changes the one-step state by at most $\|B\|\epsilon$ in the induced Euclidean norm. To extend that estimate to state-constraint satisfaction or closed-loop stability, one needs an argument across samples.</p>
+        <p>One standard nominal approach uses the shifted previous plan and an admissible terminal control as a feasible candidate. A terminal decrease condition makes its cost at the new state at most the previously accepted plan's cost minus the stage cost just incurred. If the online solver returns a feasible plan with cost at most that shifted candidate's cost, the accepted plan cost satisfies the same descent inequality. A stability proof also uses the relevant positivity and feasibility conditions. With disturbances, the shift argument needs conditions that account for model mismatch.</p>
+        <p>A projected-gradient solver can also report a natural residual. <!-- The <a href="../vi-residual-error-bounds/">companion note on residuals</a> gives a separate route from that diagnostic to a distance bound. --> The <a href="../mpc-energy-community/">energy-community notes</a> explore receding-horizon planning with several interacting decision makers.</p>
+
+        <h2>References</h2>
+        <ul class="refs">
+          <li>J. B. Rawlings, D. Q. Mayne and M. M. Diehl, <a href="https://sites.engineering.ucsb.edu/~jbraw/mpc/"><em>Model Predictive Control</em></a>, 2nd ed.</li>
+          <li>P. O. M. Scokaert, D. Q. Mayne and J. B. Rawlings, <a href="https://doi.org/10.1109/9.751369"><em>Suboptimal Model Predictive Control (Feasibility Implies Stability)</em></a>, 1999.</li>
+          <li>S. Boyd and L. Vandenberghe, <a href="https://web.stanford.edu/~boyd/cvxbook/"><em>Convex Optimization</em></a>, 2004, Chapter 5.</li>
+          <li>M. Jaggi, <a href="https://proceedings.mlr.press/v28/jaggi13.html"><em>Revisiting Frank-Wolfe</em></a>, 2013, Section 2.</li>
+        </ul>
+      </div>
+
+      <nav class="post-nav" id="post-nav" aria-label="More notes"></nav>
+    </article>
+    <footer class="footer" id="footer"></footer>
+  </main>
+
+  <script src="../../content.js"></script>
+  <script src="../notes.js"></script>
+  <script defer src="../note-plots.js"></script>
+  <script defer src="../mpc-foundations.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.querySelector('.post-body'), { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false })"></script>
+</body>
+</html>

@@ -29,45 +29,88 @@
 
   const seriesOf = (id) => N.series.find((s) => s.id === id) || { title: id };
   const inSeries = (id) => N.posts.filter((p) => p.series === id).sort((a, b) => a.part - b.part);
+  const seriesUrl = (id) => `${root}notes/#${id}`;
   const url = (p) => `${root}notes/${p.slug}/`;
 
   /* ---------- List page ---------- */
   const listEl = $("#notes-list");
   if (listEl) {
-    if ($("#notes-intro")) $("#notes-intro").innerHTML = N.intro || "";
+    const topics = $("#notes-topics");
     const withPosts = N.series.filter((s) => inSeries(s.id).length);
-    listEl.innerHTML = withPosts.length ? withPosts.map((s) => `
-        <section class="series" id="${s.id}">
-          <div class="series-head"><h2>${s.title}</h2></div>
-          ${s.desc ? `<p class="series-desc">${s.desc}</p>` : ""}
-          ${inSeries(s.id).map((p) => `
-          <a class="note-card" href="${url(p)}">
-            <span class="note-part">Part ${p.part}</span>
-            <div>
-              <h3>${p.title}</h3>
-              ${p.summary ? `<p>${p.summary}</p>` : ""}
-              <span class="note-meta">${p.date || ""}</span>
-            </div>
-          </a>`).join("")}
-        </section>`).join("")
-      : `<p class="note-soon">No notes yet.</p>`;
+    const renderPosts = (posts, heading) => `
+      <ol class="note-list" role="list">
+        ${posts.map((p) => `
+          <li>
+            <a class="note-card" href="${url(p)}">
+              <span class="note-part">Part ${p.part}</span>
+              <div>
+                <${heading}>${p.title}</${heading}>
+                ${p.summary ? `<p>${p.summary}</p>` : ""}
+              </div>
+            </a>
+          </li>`).join("")}
+      </ol>`;
+
+    if (withPosts.length) {
+      topics.innerHTML = withPosts.map((s) =>
+        `<a href="#${s.id}">${s.label || s.title}</a>`).join("");
+      listEl.innerHTML = withPosts.map((s) => {
+        const posts = inSeries(s.id);
+        const groups = (s.groups || []).map((group) => ({
+          title: group.title,
+          posts: posts.filter((p) => p.group === group.id),
+        })).filter((group) => group.posts.length);
+        const ungrouped = posts.filter((p) => !s.groups?.some((group) => group.id === p.group));
+        return `
+          <section class="series" id="${s.id}" aria-labelledby="series-title-${s.id}" hidden>
+            <h2 class="series-title" id="series-title-${s.id}">${s.title}</h2>
+            ${s.desc ? `<p class="series-desc">${s.desc}</p>` : ""}
+            ${groups.length ? `
+              <div class="series-groups">
+                ${groups.map((group) => `
+                  <section class="series-group">
+                    <h3>${group.title}</h3>
+                    ${renderPosts(group.posts, "h4")}
+                  </section>`).join("")}
+              </div>` : ""}
+            ${ungrouped.length ? renderPosts(ungrouped, "h3") : ""}
+          </section>`;
+      }).join("");
+
+      const showTopic = () => {
+        const topic = withPosts.find((s) => location.hash === `#${s.id}`) || withPosts[0];
+        for (const [index, series] of withPosts.entries()) {
+          const selected = series === topic;
+          document.getElementById(series.id).hidden = !selected;
+          topics.children[index].setAttribute("aria-current", String(selected));
+        }
+      };
+      topics.hidden = false;
+      showTopic();
+      window.addEventListener("hashchange", () => {
+        if (location.hash !== "#main") showTopic();
+      });
+    } else {
+      listEl.innerHTML = `<p class="note-soon">No notes yet.</p>`;
+    }
   }
 
   /* ---------- Post page ---------- */
   const post = N.posts.find((p) => p.slug === slug);
   if (post) {
     const s = seriesOf(post.series);
-    const siblings = inSeries(post.series);
+    const group = s.groups?.find((item) => item.id === post.group);
+    const siblings = inSeries(post.series).filter((p) => p.group === post.group);
     const i = siblings.indexOf(post);
     const prev = siblings[i - 1];
     const next = siblings[i + 1];
     document.title = `${post.title} | Notes | ${S.profile.name}`;
-    if ($("#crumbs")) $("#crumbs").innerHTML = `<a href="${root}notes/">Notes</a> / <a href="${root}notes/#${s.id}">${s.title}</a>`;
+    if ($("#crumbs")) $("#crumbs").innerHTML = `<a href="${root}notes/">Notes</a> / <a href="${seriesUrl(s.id)}">${s.title}</a>`;
     if ($("#post-title")) $("#post-title").innerHTML = post.title;
     if ($("#post-meta")) $("#post-meta").innerHTML =
-      `<span class="series-tag">${s.title} · Part ${post.part}</span>${post.date ? `<span>${post.date}</span>` : ""}`;
+      `<span class="series-tag">${group ? `${group.title} · ` : ""}Part ${post.part}</span>`;
     if ($("#post-nav")) $("#post-nav").innerHTML =
-      (prev ? `<a class="prev" href="${url(prev)}"><small>← Part ${prev.part}</small>${prev.title}</a>` : `<a class="prev" href="${root}notes/"><small>←</small>All notes</a>`) +
+      (prev ? `<a class="prev" href="${url(prev)}"><small>← Part ${prev.part}</small>${prev.title}</a>` : `<a class="prev" href="${seriesUrl(s.id)}"><small>← Topic</small>${s.title}</a>`) +
       (next ? `<a class="next" href="${url(next)}"><small>Part ${next.part} →</small>${next.title}</a>` : "");
   }
 
