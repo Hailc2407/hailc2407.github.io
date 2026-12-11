@@ -77,29 +77,28 @@
           <li>Apply $u_k=u_{0|k}^\star$ for one sampling interval.</li>
           <li>Use the new measured or estimated state $x_{k+1}$ to initialize the next horizon.</li>
         </ol>
-        <p>The policy $\kappa_N(x)=u_{0|k}^\star$ depends on the state used in the solve. A disturbance can move the plant away from its previous prediction, and the next problem starts at that new state. The previous plan can also provide a warm start by shifting its remaining inputs and supplying a terminal move.</p>
+        <p>This defines a feedback law $\kappa_N(x_k)=u_{0|k}^\star$: the applied input is a function of the state used in the solve. A disturbance can move the plant away from its previous prediction, and the next problem starts at that new state. The previous plan can also provide a warm start by shifting its remaining inputs and supplying a terminal move.</p>
 
         <h2>Watch the horizon move</h2>
-        <p>The plant below is $x_{k+1}=x_k+u_k+d_k$. The prediction assumes $d_k=0$, uses only the input bounds $|u_{j|k}|\le b$ and minimizes</p>
+        <p>The plant below is $x_{k+1}=x_k+u_k+d_k$. The prediction model assumes $d_k=0$, uses only the input bounds $|u_{j|k}|\le b$ and minimizes</p>
         $$J=\tfrac12\sum_{j=0}^{N-1}\big(x_{j+1|k}^2+u_{j|k}^2\big).$$
-        <p>Each step of the simulation recomputes the plan by minimizing the same strictly convex quadratic over the selected input interval. The initial state is $2.4$. A disturbance acts only in the transition from sample $3$ to sample $4$.</p>
+        <p>At every sample the controller solves this problem again from the measured state. The initial state is $x_0=2.4$. A disturbance $d_3$ acts only in the transition from sample $3$ to sample $4$, so the model does not see it coming.</p>
 
-        <figure class="figure wide vi-figure" data-math-demo="horizon">
-          <canvas width="640" height="340" role="img" aria-label="State history, previous forecast and current horizon prediction as functions of time"></canvas>
-          <ul class="vi-legend" aria-label="Trajectory legend">
-            <li class="vi-coral">Measured state</li><li class="vi-gold">Current prediction</li><li class="vi-muted">Previous forecast</li>
-          </ul>
-          <label class="fig-ctrl"><span>Horizon <i>N</i></span><input type="range" min="1" max="8" step="1" value="4" data-digits="0"><span class="vi-value" aria-hidden="true"></span></label>
-          <label class="fig-ctrl"><span>Input limit <i>b</i></span><input type="range" min="0.2" max="1.5" step="0.05" value="0.8"><span class="vi-value" aria-hidden="true"></span></label>
-          <label class="fig-ctrl"><span>Disturbance <i>d</i><sub>3</sub></span><input type="range" min="0" max="1.5" step="0.05" value="0.9"><span class="vi-value" aria-hidden="true"></span></label>
-          <label class="fig-ctrl"><span>Current sample <i>k</i></span><input type="range" min="0" max="10" step="1" value="4" data-digits="0"><span class="vi-value" aria-hidden="true"></span></label>
-          <div class="fig-btns">
-            <button type="button" class="fig-btn" data-step-delta="-1">Previous sample</button>
-            <button type="button" class="fig-btn" data-step-delta="1">Next sample</button>
-            <button type="button" class="fig-btn" data-step-delta="reset">First sample</button>
+        <figure class="figure mpc-fig" data-mpc-fig="horizon" style="--ar: 16 / 11; --ar-m: 4 / 5">
+          <canvas role="img" aria-label="Top: measured state and predicted state against the sample index. Bottom: applied inputs and planned inputs with the bounds plus and minus b. A shaded band marks the current prediction horizon."></canvas>
+          <div class="mpc-ctrls">
+            <label class="fig-ctrl"><span>Horizon <i>N</i></span><input type="range" name="N" min="1" max="8" step="1" value="4" data-digits="0"><output></output></label>
+            <label class="fig-ctrl"><span>Input bound <i>b</i></span><input type="range" name="b" min="0.2" max="1.5" step="0.05" value="0.8"><output></output></label>
+            <label class="fig-ctrl"><span>Disturbance <i>d</i><sub>3</sub></span><input type="range" name="d" min="0" max="1.5" step="0.05" value="0.9"><output></output></label>
+            <label class="fig-ctrl"><span>Sample <i>k</i></span><input type="range" name="k" min="0" max="10" step="1" value="4" data-digits="0"><output></output></label>
           </div>
-          <p class="fig-status" data-status role="status"></p>
-          <figcaption class="fig-caption">At sample $4$, the grey forecast shows where the model expected the plant to be before the disturbance. The violet forecast starts at the new measured state. Set $d_3=0$ to see the measured state agree with the old one-step prediction.</figcaption>
+          <div class="fig-btns">
+            <button type="button" class="fig-btn" data-act="play">Play</button>
+            <button type="button" class="fig-btn" data-act="step">Next sample</button>
+            <button type="button" class="fig-btn" data-act="reset">Reset</button>
+          </div>
+          <p class="fig-status" role="status"></p>
+          <figcaption class="fig-caption">The shaded band is the horizon of the problem solved at sample $k$. Top: measured states (mint), the current prediction (violet, dashed) and the prediction made one sample earlier (grey, dotted). Bottom: applied inputs (mint) and the planned inputs (violet); the thick violet segment is the move applied next. Each plan is computed by cyclic coordinate minimization of the condensed QP to a tolerance of $10^{-12}$. With $b=0.8$ the first two moves sit at the bound. At $k=4$ the arrow shows the gap between the forecast for $x_4$ and the measured value, which is exactly $d_3$.</figcaption>
         </figure>
 
         <h2>Feasibility at the next sample</h2>
@@ -108,8 +107,8 @@
 
         <h2>References</h2>
         <ul class="refs">
-          <li>J. B. Rawlings, D. Q. Mayne and M. M. Diehl, <a href="https://sites.engineering.ucsb.edu/~jbraw/mpc/"><em>Model Predictive Control</em></a>, 2nd ed., Chapters 1–2.</li>
-          <li>D. Q. Mayne, J. B. Rawlings, C. V. Rao and P. O. M. Scokaert, <a href="https://doi.org/10.1016/S0005-1098(99)00214-9"><em>Constrained Model Predictive Control: Stability and Optimality</em></a>, 2000.</li>
+          <li>J. B. Rawlings, D. Q. Mayne and M. M. Diehl, <a href="https://sites.engineering.ucsb.edu/~jbraw/mpc/"><em>Model Predictive Control: Theory, Computation, and Design</em></a>, 2nd ed., Nob Hill, 2017, Chapters 1–2.</li>
+          <li>D. Q. Mayne, J. B. Rawlings, C. V. Rao and P. O. M. Scokaert, <a href="https://doi.org/10.1016/S0005-1098(99)00214-9"><em>Constrained Model Predictive Control: Stability and Optimality</em></a>, Automatica 36(6), 2000.</li>
         </ul>
       </div>
 
@@ -120,7 +119,6 @@
 
   <script src="../../content.js"></script>
   <script src="../notes.js"></script>
-  <script defer src="../note-plots.js"></script>
   <script defer src="../mpc-foundations.js"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"

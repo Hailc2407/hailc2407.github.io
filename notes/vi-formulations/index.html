@@ -77,10 +77,10 @@
         <p>To obtain this formulation from a given $F$, one needs a convex potential $f$ with $F=\nabla f$. On an open convex subset of $\mathbb R^n$, a continuously differentiable $F$ is the gradient of a convex potential exactly when its Jacobian is symmetric positive semidefinite everywhere. The rotation in Part 1 is monotone and has a skew-symmetric Jacobian.</p>
 
         <figure class="figure wide vi-figure" data-vi="optimization">
-          <canvas width="640" height="340" role="img" aria-label="Level curves of a squared-distance objective meet the boundary of a feasible half-plane"></canvas>
-          <label class="fig-ctrl"><span>Objective center <i>b</i><sub>1</sub></span><input type="range" min="-1.45" max="1.45" step="0.05" value="1.1" aria-label="First coordinate of the objective center"><span class="vi-value" aria-hidden="true"></span></label>
-          <p class="fig-status" data-status></p>
-          <figcaption class="fig-caption">Minimize $f(x)=\tfrac12\|x-b\|^2$ over $x_1\le0$. Move $b$ across the boundary. The optimum is $b$ in the feasible half-plane and moves to the boundary when $b_1&gt;0$. The arrow shows $\nabla f(x^\star)$.</figcaption>
+          <canvas width="640" height="360" role="img" aria-label="Level circles of a squared-distance objective and the feasible half-plane x1 at most 0. When the center lies outside, the minimizer sits on the boundary and the negative gradient points outward."></canvas>
+          <label class="fig-ctrl"><span>Center <i>c</i><sub>1</sub></span><input type="range" data-key="c1" min="-1.4" max="1.4" step="0.05" value="1.1" aria-label="First coordinate of the objective center"><span class="vi-value" aria-hidden="true"></span></label>
+          <p class="fig-status" data-status aria-live="polite"></p>
+          <figcaption class="fig-caption">Minimize $f(x)=\tfrac12\|x-c\|^2$ over $C=\{x:x_1\le0\}$ with $c=(c_1,0.4)$, so $\nabla f(x)=x-c$. For $c_1\le0$ the minimizer is $c$ and $\nabla f(x^\star)=0$. For $c_1&gt;0$ it is $x^\star=(0,0.4)$: the level circle through $x^\star$ touches the boundary, and the blue arrow $-\nabla f(x^\star)=(c_1,0)$ is an outward normal, that is, $-\nabla f(x^\star)\in N_C(x^\star)$.</figcaption>
         </figure>
 
         <h2 id="fixed-points">Fixed points and the natural residual</h2>
@@ -88,14 +88,14 @@
         $$x^\star\in\operatorname{SOL}(C,F)
           \iff x^\star=T_\lambda(x^\star)
           \iff r_\lambda(x^\star)=0,\qquad r_\lambda=I-T_\lambda.$$
-        <p>The norm $\|r_\lambda(x)\|$ is a natural stopping diagnostic. Use a common $\lambda$ when comparing residuals. A distance estimate additionally requires an error bound such as $\operatorname{dist}(x,\operatorname{SOL}(C,F))\le \kappa\|r_\lambda(x)\|$. For example, $F(x)=x^3$ on $\mathbb R$ has $\|r_\lambda(x)\|=\lambda|x|^3$ and distance $|x|$ to its unique solution. Their ratio grows without bound near zero. <!-- The <a href="../vi-residual-error-bounds/">note on residuals</a> derives conditions that give a distance bound. --></p>
+        <p>The norm $\|r_\lambda(x)\|$ is a natural stopping diagnostic. Use a common $\lambda$ when comparing residuals. A distance estimate additionally requires an error bound such as $\operatorname{dist}(x,\operatorname{SOL}(C,F))\le \kappa\|r_\lambda(x)\|$. For example, $F(x)=x^3$ on $\mathbb R$ has $\|r_\lambda(x)\|=\lambda|x|^3$ and distance $|x|$ to its unique solution. Their ratio grows without bound near zero. The <a href="../vi-residual-error-bounds/">note on residuals</a> derives conditions that give a distance bound.</p>
 
         <figure class="figure wide vi-figure" data-vi="fixed-point">
-          <canvas width="640" height="340" role="img" aria-label="Graph of a projected map and the diagonal, with their vertical separation at a test point"></canvas>
-          <label class="fig-ctrl"><span>Test point <i>x</i></span><input type="range" min="0" max="1" step="0.01" value="0.1" aria-label="Test point for the fixed-point map"><span class="vi-value" aria-hidden="true"></span></label>
-          <label class="fig-ctrl"><span>Step size <i>λ</i></span><input type="range" min="0.2" max="1.5" step="0.05" value="1.2" aria-label="Step size for the fixed-point map"><span class="vi-value" aria-hidden="true"></span></label>
-          <p class="fig-status" data-status></p>
-          <figcaption class="fig-caption">For $C=[0,1]$ and $F(x)=2(x-0.4)$, the violet curve is $T_\lambda(x)$ and the dotted line is the raw step $x-\lambda F(x)$. Increase $\lambda$ to see the projection create flat segments at the bounds. The violet curve always meets the diagonal at $x^\star=0.4$. The vertical green segment measures $|r_\lambda(x)|$.</figcaption>
+          <canvas width="640" height="380" role="img" aria-label="Graph of the projected map on the interval from 0 to 1, the raw forward step and the diagonal, with the residual drawn as a vertical segment at a test point."></canvas>
+          <label class="fig-ctrl"><span>Test point <i>x</i></span><input type="range" data-key="x" min="0" max="1" step="0.01" value="0.1" aria-label="Test point for the fixed-point map"><span class="vi-value" aria-hidden="true"></span></label>
+          <label class="fig-ctrl"><span>Step size <i>λ</i></span><input type="range" data-key="step" min="0.2" max="1.5" step="0.05" value="1.2" aria-label="Step size of the fixed-point map"><span class="vi-value" aria-hidden="true"></span></label>
+          <p class="fig-status" data-status aria-live="polite"></p>
+          <figcaption class="fig-caption">$C=[0,1]$ and $F(x)=2(x-0.4)$, so $x^\star=0.4$. The dashed blue line is the forward step $x-\lambda F(x)$, and the violet curve is $T_\lambda(x)$, its clipping to $[0,1]$ (the shaded square is $C\times C$). The green segment between the diagonal and $T_\lambda$ is $r_\lambda(x)$. For every $\lambda$ the violet curve crosses the diagonal only at $x^\star$. Since $x\in C$ and $P_C$ is nonexpansive, $|r_\lambda(x)|\le\lambda|F(x)|$, with equality where no clipping occurs.</figcaption>
         </figure>
 
         <h2 id="nash">Nash equilibrium</h2>
@@ -104,10 +104,12 @@
         <p>Apply the convex minimization condition to each player and sum to obtain the VI on $C$. To recover a player's condition from the VI, vary only that player's coordinate. The product structure makes every combination of feasible strategies available.</p>
 
         <figure class="figure wide vi-figure" data-vi="nash">
-          <canvas width="640" height="340" role="img" aria-label="Best-response curves for two players and their intersection at Nash equilibrium"></canvas>
-          <label class="fig-ctrl"><span>Player 1 offset <i>a</i></span><input type="range" min="0" max="1" step="0.01" value="0.2" aria-label="Offset in the first best-response function"><span class="vi-value" aria-hidden="true"></span></label>
-          <p class="fig-status" data-status></p>
-          <figcaption class="fig-caption">The two costs on $[0,1]^2$ are $\tfrac12(x_1-a-0.4x_2)^2$ and $\tfrac12(x_2-0.2-0.5x_1)^2$. The response curves $x_1=a+0.4x_2$ and $x_2=0.2+0.5x_1$ are clipped to the strategy bounds in the responding coordinate. Their intersection satisfies both unilateral optimality conditions.</figcaption>
+          <canvas width="640" height="420" role="img" aria-label="Best-response lines of two players on the unit square, their intersection at the Nash equilibrium, and a path of alternating best responses converging to it."></canvas>
+          <label class="fig-ctrl"><span>Offset <i>a</i></span><input type="range" data-key="a" min="0" max="1" step="0.01" value="0.2" aria-label="Offset in the cost of player 1"><span class="vi-value" aria-hidden="true"></span></label>
+          <label class="fig-ctrl"><span>Best responses</span><input type="range" data-key="steps" min="0" max="8" step="1" value="8" aria-label="Number of alternating best responses"><span class="vi-value" aria-hidden="true"></span></label>
+          <div class="fig-btns"><button class="fig-btn" type="button" data-action="play">Play</button><button class="fig-btn" type="button" data-action="reset">Reset</button></div>
+          <p class="fig-status" data-status aria-live="polite"></p>
+          <figcaption class="fig-caption">The costs on $[0,1]^2$ are $J_1=\tfrac12(x_1-a-0.4x_2)^2$ and $J_2=\tfrac12(x_2-0.2-0.5x_1)^2$. The green line is player 1's best response $x_1=\min\{1,a+0.4x_2\}$ and the blue line is player 2's, $x_2=0.2+0.5x_1$. Their intersection is the Nash equilibrium. The arrows start at $(0.95,0.95)$ and let the players respond in turn, player 1 horizontally and player 2 vertically. The path converges because the two response slopes multiply to $0.2&lt;1$.</figcaption>
         </figure>
         <p>If all players instead share a convex constraint set $K$, player $i$ may choose $y_i$ only when $(y_i,x_{-i})\in K$. A solution of $\operatorname{VI}(K,F)$ is a <strong>variational equilibrium</strong>. Testing it with a unilateral deviation gives the corresponding generalized Nash condition. The VI also tests joint deviations. For instance, on $K=\{x\ge0:x_1+x_2\le1\}$ with costs $J_i(x)=-a_i x_i$ and $a_1&gt;a_2&gt;0$, every pair with $x_1+x_2=1$ is a generalized Nash equilibrium. The VI has the unique solution $(1,0)$ because it minimizes $-a_1x_1-a_2x_2$ over $K$.</p>
         <p>The same distinction arises when <a href="../vi-vaccine-allocation/">two regions allocate a shared vaccine stock</a>. There the individual costs come from simulated trajectories, and the VI compares the marginal effects of moving doses between regions.</p>
@@ -118,11 +120,11 @@
         <p>For $\mathcal L(u,v)=-uv$ on $\mathbb R^2$, this is exactly the rotation from Part 1. Its level sets are the hyperbolas $uv=\text{constant}$ and its two axes form the zero level set. The origin is the saddle. The trajectory figure in the next note shows what happens when a method follows the rotated field near that saddle.</p>
 
         <figure class="figure wide vi-figure" data-vi="saddle">
-          <canvas width="640" height="340" role="img" aria-label="Hyperbolic level curves of the bilinear saddle objective, with opposing block optimization directions"></canvas>
-          <label class="fig-ctrl"><span>Coordinate <i>u</i></span><input type="range" min="-0.8" max="0.8" step="0.05" value="0.65" aria-label="Horizontal coordinate of the saddle test point"><span class="vi-value" aria-hidden="true"></span></label>
-          <label class="fig-ctrl"><span>Coordinate <i>v</i></span><input type="range" min="-0.8" max="0.8" step="0.05" value="0.65" aria-label="Vertical coordinate of the saddle test point"><span class="vi-value" aria-hidden="true"></span></label>
-          <p class="fig-status" data-status></p>
-          <figcaption class="fig-caption">The green arrow follows descent in $u$ and the blue arrow follows ascent in $v$. Move the point across either axis to see one direction change sign. Set both coordinates to zero to see both arrows vanish at the saddle.</figcaption>
+          <canvas width="640" height="360" role="img" aria-label="Hyperbolic level curves of the bilinear function minus u times v, with the descent direction in u and the ascent direction in v at a test point."></canvas>
+          <label class="fig-ctrl"><span>Coordinate <i>u</i></span><input type="range" data-key="u" min="-0.8" max="0.8" step="0.05" value="0.65" aria-label="First coordinate of the test point"><span class="vi-value" aria-hidden="true"></span></label>
+          <label class="fig-ctrl"><span>Coordinate <i>v</i></span><input type="range" data-key="v" min="-0.8" max="0.8" step="0.05" value="0.65" aria-label="Second coordinate of the test point"><span class="vi-value" aria-hidden="true"></span></label>
+          <p class="fig-status" data-status aria-live="polite"></p>
+          <figcaption class="fig-caption">Level curves of $\mathcal L(u,v)=-uv$; the shaded quadrants are where $\mathcal L&gt;0$. At $(u,v)$ the green arrow is $-\nabla_u\mathcal L=v$ (the minimizing player's direction) and the blue arrow is $\nabla_v\mathcal L=-u$ (the maximizing player's direction). Together they form $-F(u,v)$, which is perpendicular to $(u,v)$. Both vanish only at the saddle $(0,0)$.</figcaption>
         </figure>
 
         <h2 id="complementarity">Zero inclusions and complementarity</h2>
@@ -131,10 +133,10 @@
         <p>Testing $y=x^\star+t e_i$ with $t&gt;0$ gives $F_i(x^\star)\ge0$. If $x_i^\star&gt;0$, one can also decrease that coordinate slightly, forcing $F_i(x^\star)=0$. Conversely, these componentwise conditions make $\langle F(x^\star),y-x^\star\rangle=\langle F(x^\star),y\rangle\ge0$ for every $y\ge0$.</p>
 
         <figure class="figure wide vi-figure" data-vi="complementarity">
-          <canvas width="640" height="340" role="img" aria-label="The two branches of scalar complementarity and the intersection with a line of slope one"></canvas>
-          <label class="fig-ctrl"><span>Offset <i>b</i></span><input type="range" min="-1" max="1" step="0.05" value="-0.7" aria-label="Offset in the scalar complementarity problem"><span class="vi-value" aria-hidden="true"></span></label>
-          <p class="fig-status" data-status></p>
-          <figcaption class="fig-caption">The thick branches satisfy $x\ge0$, $w\ge0$ and $xw=0$. Slide the line $w=x+b$ to see which variable is positive. At $b=0$, both are zero.</figcaption>
+          <canvas width="640" height="360" role="img" aria-label="The two branches of scalar complementarity along the axes and their intersection with the line w equals x plus b."></canvas>
+          <label class="fig-ctrl"><span>Offset <i>b</i></span><input type="range" data-key="b" min="-1" max="1" step="0.05" value="-0.7" aria-label="Offset b in F(x) = x + b"><span class="vi-value" aria-hidden="true"></span></label>
+          <p class="fig-status" data-status aria-live="polite"></p>
+          <figcaption class="fig-caption">The scalar problem with $F(x)=x+b$ on $C=[0,\infty)$. Write $w=F(x)$. The violet branches are the pairs with $x\ge0$, $w\ge0$ and $xw=0$, and the green line is $w=x+b$. Their unique intersection is $(x^\star,w^\star)=(\max(0,-b),\max(0,b))$. At $b=0$ both are zero.</figcaption>
         </figure>
 
         <h2 id="kkt">Polyhedral constraints and KKT conditions</h2>
@@ -143,13 +145,13 @@
           0&=F(x^\star)+A^\top\eta,\\
           0&\le\eta\ \perp\ b-Ax^\star\ge0.
         \end{aligned}$$
-        <p>The perpendicular symbol denotes componentwise complementarity. Only an active constraint, with zero slack, can carry a positive multiplier. When $F=\nabla f$ for convex differentiable $f$, these are the Karush–Kuhn–Tucker conditions for minimizing $f$ over $Ax\le b$. In the <a href="#optimization">half-plane figure</a>, the outward normal is $(1,0)$ and the multiplier is $\eta=\max(0,b_1)$, the length of the arrow when the constraint binds.</p>
+        <p>The perpendicular symbol denotes componentwise complementarity. Only an active constraint, with zero slack, can carry a positive multiplier. When $F=\nabla f$ for convex differentiable $f$, these are the Karush–Kuhn–Tucker conditions for minimizing $f$ over $Ax\le b$. In the <a href="#optimization">half-plane figure</a>, $A=(1,0)$, $b=0$, and the multiplier is $\eta=\max(0,c_1)$, the length of the blue arrow when the constraint binds.</p>
 
         <h2>References</h2>
         <ul class="refs">
-          <li>F. Facchinei and J.-S. Pang, <a href="https://link.springer.com/book/10.1007/b97544"><em>Finite-Dimensional Variational Inequalities and Complementarity Problems</em></a>, Springer, 2003.</li>
+          <li>F. Facchinei and J.-S. Pang, <a href="https://doi.org/10.1007/b97543"><em>Finite-Dimensional Variational Inequalities and Complementarity Problems</em>, Volume I</a>, Springer, 2003.</li>
           <li>P. L. Combettes, <a href="https://arxiv.org/abs/1802.02694"><em>Monotone Operator Theory in Convex Optimization</em></a>, 2018.</li>
-          <li>F. Facchinei, A. Fischer and V. Piccialli, <a href="https://www.sciencedirect.com/science/article/abs/pii/S0167637706000484"><em>On Generalized Nash Games and Variational Inequalities</em></a>, 2007.</li>
+          <li>F. Facchinei, A. Fischer and V. Piccialli, <a href="https://doi.org/10.1016/j.orl.2006.03.004"><em>On Generalized Nash Games and Variational Inequalities</em></a>, 2007.</li>
         </ul>
       </div>
 

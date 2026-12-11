@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="../notes.css">
   <link rel="stylesheet" href="../vi.css">
   <link rel="stylesheet" href="../mpc.css">
+  <link rel="stylesheet" href="../mpc-foundations.css">
 </head>
 <body class="notes-page vi-note mpc-note" data-root="../../" data-slug="mpc-energy-community">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -64,22 +65,13 @@
         </figure>
 
         <h2>Who can trade with whom?</h2>
-        <figure class="figure mpc-figure mpc-flow" data-allocation>
-          <div class="mpc-route mpc-charge-route">
-            <span class="mpc-actor mpc-retailer">Retailer</span>
-            <span class="mpc-edge"><span aria-hidden="true">⟶</span><strong data-retail-energy>3 kWh</strong></span>
-            <span class="mpc-actor mpc-buyer">Charging EV</span>
-            <span class="mpc-edge"><span aria-hidden="true">⟵</span><strong data-local-energy>1 kWh</strong></span>
-            <span class="mpc-actor mpc-home">Prosumer</span>
+        <figure class="figure mpc-fig" data-mpc-energy="flows" style="--ar: 16 / 8.5; --ar-m: 4 / 4.4">
+          <canvas role="img" aria-label="Network of four participants: retailer, prosumer, charging EV and trading EV. Arrows show who can send energy to whom. The two arrows into the charging EV have widths proportional to the energy bought from the retailer and from the prosumer."></canvas>
+          <div class="mpc-ctrls">
+            <label class="fig-ctrl"><span>From prosumer <i>q</i></span><input type="range" name="q" min="0" max="4" step="0.5" value="1" data-digits="1"><output></output></label>
           </div>
-          <div class="mpc-energy-bar" aria-hidden="true"><span></span></div>
-          <label class="mpc-control"><span>Buy from the prosumer</span><input type="range" min="0" max="4" step="0.5" value="1" aria-label="Energy bought from the prosumer, in kilowatt-hours"></label>
-          <p class="fig-status" data-allocation-status>Retailer 3 kWh + prosumer 1 kWh = 4 kWh.</p>
-          <div class="mpc-side-routes">
-            <div class="mpc-route"><span class="mpc-actor mpc-retailer">Retailer</span><span class="mpc-edge" aria-label="Import or export">⇄</span><span class="mpc-actor mpc-home">Prosumer</span></div>
-            <div class="mpc-route"><span class="mpc-actor mpc-home">Prosumer</span><span class="mpc-edge" aria-label="Charge or discharge">⇄</span><span class="mpc-actor mpc-storage">Trading EV</span></div>
-          </div>
-          <figcaption class="fig-caption">Move the slider to split the charging EV’s 4 kWh between suppliers. This one-slot sketch assumes the car stays connected and both suppliers can cover the whole amount. The full model adds limits and forecasts.</figcaption>
+          <p class="fig-status" role="status"></p>
+          <figcaption class="fig-caption">One time slot. The charging EV needs 4 kWh and splits it between the retailer ($r$, blue) and the prosumer ($q$, violet); arrow widths are proportional to the energy. The prosumer records the same trade as a sale $p$, and the model requires $p=q$. The prosumer can also import and export with the retailer and store energy in the trading EV. This sketch assumes the car stays connected and both suppliers can cover the whole amount; the full model adds limits, forecasts and connection probabilities.</figcaption>
         </figure>
         <p>Each side records the same trade. If the car buys 1 kWh from the home, the home must record a sale of 1 kWh. This matching requirement links the participants’ plans.</p>
 
@@ -101,12 +93,19 @@
 
         <h2>Plan ahead, apply the first slot</h2>
         <p>Suppose solar generation is expected to rise next hour. The home can plan to sell or store more energy then. When the hour arrives, the community measures the batteries and checks who is still connected before making a new plan. This is <strong>model predictive control</strong> (MPC).</p>
-        <figure class="figure mpc-figure" data-horizon>
-          <label class="mpc-control"><span>Decision time <i>t</i></span><input type="range" min="0" max="3" value="0" aria-label="Decision time"></label>
-          <ol class="mpc-timeline" aria-label="Planning horizon" aria-live="polite">
-            <li><strong>Slot 0</strong><span>Apply now</span></li><li><strong>Slot 1</strong><span>Plan</span></li><li><strong>Slot 2</strong><span>Plan</span></li>
-          </ol>
-          <figcaption class="fig-caption">Slide from time 0 to 1. Slot 0 is over, slot 1 becomes the decision to apply, and slot 3 enters the forecast. Repeat after each new measurement.</figcaption>
+        <figure class="figure mpc-fig" data-mpc-energy="timeline" style="--ar: 16 / 7.5; --ar-m: 4 / 3.6">
+          <canvas role="img" aria-label="Twelve hourly slots with an illustrative generation forecast above them. A window of H slots moves to the right: its first slot is applied, the others are planned, and earlier slots are done."></canvas>
+          <div class="mpc-ctrls">
+            <label class="fig-ctrl"><span>Horizon <i>H</i></span><input type="range" name="H" min="2" max="4" step="1" value="3" data-digits="0"><output></output></label>
+            <label class="fig-ctrl"><span>Decision time <i>t</i></span><input type="range" name="t" min="0" max="9" step="1" value="2" data-digits="0"><output></output></label>
+          </div>
+          <div class="fig-btns">
+            <button type="button" class="fig-btn" data-act="play">Play</button>
+            <button type="button" class="fig-btn" data-act="step">Next slot</button>
+            <button type="button" class="fig-btn" data-act="reset">Reset</button>
+          </div>
+          <p class="fig-status" role="status"></p>
+          <figcaption class="fig-caption">At decision time $t$ the community measures battery levels and connections, then plans the slots $t,\ldots,t+H-1$. Only slot $t$ (mint) is carried out. The planned slots (violet) are recomputed one slot later, when the window has moved and new measurements are available. The bars are an illustrative generation forecast, not data.</figcaption>
         </figure>
         <p>In symbols, the current horizon is $\mathcal H_t=\{t,\ldots,t+H-1\}$. At the start of a solve, initial battery states, base prices and forecasts are fixed. The first slot becomes the actual decision. The rest is a plan to revisit.</p>
 
@@ -140,10 +139,10 @@
         <p>A trading EV $j$ holds $w_{ijh}$ of expected stored energy for prosumer $i$. Its charge and discharge allocations are $\hat b_{ijh}$ and $\check b_{ijh}$. With connection probability $\pi_{jh}$, retention $\alpha$, and charge and discharge coefficients $\hat\eta,\check\eta$, its constraints are</p>
         $$\begin{aligned}
           w_{ijh}&=\pi_{jh}(\alpha w_{ij,h-1}+\hat\eta\hat b_{ijh}-\check\eta\check b_{ijh}),\\
-          w_{ijh}&\ge0,\qquad \sum_i w_{ijh}\le\bar Z_j-Z_j,\\
+          w_{ijh}&\ge0,\qquad \sum_i w_{ijh}\le\bar Z_j-\underline Z_j,\\
           \hat b_{ijh},\check b_{ijh}&\ge0,\qquad \hat b_{ijh}+\check b_{ijh}\le M_{PS}.
         \end{aligned}$$
-        <p>The right-hand side $\bar Z_j-Z_j$ is the capacity offered to the community. At the first slot, $w_{ij,t-1}$ comes from a measurement. Subsequent storage levels link adjacent slots.</p>
+        <p>The right-hand side $\bar Z_j-\underline Z_j$ is the capacity offered to the community. At the first slot, $w_{ij,t-1}$ comes from a measurement. Subsequent storage levels link adjacent slots.</p>
 
         <h3>Prosumer</h3>
         <p>Prosumer $i$ balances forecast generation $G_{ih}$ and demand $D_{ih}$ with retailer trades, EV sales and storage. In the expected-energy balance, charging the tEV and selling to the cEV draw energy from the prosumer.</p>
@@ -208,6 +207,7 @@
 
   <script src="../../content.js"></script>
   <script src="../notes.js"></script>
+  <script defer src="../mpc-foundations.js"></script>
   <script defer src="../mpc.js"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"

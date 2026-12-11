@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="../notes.css">
   <link rel="stylesheet" href="../vi.css">
   <link rel="stylesheet" href="../mpc.css">
+  <link rel="stylesheet" href="../mpc-foundations.css">
 </head>
 <body class="notes-page vi-note mpc-note" data-root="../../" data-slug="mpc-energy-vi">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -118,13 +119,18 @@
         </details>
 
         <h2>What does solving it look like?</h2>
-        <p>Picture a home with 4 kWh of surplus to split between selling now and storing for later. In this two-variable illustration, the cost favors 3 kWh for each use. The shaded triangle gives the plans the home can actually deliver.</p>
-        <figure class="figure mpc-figure" data-qp-steps>
-          <canvas aria-label="Feasible sales and storage form a triangle. Projected gradient moves toward a target outside the triangle and projects each trial point back into the feasible set."></canvas>
-          <ul class="mpc-plot-key" aria-label="Plot legend"><li class="mpc-key-target">Unconstrained target</li><li class="mpc-key-solution">QP solution</li><li class="mpc-key-iterate">Projected step</li></ul>
-          <label class="mpc-control"><span>Projected-gradient steps</span><input type="range" min="0" max="6" value="3" aria-label="Number of projected gradient steps"></label>
-          <p class="fig-status" data-qp-status></p>
-          <figcaption class="fig-caption">A gradient step moves toward the target $(3,3)$. When the trial point lies outside the shaded region, the dashed segment returns it to the closest feasible point. The QP solution is $(2,2)$.</figcaption>
+        <p>Picture a home with 4 kWh of surplus to split between selling now and storing for later. In this two-variable illustration, the cost prefers selling 3.5 kWh and storing 2 kWh, which together exceed the surplus. The shaded triangle gives the plans the home can actually deliver.</p>
+        <figure class="figure mpc-fig" data-mpc-energy="projected" style="--ar: 16 / 11; --ar-m: 1 / 1">
+          <canvas role="img" aria-label="Feasible sales and storage form a triangle. Projected gradient moves from a start point toward the target (3.5, 2) outside the triangle; trial points outside are projected back onto the edge s plus b equals 4, and the iterates approach the QP solution (2.75, 1.25)."></canvas>
+          <div class="mpc-ctrls">
+            <label class="fig-ctrl"><span>Steps shown</span><input type="range" name="n" min="0" max="6" step="1" value="3" data-digits="0"><output></output></label>
+          </div>
+          <div class="fig-btns">
+            <button type="button" class="fig-btn" data-act="play">Play</button>
+            <button type="button" class="fig-btn" data-act="reset">Reset</button>
+          </div>
+          <p class="fig-status" role="status"></p>
+          <figcaption class="fig-caption">Minimize $\tfrac12(s-3.5)^2+\tfrac12(b-2)^2$ over the triangle $s,b\ge0$, $s+b\le4$ (violet). Grey circles are level sets around the target $(3.5,2)$. Each step moves $40\%$ of the way to the target (grey arrow, step size $\lambda=0.4$); a trial point outside the triangle is projected to the nearest feasible point (dashed mint segment, perpendicular to the edge). The gradient step points at the target, while the projection is perpendicular to the edge, so the two moves have different directions. The iterates start at $(0.3,0.4)$ and approach the solution $(2.75,1.25)$, the point of the edge closest to the target.</figcaption>
         </figure>
 
         <div class="mpc-cost-flow">
@@ -133,7 +139,7 @@
         </div>
         <details>
         <summary>QP solver options and projected gradient</summary>
-        <p>The figure minimizes $\tfrac12(s-3)^2+\tfrac12(b-3)^2$ with $s,b\ge0$ and $s+b\le4$, where $s$ is energy sold and $b$ is energy stored. Each gradient step moves 40% of the way toward $(3,3)$ before projection.</p>
+        <p>The figure minimizes $\tfrac12(s-3.5)^2+\tfrac12(b-2)^2$ with $s,b\ge0$ and $s+b\le4$, where $s$ is energy sold and $b$ is energy stored. Each gradient step moves 40% of the way toward $(3.5,2)$ before projection.</p>
         <dl class="mpc-methods">
           <dt>Direct QP with operator splitting</dt>
           <dd>Give the objective Hessian, linear term, and the stacked equalities and inequalities to a solver such as OSQP. It solves the equivalent minimization directly. Across related horizons, one can warm-start from the previous plan. Reusing a numerical factorization depends on which matrix data and solver parameters have changed.</dd>
@@ -170,6 +176,7 @@
 
   <script src="../../content.js"></script>
   <script src="../notes.js"></script>
+  <script defer src="../mpc-foundations.js"></script>
   <script defer src="../mpc.js"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"

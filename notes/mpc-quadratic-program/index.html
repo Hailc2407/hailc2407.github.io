@@ -82,11 +82,13 @@
           \qquad g(x)=\begin{pmatrix}2x\\x\end{pmatrix}.$$
         <p>The free minimizer is $(-3x/5,-x/5)$. For $|x|\le 5/3$ it is feasible. For $x&gt;5/3$, the optimal first move is $u_0^\star=-1$. Minimizing along that edge yields $u_1^\star=\max\{-1,-(x-1)/2\}$. At $x=3$ the second input reaches its bound. For negative $x$ the solution follows by sign symmetry. These formulas follow by checking the coordinate tests in the <a href="../mpc-active-constraints/">next note</a>.</p>
 
-        <figure class="figure wide vi-figure" data-math-demo="box-qp">
-          <canvas width="640" height="340" role="img" aria-label="Quadratic objective contours and the optimum in a square input box"></canvas>
-          <label class="fig-ctrl"><span>Initial state <i>x</i></span><input type="range" min="-4" max="4" step="0.05" value="2.25"><span class="vi-value" aria-hidden="true"></span></label>
-          <p class="fig-status" data-status role="status"></p>
-          <figcaption class="fig-caption">The box is the feasible set of plans $(u_0,u_1)$. When the free minimum leaves the box, the highlighted ellipse is the lowest objective contour that meets the box. Try $x=0$, $x=2.25$ and $x=3.5$ to see a solution in the interior, on an edge and at a corner.</figcaption>
+        <figure class="figure mpc-fig" data-mpc-fig="box-qp" style="--ar: 16 / 9.5; --ar-m: 4 / 2.9">
+          <canvas role="img" aria-label="Level curves of the two-move objective in the plane of the inputs u0 and u1, the square of feasible inputs, the free minimum and the constrained optimum with the negative gradient there."></canvas>
+          <div class="mpc-ctrls">
+            <label class="fig-ctrl"><span>Initial state <i>x</i></span><input type="range" name="x" min="-4" max="4" step="0.05" value="2.25"><output></output></label>
+          </div>
+          <p class="fig-status" role="status"></p>
+          <figcaption class="fig-caption">Grey ellipses are level curves of $f_x$, centered at the free minimum $(-3x/5,-x/5)$. The mint ellipse is the lowest level curve that meets the box, and $U^\star$ is where it touches. Active bounds are drawn thick. At $U^\star$ the arrow $-\nabla f_x(U^\star)$ points out of the box, perpendicular to an active edge or into the shaded corner cone: this is the VI condition $-F_x(U^\star)\in N_C(U^\star)$. The optimum uses the closed-form solution above. Try $x=0$, $x=2.25$ and $x=3.5$.</figcaption>
         </figure>
 
         <p>Clipping and optimization play different roles here. The projected step clips the point produced by a gradient evaluation. To find the constrained optimum directly from the free minimum, one would need projection in the metric induced by $H$. In this example $H$ has an off-diagonal entry, and at $x=2.25$ the optimal $u_1=-0.625$ differs from the clipped free value $-0.45$.</p>
@@ -94,7 +96,7 @@
 
         <h2>References</h2>
         <ul class="refs">
-          <li>J. B. Rawlings, D. Q. Mayne and M. M. Diehl, <a href="https://sites.engineering.ucsb.edu/~jbraw/mpc/"><em>Model Predictive Control</em></a>, 2nd ed.</li>
+          <li>J. B. Rawlings, D. Q. Mayne and M. M. Diehl, <a href="https://sites.engineering.ucsb.edu/~jbraw/mpc/"><em>Model Predictive Control: Theory, Computation, and Design</em></a>, 2nd ed., Nob Hill, 2017, Chapter 1.</li>
           <li>S. Boyd and L. Vandenberghe, <a href="https://web.stanford.edu/~boyd/cvxbook/"><em>Convex Optimization</em></a>, 2004, Chapters 4–5.</li>
         </ul>
       </div>
@@ -106,7 +108,6 @@
 
   <script src="../../content.js"></script>
   <script src="../notes.js"></script>
-  <script defer src="../note-plots.js"></script>
   <script defer src="../mpc-foundations.js"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"

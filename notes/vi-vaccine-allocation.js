@@ -1,4 +1,6 @@
-/* Figures for the two-region, synthetic vaccine-allocation example. */
+/* Figures for the two-region, synthetic vaccine-allocation example.
+   Model: two SIR regions with mixing, integrated by classical RK4 with step T/600,
+   together with the forward sensitivities with respect to the two doses. */
 (() => {
   "use strict";
 
@@ -7,9 +9,14 @@
   const rate = 0.3;
   const recovery = 0.1;
   const mixing = 0.25;
+  const horizon = 60;
+  const stepsPerRun = 600;
+  const susceptible = 0.7;
+  const infectious = [0.02, 0.005];
   const within = rate * (1 - mixing);
   const between = rate * mixing;
-  const timeStep = 60 / 600;
+  const timeStep = horizon / stepsPerRun;
+  const crossingShare = 53.527; // bisection on F1 − F2 along the full-stock edge (see the note)
 
   function derivative(state, change) {
     const [s1, s2, i1, i2] = state;
@@ -33,11 +40,11 @@
     }
   }
 
-  function marginalBenefits(share) {
-    const dose1 = stock * share / 100;
-    const dose2 = stock - dose1;
+  // Integrates state and sensitivities for doses (v1, v2). Returns the final state
+  // and, if `record` is set, the infectious fractions at every step.
+  function simulate(dose1, dose2, record = false) {
     const state = Float64Array.of(
-      0.7 - dose1, 0.7 - dose2, 0.02, 0.005,
+      susceptible - dose1, susceptible - dose2, infectious[0], infectious[1],
       -1, 0, 0, 0,
       0, -1, 0, 0
     );
@@ -46,8 +53,9 @@
     const k2 = new Float64Array(state.length);
     const k3 = new Float64Array(state.length);
     const k4 = new Float64Array(state.length);
+    const trace = record ? [[0, state[2], state[3]]] : null;
 
-    for (let step = 0; step < 600; step++) {
+    for (let step = 0; step < stepsPerRun; step++) {
       derivative(state, k1);
       for (let j = 0; j < state.length; j++) trial[j] = state[j] + timeStep * k1[j] / 2;
       derivative(trial, k2);
@@ -58,90 +66,157 @@
       for (let j = 0; j < state.length; j++) {
         state[j] += timeStep * (k1[j] + 2 * k2[j] + 2 * k3[j] + k4[j]) / 6;
       }
+      if (record) trace.push([(step + 1) * timeStep, state[2], state[3]]);
     }
-    return [1 + state[4], 1 + state[9]];
+    const cases = [susceptible - dose1 - state[0], susceptible - dose2 - state[1]];
+    // F_i = dA_i/dv_i = -1 - dS_i(T)/dv_i; the marginal benefit is -F_i.
+    const benefits = [1 + state[4], 1 + state[9]];
+    return { state, trace, cases, benefits };
   }
 
-  function drawFeasibleSet(canvas, [used, share]) {
-    const plot = makePlot(canvas, [-0.035, 0.25, -0.035, 0.235]);
-    if (!plot) return "";
-    const { ink, axes, dot, label, path } = plot;
-    const first = stock * (used / 100) * (share / 100);
-    const second = stock * (used / 100) - first;
-    const onEdge = used === 100;
+  const splitOf = (share) => [stock * share / 100, stock * (1 - share / 100)];
+  const fixed = (x, digits) => x.toFixed(digits);
 
-    axes("v₁", "v₂");
-    path([[stock, 0], [0, 0], [0, stock]], ink.muted, 1.4);
-    path([[0, stock], [stock, 0]], ink.gold, 2.4);
-    path([[0, second], [stock - second, second]], ink.coral, 1.4, true);
-    path([[first, 0], [first, stock - first]], ink.blue, 1.4, true);
+  /* ---------- Figure: feasible allocations ---------- */
+  function drawFeasibleSet(plot, [used, share]) {
+    const { ink, grid, fill, path, dot, ring, text, arrow } = plot;
+    const total = stock * used / 100;
+    const first = total * share / 100;
+    const second = total - first;
+    const star = splitOf(crossingShare);
+    grid({
+      xticks: [[0, "0"], [0.1, "0.1"], [0.2, "0.2"]],
+      yticks: [[0, "0"], [0.1, "0.1"], [0.2, "0.2"]],
+      xLabel: "v₁", yLabel: "v₂", frame: false,
+    });
+    fill([[0, 0], [stock, 0], [0, stock]], ink.goldSoft);
+    path([[stock, 0], [0, 0], [0, stock]], ink.muted, 1.3);
+    path([[0, stock], [stock, 0]], ink.gold, 3.5);
+    text([0.12, 0.08], "full-stock edge v₁ + v₂ = V", { color: ink.gold, dx: 10, dy: -6 });
+    text([0.045, 0.045], "C", { color: ink.gold, size: 15 });
+
+    // Unilateral ranges: region 1 moves horizontally, region 2 vertically.
+    path([[0, second], [stock - second, second]], ink.coral, 2, [6, 5]);
+    path([[first, 0], [first, stock - first]], ink.blue, 2, [6, 5]);
+    if (stock - second - first > 0.004) arrow([first, second], [stock - second, second], ink.coral, 2.2);
+    if (stock - first - second > 0.004) arrow([first, second], [first, stock - first], ink.blue, 2.2);
+
+    ring(star, ink.text, 7);
+    text(star, "v⋆", { dx: -10, dy: -10, align: "right" });
     dot([first, second], ink.text, 5);
-    label([0, stock], "0.20", ink.muted, -39, 6);
-    label([stock, 0], "0.20", ink.muted, -11, 17);
-    label([0.135, 0.065], "v₁ + v₂ = V", ink.gold, 7, -12);
-    label([first, second], "v", ink.text, 8, onEdge ? 19 : -7);
-
-    return `v₁ = ${first.toFixed(4)} · v₂ = ${second.toFixed(4)} · Stock left = ${(stock * (1 - used / 100)).toFixed(4)}`;
+    text([first, second], "v", { dx: -10, dy: 14, align: "right" });
+    const left = stock - total;
+    return `v = (${fixed(first, 4)}, ${fixed(second, 4)}) · stock left ${fixed(left, 4)} · ` +
+      (left > 1e-9 ? "either region can still raise its own allocation" : "neither region can raise its own allocation alone");
   }
 
-  const samples = Array.from({ length: 41 }, (_, index) => marginalBenefits(2.5 * index));
-  const curves = [0, 1].map((region) =>
-    samples.map((benefits, index) => [2.5 * index, benefits[region]])
-  );
-  const crossing = 53.527;
-  const crossingBenefit = marginalBenefits(crossing)[0];
+  /* ---------- Figure: epidemic curves for one split ---------- */
+  const baseline = simulate(0, 0, true);
+  const peak = Math.max(...baseline.trace.map(([, a, b]) => Math.max(a, b)));
+  let cachedShare;
+  let cachedRun;
+
+  function drawEpidemic(plot, [share]) {
+    const { ink, grid, path, text } = plot;
+    if (share !== cachedShare) {
+      cachedShare = share;
+      cachedRun = simulate(...splitOf(share), true);
+    }
+    const yTop = Math.ceil(peak * 20) / 20;
+    const yticks = [];
+    for (let y = 0; y <= yTop + 1e-9; y += 0.05) yticks.push([y, y.toFixed(2)]);
+    grid({
+      xticks: [0, 20, 40, 60].map((t) => [t, String(t)]),
+      yticks,
+      xLabel: "time t", yLabel: "infectious fraction Iᵢ(t)",
+    });
+    const colors = [ink.coral, ink.gold];
+    for (const region of [0, 1]) {
+      path(baseline.trace.map((row) => [row[0], row[1 + region]]), colors[region], 1.4, [5, 5]);
+      path(cachedRun.trace.map((row) => [row[0], row[1 + region]]), colors[region], 2.8);
+    }
+    const early = cachedRun.trace[60];
+    text([early[0], early[1]], "region 1", { color: colors[0], dx: -4, dy: -14, align: "right" });
+    text([early[0], early[2]], "region 2", { color: colors[1], dx: 6, dy: 14 });
+    const top = baseline.trace.reduce((best, row) => (row[1] > best[1] ? row : best));
+    text([top[0], top[1]], "dashed: no vaccine", { color: ink.muted, dy: -14, align: "center", size: 12 });
+    const [a1, a2] = cachedRun.cases;
+    const [b1, b2] = baseline.cases;
+    return `A₁ = ${fixed(a1, 3)} · A₂ = ${fixed(a2, 3)} · total ${fixed(a1 + a2, 3)} (no vaccine: ${fixed(b1 + b2, 3)})`;
+  }
+
+  /* ---------- Figure: own-region marginal benefits along the edge ---------- */
+  const samples = Array.from({ length: 81 }, (_, index) => simulate(...splitOf(1.25 * index)).benefits);
+  const curves = [0, 1].map((region) => samples.map((benefits, index) => [1.25 * index, benefits[region]]));
+  const crossingBenefit = simulate(...splitOf(crossingShare)).benefits[0];
   let previousShare;
   let selectedBenefits;
 
-  function drawMarginals(canvas, [share]) {
+  function drawMarginals(plot, [share]) {
+    const { ink, grid, path, dot, ring, text, arrow } = plot;
     if (share !== previousShare) {
       previousShare = share;
-      selectedBenefits = marginalBenefits(share);
+      selectedBenefits = simulate(...splitOf(share)).benefits;
     }
     const [first, second] = selectedBenefits;
-    const plot = makePlot(canvas, [-17, 102, 1.055, 1.435], { equalUnits: false });
-    if (!plot) return "";
-    const { ink, dot, label, path } = plot;
-    for (const benefit of [1.1, 1.2, 1.3, 1.4]) {
-      path([[0, benefit], [100, benefit]], ink.border, 1);
-      label([0, benefit], benefit.toFixed(2), ink.muted, -37, 4);
-    }
-    path([[0, 1.1], [0, 1.4]], ink.border, 1);
-    path([[share, 1.1], [share, 1.4]], ink.muted, 1, true);
-    path(curves[0], ink.coral, 2);
-    path(curves[1], ink.gold, 2, true);
-    dot([crossing, crossingBenefit], ink.text, 3);
-    label([crossing, crossingBenefit], "Equal benefit", ink.text, 10, -14);
-    dot([share, first], ink.coral);
-    dot([share, second], ink.gold);
-    for (const tick of [0, 25, 50, 75, 100]) label([tick, 1.1], `${tick}%`, ink.muted, -10, 16);
-    label([50, 1.1], "Region 1 share of stock", ink.muted, -75, 34);
-    label([0, 1.4], "Own-region marginal benefit", ink.muted, 0, -11);
+    grid({
+      xticks: [0, 25, 50, 75, 100].map((t) => [t, `${t}%`]),
+      yticks: [1.1, 1.2, 1.3, 1.4].map((b) => [b, b.toFixed(1)]),
+      xLabel: "region 1 share of the stock, v₁/V",
+      yLabel: "own marginal benefit −Fᵢ",
+    });
+    path(curves[0], ink.coral, 2.8);
+    path(curves[1], ink.gold, 2.8);
+    text([4, curves[0][3][1]], "region 1: −F₁", { color: ink.coral, dy: -14 });
+    text([4, curves[1][3][1]], "region 2: −F₂", { color: ink.gold, dy: 14 });
 
-    const direction = Math.abs(first - second) < 0.0001 ? "Benefits nearly equal"
-      : first > second ? "Region 1 has the higher marginal benefit" : "Region 2 has the higher marginal benefit";
-    return `−F₁ = ${first.toFixed(4)} · −F₂ = ${second.toFixed(4)} · ${direction}`;
+    path([[share, 1.06], [share, Math.max(first, second)]], ink.muted, 1.2, [4, 4]);
+    dot([share, first], ink.coral, 5);
+    dot([share, second], ink.gold, 5);
+    ring([crossingShare, crossingBenefit], ink.text, 7);
+    text([crossingShare, crossingBenefit], "v⋆: 53.5%", { dy: 20, align: "center" });
+
+    const gap = first - second;
+    if (Math.abs(gap) > 0.004) {
+      const toward = gap > 0 ? 1 : -1;
+      const start = share;
+      const end = Math.max(0, Math.min(100, share + toward * 14));
+      arrow([start, 1.085], [end, 1.085], ink.text2, 2, 8);
+      text([end, 1.085], `move doses to region ${gap > 0 ? 1 : 2}`, { color: ink.text2, dx: toward * 8, align: toward > 0 ? "left" : "right", size: 12 });
+    }
+    const verdict = Math.abs(gap) < 0.0005 ? "benefits equal: v satisfies the VI"
+      : `region ${gap > 0 ? 1 : 2} has the larger marginal benefit`;
+    return `−F₁ = ${fixed(first, 4)} · −F₂ = ${fixed(second, 4)} · ${verdict}`;
   }
 
-  for (const [id, render] of [
-    ["vaccine-feasible", drawFeasibleSet],
-    ["vaccine-marginals", drawMarginals],
-  ]) {
+  const figures = [
+    ["vaccine-feasible", drawFeasibleSet, [0, stock, 0, stock], { padding: [48, 24, 24, 54] }],
+    ["vaccine-epidemic", drawEpidemic, [0, horizon, 0, Math.ceil(peak * 20) / 20], { equalUnits: false, padding: [52, 18, 30, 54] }],
+    ["vaccine-marginals", drawMarginals, [0, 100, 1.06, 1.42], { equalUnits: false, padding: [48, 18, 30, 54] }],
+  ];
+
+  for (const [id, render, bounds, options] of figures) {
     const figure = document.getElementById(id);
+    if (!figure) continue;
     const canvas = figure.querySelector("canvas");
     const sliders = [...figure.querySelectorAll("input")];
     const status = figure.querySelector("[data-status]");
     const draw = () => {
       const values = sliders.map((slider) => {
         const display = slider.closest("label").querySelector(".vi-value");
-        display.textContent = `${slider.valueAsNumber}%`;
+        const digits = slider.step && slider.step.includes(".") ? slider.step.split(".")[1].length : 0;
+        display.textContent = `${slider.valueAsNumber.toFixed(digits)}%`;
         return slider.valueAsNumber;
       });
-      status.textContent = render(canvas, values);
+      const plot = makePlot(canvas, bounds, options);
+      if (!plot) return;
+      const summary = render(plot, values);
+      if (status.textContent !== summary) status.textContent = summary;
     };
     figure.addEventListener("input", draw);
     window.addEventListener("themechange", draw);
     new ResizeObserver(draw).observe(canvas);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
     draw();
   }
 })();

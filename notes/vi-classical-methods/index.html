@@ -65,7 +65,7 @@
             <li><a href="#extragradient">Extragradient</a></li>
             <li><a href="#tseng">Tseng FBF</a></li>
             <li><a href="#proximal-point">Proximal point</a></li>
-            <li><a href="#rotation">Interactive comparison</a></li>
+            <li><a href="#rotation">Rotation example</a></li>
             <li><a href="#comparison">Summary table</a></li>
           </ul>
         </nav>
@@ -118,11 +118,11 @@
         <p>The iteration uses one projection and two evaluations of $F$. The predicted point is feasible and the corrected point can leave $C$. The standard constant-step guarantee assumes a monotone, $L$-Lipschitz $F$ on all of $H$ so that $F(x_k)$ is defined, and $0&lt;\lambda&lt;1/L$ gives weak convergence.</p>
 
         <figure class="figure wide vi-figure" data-vi="steps">
-          <canvas width="640" height="340" role="img" aria-label="One iteration inside a feasible disk, with forward steps, projections and a correction"></canvas>
-          <label class="fig-ctrl"><span>Method</span><select aria-label="Method for the geometry of one iteration"><option value="projected">Projection</option><option value="extra" selected>Extragradient</option><option value="tseng">Tseng FBF</option></select></label>
-          <label class="fig-ctrl"><span>Step size <i>λ</i></span><input type="range" min="0.1" max="0.95" step="0.05" value="0.65" aria-label="Step size for the constrained iteration"><span class="vi-value" aria-hidden="true"></span></label>
-          <p class="fig-status" data-status></p>
-          <figcaption class="fig-caption">All three methods start at $x_k=(-0.2,0.1)$ on the unit-disk problem with $F(u,v)=(-v-1.5,u-1.5)$. The forward point is $z_k=x_k-\lambda F(x_k)$. Dashed segments represent projections. At $\lambda=0.65$, select Tseng FBF to see the correction leave the disk, even though the prediction $y_k$ is feasible.</figcaption>
+          <canvas width="640" height="380" role="img" aria-label="One iteration of the projection, extragradient or Tseng method inside the unit disk, showing the forward step, the projections and the correction."></canvas>
+          <label class="fig-ctrl"><span>Method</span><select data-key="method" aria-label="Method shown"><option value="projected">Projection</option><option value="extra" selected>Extragradient</option><option value="tseng">Tseng FBF</option></select></label>
+          <label class="fig-ctrl"><span>Step size <i>λ</i></span><input type="range" data-key="step" min="0.1" max="0.95" step="0.05" value="0.65" aria-label="Step size"><span class="vi-value" aria-hidden="true"></span></label>
+          <p class="fig-status" data-status aria-live="polite"></p>
+          <figcaption class="fig-caption">One step from $x_k=(-0.2,0.1)$ for $C$ the unit disk and $F(u,v)=(-v-1.5,\,u-1.5)$, a rotation plus a constant, which is monotone and $1$-Lipschitz. Green: the forward step to $z_k=x_k-\lambda F(x_k)$. Dashed: projections onto $C$. Blue: the second evaluation of $F$, used from $x_k$ to reach $w_k=x_k-\lambda F(y_k)$ (extragradient) or as the correction $\lambda(F(x_k)-F(y_k))$ from $y_k$ (Tseng). The ring marks the solution $x^\star\approx(0.957,0.290)$, computed by running the projection method to convergence. At $\lambda=0.65$, Tseng's $x_{k+1}$ has norm $1.088$ and lies outside $C$, while extragradient stays feasible.</figcaption>
         </figure>
 
         <h2 id="proximal-point">The proximal point method</h2>
@@ -134,7 +134,7 @@
         \end{aligned}$$
         <p>Equivalently, each step solves a VI on $C$ with the regularized operator $y\mapsto F(y)+\lambda^{-1}(y-x_k)$. This operator is strongly monotone when $F$ is monotone. For a nonempty zero set of $A$ and a constant $\lambda&gt;0$, the exact iterates converge weakly. A sufficient setting for maximality is a continuous monotone $F$ defined on all of $H$ together with the normal cone to a nonempty closed convex $C$.</p>
 
-        <h2 id="rotation">What happens on a rotation?</h2>
+        <h2 id="rotation">Iterates on a rotation</h2>
         <p>Take $C=\mathbb R^2$ and $F=R$ with $R(u,v)=(-v,u)$. The origin is the unique solution. Since $R^2=-I$ and $\langle x,Rx\rangle=0$, the radius change can be read off from the coefficients of $I$ and $R$.</p>
         <ul>
           <li><strong>Projection.</strong> $\sqrt{1+\lambda^2}&gt;1$ for $\lambda&gt;0$.</li>
@@ -144,16 +144,17 @@
         <p>A forward step alone grows the radius because it adds a perpendicular displacement. The prediction in extragradient introduces the inward term $-\lambda^2 x_k$. At $\lambda=1$ the update is exactly $-R$, so extragradient repeats a four-step orbit. For $\lambda&gt;1$, the multiplier exceeds one. With $P_C=I$, Tseng gives the same update. The proximal solve instead evaluates $F$ implicitly at the next iterate.</p>
 
         <figure class="figure wide vi-figure" data-vi="trajectories">
-          <canvas width="640" height="340" role="img" aria-label="Phase-plane trajectories of projection, extragradient and proximal point"></canvas>
-          <label class="fig-ctrl"><span>View</span><select data-view aria-label="View for the trajectory comparison"><option value="distance">Distance to solution</option><option value="path">Phase portrait</option></select></label>
-          <label class="fig-ctrl"><span>Operator</span><select aria-label="Operator for the trajectory comparison"><option value="rotation">Rotation R</option><option value="identity">Identity I</option></select></label>
-          <label class="fig-ctrl"><span>Step size <i>λ</i></span><input data-step type="range" min="0.1" max="1.6" step="0.05" value="0.65" aria-label="Step size for trajectory comparison"><span class="vi-value" aria-hidden="true"></span></label>
-          <label class="fig-ctrl"><span>Iterations</span><input data-count type="range" min="0" max="16" step="1" value="8" aria-label="Number of iterations"><span class="vi-value" aria-hidden="true"></span></label>
-          <ul class="vi-legend" aria-label="Trajectory legend">
-            <li class="vi-coral">Projection</li><li class="vi-gold">Extragradient / Tseng</li><li class="vi-blue">Proximal point</li>
+          <canvas width="640" height="400" role="img" aria-label="Iterates of the projection, extragradient and proximal point methods started at (1, 0), drawn in the plane or as distance to the solution on a logarithmic scale."></canvas>
+          <label class="fig-ctrl"><span>View</span><select data-key="view" aria-label="View"><option value="path">Iterates in the plane</option><option value="distance">Distance to x⋆ (log scale)</option></select></label>
+          <label class="fig-ctrl"><span>Operator</span><select data-key="operator" aria-label="Operator"><option value="rotation">Rotation R</option><option value="identity">Identity I</option></select></label>
+          <label class="fig-ctrl"><span>Step size <i>λ</i></span><input type="range" data-key="step" min="0.1" max="1.6" step="0.05" value="0.65" aria-label="Step size"><span class="vi-value" aria-hidden="true"></span></label>
+          <label class="fig-ctrl"><span>Iterations</span><input type="range" data-key="k" min="0" max="16" step="1" value="16" aria-label="Number of iterations shown"><span class="vi-value" aria-hidden="true"></span></label>
+          <div class="fig-btns"><button class="fig-btn" type="button" data-action="play">Play</button><button class="fig-btn" type="button" data-action="reset">Reset</button></div>
+          <ul class="vi-legend" aria-label="Legend">
+            <li class="vi-coral">Projection</li><li class="vi-gold">Extragradient = Tseng</li><li class="vi-blue">Proximal point</li>
           </ul>
-          <p class="fig-status" data-status></p>
-          <figcaption class="fig-caption">All paths start at $(1,0)$. In the distance view the vertical axis is logarithmic, with distances at or below $10^{-12}$ drawn at the same level. Try the rotation at $\lambda=1$ in both views to see the constant distance and the four-step orbit. Switch to the identity to compare with a strongly monotone operator.</figcaption>
+          <p class="fig-status" data-status aria-live="polite"></p>
+          <figcaption class="fig-caption">$C=\mathbb R^2$, start $x_0=(1,0)$, solution $x^\star=0$; the grey circle has radius $1$. Each step multiplies the distance by the factor in the list above: on the rotation, projection spirals outward, extragradient spirals inward for $\lambda&lt;1$, and the proximal point method spirals inward for every $\lambda$. At $\lambda=1$ extragradient cycles through four points on the circle. With the identity, a strongly monotone operator, and $\lambda&lt;1$, all three converge along the axis; for $\lambda&gt;1$ the extragradient factor $1-\lambda+\lambda^2$ exceeds one. The distance view plots $\log_{10}\|x_k\|$; values below $10^{-12}$ are drawn at the bottom.</figcaption>
         </figure>
 
         <h2 id="comparison">Comparing the methods</h2>

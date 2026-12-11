@@ -1,32 +1,37 @@
-.mpc-foundation .fig-ctrl {
-  grid-template-columns: minmax(0, 10em) minmax(0, 1fr) auto;
-}
+/* Figures and layout for the MPC notes (theory and energy-community parts). */
 
-.mpc-foundation .fig-btns .fig-btn {
-  min-height: 38px;
-  color: var(--text);
+.mpc-fig canvas {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  aspect-ratio: var(--ar, 16 / 10);
+  margin: 0 auto;
 }
-
-.mpc-foundation [data-math-demo="horizon"] .vi-muted {
-  --line-color: var(--muted);
+.mpc-fig.mpc-square canvas { max-width: 540px; }
+.mpc-fig .mpc-ctrls { max-width: 600px; margin: 14px auto 0; }
+.mpc-fig .fig-ctrl {
+  display: grid;
+  grid-template-columns: minmax(8.5em, auto) minmax(0, 1fr) 5ch;
+  max-width: none;
+  margin: 8px 0 0;
 }
+.mpc-fig .fig-ctrl input { width: 100%; margin: 0; }
+.mpc-fig .fig-ctrl output { min-width: 0; font-variant-numeric: tabular-nums; }
+.mpc-fig .fig-btn { min-height: 36px; }
+.mpc-fig .fig-status { max-width: 640px; font-variant-numeric: tabular-nums; }
+.mpc-fig .fig-caption { max-width: 640px; margin-inline: auto; text-align: left; }
 
-.mpc-foundation .post-body dl {
-  margin: 1.25em 0;
-}
+.mpc-foundation .post-body dl { margin: 1.25em 0; }
+.mpc-foundation .post-body dt { margin-top: 0.8em; color: var(--text); font-weight: 700; }
+.mpc-foundation .post-body dd { margin: 0.2em 0 0; }
 
-.mpc-foundation .post-body dt {
-  margin-top: 0.8em;
-  color: var(--text);
-  font-weight: 700;
-}
+/* Older residual demos (vi-residual-error-bounds) */
+.mpc-foundation .vi-figure .fig-ctrl { grid-template-columns: minmax(0, 10em) minmax(0, 1fr) auto; }
+.mpc-foundation .fig-btns .fig-btn { min-height: 38px; color: var(--text); }
 
-.mpc-foundation .post-body dd {
-  margin: 0.2em 0 0;
-}
-
-@media (max-width: 400px) {
-  .mpc-foundation .fig-ctrl {
-    grid-template-columns: minmax(0, 8em) minmax(0, 1fr) auto;
-  }
+@media (max-width: 560px) {
+  .mpc-fig canvas { aspect-ratio: var(--ar-m, 4 / 3.4); }
+  .mpc-fig .fig-ctrl { grid-template-columns: minmax(0, 10.2em) minmax(0, 1fr) 4.5ch; gap: 8px; font-size: 12px; }
+  .mpc-fig .fig-status { font-size: 12.5px; }
 }

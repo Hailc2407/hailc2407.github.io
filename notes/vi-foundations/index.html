@@ -74,10 +74,10 @@
         <p>In $\mathbb R^n$, the inner product is the usual dot product. If $F(x^\star)\ne 0$, all of $C$ must lie in the closed half-space through $x^\star$ toward which $F(x^\star)$ points. At an interior solution the test can be made in both signs of every direction, which forces $F(x^\star)=0$. At a boundary solution a nonzero $F(x^\star)$ can satisfy the condition.</p>
 
         <figure class="figure wide vi-figure" data-vi="geometry">
-          <canvas width="640" height="340" role="img" aria-label="A feasible disk, a test point and the half-space defined by the operator at a boundary solution"></canvas>
-          <label class="fig-ctrl"><span>Test point angle</span><input type="range" min="-180" max="180" value="115" aria-label="Test point angle in degrees"><span class="vi-value" aria-hidden="true"></span></label>
-          <p class="fig-status" data-status></p>
-          <figcaption class="fig-caption">On the unit disk, take $x^\star=(1,0)$ and $F(x^\star)=(-1,0)$. Move $y$ around the circle to test the sign of the inner product. The shaded half-plane contains the entire disk.</figcaption>
+          <canvas width="640" height="360" role="img" aria-label="The unit disk, a candidate point on its boundary, the direction of F at that point, and the half-plane of test points with a nonnegative inner product. The part of the disk outside the half-plane is shaded as a violation."></canvas>
+          <label class="fig-ctrl"><span>Candidate angle</span><input type="range" data-key="angle" min="-180" max="180" step="1" value="110" data-unit="°" aria-label="Angle of the candidate point on the circle, in degrees"><span class="vi-value" aria-hidden="true"></span></label>
+          <p class="fig-status" data-status aria-live="polite"></p>
+          <figcaption class="fig-caption">$C$ is the unit disk and $F(x)=x-b$ with $b=(1.55,0.55)$. Move the candidate $x$ along the circle. The blue half-plane holds the test points $y$ with $\langle F(x),y-x\rangle\ge0$, and the orange part of the disk violates the condition. The dashed arrow ends at the test point with the most negative value, $y=-F(x)/\|F(x)\|$. The orange part disappears only at $x^\star=b/\|b\|$ (angle $19.5^\circ$), where the whole disk lies in the half-plane. The status line gives $\min_{y\in C}\langle F(x),y-x\rangle=-\|F(x)\|-\langle F(x),x\rangle$.</figcaption>
         </figure>
 
         <h2 id="projection">Projection and the normal cone</h2>
@@ -92,10 +92,10 @@
         <p>Set $N_C(p)=\varnothing$ outside $C$. Then $z-p\in N_C(p)$ describes the projection condition and $-F(x^\star)\in N_C(x^\star)$ describes the VI. For the unit disk, every nonzero outward normal at a boundary point is a positive multiple of the radius through that point.</p>
 
         <figure class="figure wide vi-figure" data-vi="projection">
-          <canvas width="640" height="340" role="img" aria-label="Projection onto the unit disk, showing the outward normal and a feasible displacement"></canvas>
-          <label class="fig-ctrl"><span>Input coordinate <i>z</i><sub>1</sub></span><input type="range" min="-1.5" max="1.5" step="0.05" value="1.3" aria-label="First coordinate of the projection input"><span class="vi-value" aria-hidden="true"></span></label>
-          <p class="fig-status" data-status></p>
-          <figcaption class="fig-caption">Slide $z=(z_1,0.65)$ through the disk. When $z$ is outside, the green arrow $z-p$ points outward from $p=P_C(z)$ and forms an obtuse angle with the blue feasible displacement $y-p$. Inside the disk, $p=z$ and the green arrow vanishes.</figcaption>
+          <canvas width="640" height="360" role="img" aria-label="Projection of a point onto the unit disk. The vector from the projection to the point is normal to the tangent line, and it makes an obtuse angle with the displacement to a feasible point."></canvas>
+          <label class="fig-ctrl"><span>Coordinate <i>z</i><sub>1</sub></span><input type="range" data-key="z1" min="-1.6" max="1.6" step="0.05" value="1.3" aria-label="First coordinate of the projected point"><span class="vi-value" aria-hidden="true"></span></label>
+          <p class="fig-status" data-status aria-live="polite"></p>
+          <figcaption class="fig-caption">$C$ is the unit disk, $z=(z_1,0.65)$ and $y=(-0.4,-0.3)$. For $z$ outside $C$, the projection is $p=z/\|z\|$ and $z-p$ is perpendicular to the tangent line at $p$. The blue half-plane $\{y:\langle z-p,y-p\rangle\le0\}$ contains the whole disk, so the angle between $z-p$ and $y-p$ is at least $90^\circ$ for every $y\in C$. For $z$ inside $C$, $p=z$.</figcaption>
         </figure>
 
         <h2 id="operator-assumptions">What the operator assumptions measure</h2>
@@ -110,10 +110,10 @@
         <p>Monotonicity implies pseudomonotonicity by adding $\langle F(y)-F(x),y-x\rangle\ge0$ to the premise. Cocoercivity implies monotonicity and $1/\beta$-Lipschitz continuity by Cauchy–Schwarz. Strong monotonicity plus $L$-Lipschitz continuity implies $\mu/L^2$-cocoercivity. A gradient of a convex differentiable function on $H$ with an $L$-Lipschitz gradient is $1/L$-cocoercive by the Baillon–Haddad theorem.</p>
 
         <figure class="figure wide vi-figure" data-vi="operator">
-          <canvas width="640" height="340" role="img" aria-label="The displacement and operator difference for a mixture of the identity and a ninety-degree rotation"></canvas>
-          <label class="fig-ctrl"><span>Identity coefficient <i>a</i></span><input type="range" min="-0.75" max="1.5" step="0.05" value="0" aria-label="Identity coefficient"><span class="vi-value" aria-hidden="true"></span></label>
-          <p class="fig-status" data-status></p>
-          <figcaption class="fig-caption">For $F=aI+R$ and $R(u,v)=(-v,u)$, $\langle e,d\rangle=a\|d\|^2$ and $\|e\|=\sqrt{a^2+1}\|d\|$. At $a=0$ the operator is monotone and $1$-Lipschitz, while its nonzero perpendicular component rules out cocoercivity.</figcaption>
+          <canvas width="640" height="360" role="img" aria-label="The displacement d and the operator difference e for a mixture of the identity and a ninety-degree rotation, with the component of e along d marked."></canvas>
+          <label class="fig-ctrl"><span>Coefficient <i>a</i></span><input type="range" data-key="a" min="-0.75" max="1.5" step="0.05" value="0" aria-label="Coefficient of the identity"><span class="vi-value" aria-hidden="true"></span></label>
+          <p class="fig-status" data-status aria-live="polite"></p>
+          <figcaption class="fig-caption">For $F=aI+R$ with $R(u,v)=(-v,u)$, every pair of points gives $\langle e,d\rangle=a\|d\|^2$ and $\|e\|=\sqrt{a^2+1}\,\|d\|$. The figure takes $d=(1,0)$, so $e=(a,1)$, and the violet segment is $\langle e,d\rangle$. Monotonicity asks $e$ to stay in the green half-plane. At $a=0$, $e\perp d$: the operator is monotone and $1$-Lipschitz but not cocoercive. For $a&gt;0$ it is $a$-strongly monotone and $a/(1+a^2)$-cocoercive.</figcaption>
         </figure>
         <p>For $F(x)=Ax+b$ on $\mathbb R^n$, monotonicity is equivalent to positive semidefiniteness of $(A+A^\top)/2$. The skew-symmetric part vanishes in $d^\top A d$, although it can still change the trajectory of an algorithm. Pseudomonotonicity can hold for a decreasing map. For example, $F(x)=2-x$ is positive on $[0,1]$, so the premise of the sign test forces $y\ge x$ and the conclusion follows.</p>
 
@@ -128,7 +128,7 @@
 
         <h2>References</h2>
         <ul class="refs">
-          <li>F. Facchinei and J.-S. Pang, <a href="https://link.springer.com/book/10.1007/b97544"><em>Finite-Dimensional Variational Inequalities and Complementarity Problems</em></a>, Springer, 2003.</li>
+          <li>F. Facchinei and J.-S. Pang, <a href="https://doi.org/10.1007/b97543"><em>Finite-Dimensional Variational Inequalities and Complementarity Problems</em>, Volume I</a>, Springer, 2003.</li>
           <li>P. L. Combettes, <a href="https://arxiv.org/abs/1802.02694"><em>Monotone Operator Theory in Convex Optimization</em></a>, 2018.</li>
         </ul>
       </div>

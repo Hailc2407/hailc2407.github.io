@@ -80,18 +80,22 @@
           d&=f(U)+\langle\nabla f(U),S-U\rangle\le f^\star,\\
           G(U)&=\langle\nabla f(U),U-S\rangle\ge f(U)-f^\star .
         \end{aligned}$$
-        <p>The computable quantity $G(U)$ is the Frank–Wolfe gap. The illustration uses it only to bound the cost error. The iterates themselves come from projected gradient descent.</p>
+        <p>The computable quantity $G(U)$ is the Frank–Wolfe gap. The illustration uses it only to bound the cost error. The iterates themselves come from projected gradient descent. The gap can be much larger than $f(U)-f^\star$: at $x=2.15$ after three iterations it is about $3.6\times10^{-2}$, while the true cost error is about $1.3\times10^{-4}$. A tighter lower bound $d$ gives a smaller ball.</p>
 
-        <figure class="figure wide vi-figure" data-math-demo="stopping">
-          <canvas width="640" height="340" role="img" aria-label="A certified ball around the QP iterate and its intersection with the first-input interval"></canvas>
-          <ul class="vi-legend" aria-label="Solution bound legend">
-            <li class="vi-coral">Current iterate</li><li class="vi-gold">Feasible box and reference optimum</li><li class="vi-blue">Ball and first-input interval</li>
-          </ul>
-          <label class="fig-ctrl"><span>Initial state <i>x</i></span><input type="range" min="-3.5" max="3.5" step="0.05" value="2.15"><span class="vi-value" aria-hidden="true"></span></label>
-          <label class="fig-ctrl"><span>Solver iterations</span><input type="range" min="0" max="12" step="1" value="3" data-digits="0"><span class="vi-value" aria-hidden="true"></span></label>
-          <label class="fig-ctrl"><span>Input tolerance <i>ε</i></span><input type="range" min="0.01" max="0.5" step="0.01" value="0.08"><span class="vi-value" aria-hidden="true"></span></label>
-          <p class="fig-status" data-status role="status"></p>
-          <figcaption class="fig-caption">This is the same two-step QP, with the smallest eigenvalue of $H$ as $\mu$. The solver starts at zero and uses step size $0.4$. The ball can extend beyond the plot at early iterations. The segment below the box bounds the first input. The figure evaluates the bound in floating-point arithmetic and rounds the displayed endpoints outward.</figcaption>
+        <figure class="figure mpc-fig mpc-square" data-mpc-fig="stopping" style="--ar: 1 / 1; --ar-m: 1 / 1.08">
+          <canvas role="img" aria-label="The square of feasible two-move plans, the projected-gradient iterates starting at zero, a ball around the current iterate that contains the optimum, and below the square a number line with the resulting interval for the first input."></canvas>
+          <div class="mpc-ctrls">
+            <label class="fig-ctrl"><span>Initial state <i>x</i></span><input type="range" name="x" min="-3.5" max="3.5" step="0.05" value="2.15"><output></output></label>
+            <label class="fig-ctrl"><span>Iterations</span><input type="range" name="n" min="0" max="12" step="1" value="2" data-digits="0"><output></output></label>
+            <label class="fig-ctrl"><span>Tolerance <i>ε</i></span><input type="range" name="eps" min="0.01" max="0.5" step="0.01" value="0.08"><output></output></label>
+          </div>
+          <div class="fig-btns">
+            <button type="button" class="fig-btn" data-act="play">Play</button>
+            <button type="button" class="fig-btn" data-act="step">Next iteration</button>
+            <button type="button" class="fig-btn" data-act="reset">Reset</button>
+          </div>
+          <p class="fig-status" role="status"></p>
+          <figcaption class="fig-caption">The two-move QP of Part 2 with $|u_j|\le1$. Projected gradient starts at $U=0$ with step $0.4$ (grey path, mint dot for the current iterate). The blue ball has radius $R=\sqrt{2G(U)/\mu}$ with $\mu=(5-\sqrt5)/2$, the smallest eigenvalue of $H$, and must contain $U^\star$ (violet ring). Its shadow on the $u_0$ axis, clipped to $[-1,1]$, is the blue interval for $u_0^\star$. The mint bracket is $u_0\pm\varepsilon$. The solver may stop when the interval fits inside the bracket. Endpoints in the status line are rounded outward.</figcaption>
         </figure>
 
         <h2>From a first-move bound to the closed loop</h2>
@@ -101,8 +105,8 @@
 
         <h2>References</h2>
         <ul class="refs">
-          <li>J. B. Rawlings, D. Q. Mayne and M. M. Diehl, <a href="https://sites.engineering.ucsb.edu/~jbraw/mpc/"><em>Model Predictive Control</em></a>, 2nd ed.</li>
-          <li>P. O. M. Scokaert, D. Q. Mayne and J. B. Rawlings, <a href="https://doi.org/10.1109/9.751369"><em>Suboptimal Model Predictive Control (Feasibility Implies Stability)</em></a>, 1999.</li>
+          <li>J. B. Rawlings, D. Q. Mayne and M. M. Diehl, <a href="https://sites.engineering.ucsb.edu/~jbraw/mpc/"><em>Model Predictive Control: Theory, Computation, and Design</em></a>, 2nd ed., Nob Hill, 2017, Chapter 2.</li>
+          <li>P. O. M. Scokaert, D. Q. Mayne and J. B. Rawlings, <a href="https://doi.org/10.1109/9.751369"><em>Suboptimal Model Predictive Control (Feasibility Implies Stability)</em></a>, IEEE Transactions on Automatic Control 44(3), 1999.</li>
           <li>S. Boyd and L. Vandenberghe, <a href="https://web.stanford.edu/~boyd/cvxbook/"><em>Convex Optimization</em></a>, 2004, Chapter 5.</li>
           <li>M. Jaggi, <a href="https://proceedings.mlr.press/v28/jaggi13.html"><em>Revisiting Frank-Wolfe</em></a>, 2013, Section 2.</li>
         </ul>
@@ -115,7 +119,6 @@
 
   <script src="../../content.js"></script>
   <script src="../notes.js"></script>
-  <script defer src="../note-plots.js"></script>
   <script defer src="../mpc-foundations.js"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"

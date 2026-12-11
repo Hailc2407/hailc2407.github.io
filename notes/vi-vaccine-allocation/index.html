@@ -80,6 +80,12 @@
         <p>Here $\beta$ is the transmission rate, $\gamma$ is the recovery rate, and $\rho\in[0,1/2]$ is the share of contacts with the other region. At $\rho=0$ the trajectories are independent once $v$ is fixed. For $\rho&gt;0$, changing one allocation changes the initial susceptible fraction in that region and can affect both trajectories.</p>
         <p>Let $S_i(t;v)$ denote the susceptible fraction arising from allocation $v$. Over a fixed horizon $T$, the cost to region $i$ is its cumulative fraction of <strong>new infections after the campaign</strong>.</p>
         $$A_i(v)=\int_0^T S_i(t;v)\lambda_i(t;v)\,dt=S_i(0;v)-S_i(T;v).$$
+        <figure class="figure wide vi-figure" id="vaccine-epidemic">
+          <canvas width="640" height="380" role="img" aria-label="Infectious fractions in the two regions over the horizon for a chosen split of the stock, compared with no vaccination."></canvas>
+          <label class="fig-ctrl"><span>Region 1 share</span><input type="range" min="0" max="100" step="0.5" value="53.5" aria-label="Region 1 share of the whole stock"><span class="vi-value" aria-hidden="true"></span></label>
+          <p class="fig-status" data-status aria-live="polite"></p>
+          <figcaption class="fig-caption">The infectious fractions $I_1$ and $I_2$ when the whole stock $V=0.2$ is split between the regions (solid), and without vaccination (dashed), for the parameters of the numerical example below. Region 1 starts with four times as many infectious people. The status line gives the costs $A_i$, the new infections up to $T=60$. Classical Runge–Kutta, step $T/600$.</figcaption>
+        </figure>
 
         <h2 id="game">A game with a shared stock</h2>
         <p>Holding $v_j$ fixed, region $i$ solves a one-variable problem.</p>
@@ -87,11 +93,11 @@
         <p>Here $A_i(w_i,v_j)$ denotes the cost with region $i$'s allocation replaced by $w_i$. At a generalized Nash equilibrium, each region solves its own problem given the other region's allocation. The feasible interval depends on the other player's choice because the same stock appears in both problems.</p>
 
         <figure class="figure wide vi-figure" id="vaccine-feasible">
-          <canvas width="640" height="340" role="img" aria-label="The feasible vaccine allocation triangle, showing a point and the two directions of unilateral choice"></canvas>
-          <label class="fig-ctrl"><span>Stock used</span><input type="range" min="0" max="100" value="75" aria-label="Percentage of stock used"><span class="vi-value" aria-hidden="true"></span></label>
+          <canvas width="640" height="400" role="img" aria-label="The triangle of feasible allocations with its full-stock edge, an allocation v and the ranges each region can reach by changing only its own dose."></canvas>
+          <label class="fig-ctrl"><span>Stock used</span><input type="range" min="0" max="100" value="75" aria-label="Percentage of the stock that is allocated"><span class="vi-value" aria-hidden="true"></span></label>
           <label class="fig-ctrl"><span>Region 1 share</span><input type="range" min="0" max="100" value="55" aria-label="Region 1 share of the allocated doses"><span class="vi-value" aria-hidden="true"></span></label>
-          <p class="fig-status" data-status></p>
-          <figcaption class="fig-caption">A unilateral change follows a horizontal or vertical dashed segment. At full use, neither region can increase its own allocation while the other region's allocation is fixed. Moving along the sloped edge instead transfers doses between regions.</figcaption>
+          <p class="fig-status" data-status aria-live="polite"></p>
+          <figcaption class="fig-caption">The triangle $C$ for $V=0.2$. From the allocation $v$, region 1 alone can move along the green dashed segment and region 2 alone along the blue one; both segments end on the full-stock edge, because each region's upper limit $V-v_j$ depends on the other region. At full use both segments shrink to the point $v$, and only a transfer along the edge changes the split. The ring marks the variational equilibrium $v^\star$ computed below.</figcaption>
         </figure>
 
         <h2 id="vi">From the game to a variational inequality</h2>
@@ -135,14 +141,10 @@
         <p>Along the full-stock edge, the two marginal-benefit curves meet numerically at $v^\star\approx(0.107054,0.092946)$. This gives about $53.5\%$ of the available doses to region 1. Both displayed benefits there are approximately $1.26728$. The equality of the two components of $F$, with their common value negative, is also a direct check of the VI at an exact crossing. For any $w\in C$, the inner product then equals $\mu(V-w_1-w_2)\ge0$.</p>
 
         <figure class="figure wide vi-figure" id="vaccine-marginals">
-          <canvas width="640" height="340" role="img" aria-label="The two own-region marginal-benefit curves along the full-stock edge and their crossing"></canvas>
-          <label class="fig-ctrl"><span>Region 1 share</span><input type="range" min="0" max="100" step="0.01" value="50" aria-label="Region 1 share of the entire stock"><span class="vi-value" aria-hidden="true"></span></label>
-          <ul class="vi-legend" aria-label="Curve legend">
-            <li class="vi-coral">Region 1: −F₁</li>
-            <li class="vi-gold">Region 2: −F₂</li>
-          </ul>
-          <p class="fig-status" data-status></p>
-          <figcaption class="fig-caption">Move the split along $v_1+v_2=V$. The crossing marks equal own-region marginal benefits. Away from it, the VI comparison points toward transferring doses to the region whose marginal benefit is larger.</figcaption>
+          <canvas width="640" height="400" role="img" aria-label="The two own-region marginal benefits along the full-stock edge, crossing at a region 1 share of about 53.5 percent."></canvas>
+          <label class="fig-ctrl"><span>Region 1 share</span><input type="range" min="0" max="100" step="0.5" value="25" aria-label="Region 1 share of the whole stock"><span class="vi-value" aria-hidden="true"></span></label>
+          <p class="fig-status" data-status aria-live="polite"></p>
+          <figcaption class="fig-caption">Along the full-stock edge $v=(s,V-s)$, the curves are $-F_1$ and $-F_2$, computed at 81 shares from the sensitivity equations below. At a share where $-F_1&gt;-F_2$, the VI test with a transfer toward region 1 is negative, so moving doses to region 1 is the direction the arrow shows; the opposite holds on the other side. The curves cross once, at $v^\star\approx(0.1071,0.0929)$, where $g(s^\star)=0$.</figcaption>
         </figure>
         <p>The draft reports a single observed crossing and negative own marginal costs on a finite grid. The signs and uniqueness over the whole triangle would require bounds between sample points. The displayed split is a numerical result for this model.</p>
 
