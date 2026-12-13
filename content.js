@@ -345,12 +345,15 @@ window.SITE = {
       relation: "Undergraduate thesis advisor and co-author",
       email: "thuy.nguyenthithu2@hust.edu.vn",
     },
+    // Temporarily hidden: Prof. Ali Moussaoui. Remove /* and */ to show again.
+    /*
     {
       name: "Prof. Ali Moussaoui",
       org: "<a href='https://cosmos-vn.org/' target='_blank' rel='noopener'>COSMOS Lab</a>, <a href='https://vinuni.edu.vn' target='_blank' rel='noopener'>VinUniversity</a>",
       relation: "Research supervisor since Sep 2026",
       email: "",
     },
+    */
   ],
 
   /* ---------- Notes (separate pages under notes/) ---------- */
