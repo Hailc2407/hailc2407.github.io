@@ -10,7 +10,7 @@
   <meta property="og:type" content="article">
   <meta property="og:title" content="Model Predictive Control for Energy Communities">
   <meta property="og:description" content="A receding-horizon model for charging EVs, trading EVs, and prosumers with matched transactions.">
-  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../../assets/img/favicon.svg?v=4" type="image/svg+xml">
   <script>
     (function () {
       try {
@@ -19,23 +19,23 @@
       } catch (e) {}
     })();
   </script>
+  <script src="../static-figures.js?v=17"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
-  <link rel="stylesheet" href="../../assets/css/style.css">
-  <link rel="stylesheet" href="../notes.css">
-  <link rel="stylesheet" href="../vi.css">
-  <link rel="stylesheet" href="../mpc.css">
-  <link rel="stylesheet" href="../mpc-foundations.css">
+  <link rel="stylesheet" href="../../assets/css/style.css?v=17">
+  <link rel="stylesheet" href="../notes.css?v=17">
+  <link rel="stylesheet" href="../vi.css?v=17">
+  <link rel="stylesheet" href="../mpc.css?v=17">
+  <link rel="stylesheet" href="../mpc-foundations.css?v=17">
 </head>
-<body class="notes-page vi-note mpc-note" data-root="../../" data-slug="mpc-energy-community">
+<body class="notes-page vi-note mpc-note" data-root="../../" data-slug="mpc-energy-community" data-page="notes/">
   <a class="skip-link" href="#main">Skip to content</a>
-  <div class="progress" aria-hidden="true"></div>
 
   <header class="navbar">
     <div class="navbar-inner">
-      <a class="brand" href="../../">Hai Canh LE</a>
+      <a class="brand" href="../../"><svg class="logo" width="26" height="26" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#c8102e"/><g fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M24 12C23 22 21 36 17 52"/><path d="M46 12C44 26 42 40 41 52"/><path d="M14 36C21 30 31 32 38 30C43 28.5 47 27 51 24"/></g></svg>Hai Canh LE</a>
       <nav class="nav-links" id="nav-links" aria-label="Site"></nav>
       <div class="nav-tools">
         <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch theme">
@@ -59,10 +59,6 @@
 
       <div class="post-body">
         <p class="mpc-lead">A car needs 4 kWh. A nearby home has rooftop solar, and a second car can store electricity for the home. How much should the first car buy from the home, and how much should it buy from the retailer?</p>
-        <figure class="mpc-hero">
-          <img src="energy-community.webp" width="1200" height="800" alt="A blue electric car at a street charger, a solar-roof home, and an orange electric car connected to the home">
-          <figcaption>In this illustration, the blue car needs to charge. The home both produces and consumes electricity, so it is a <em>prosumer</em>. The orange car offers some of its battery capacity for storage.</figcaption>
-        </figure>
 
         <h2>Who can trade with whom?</h2>
         <figure class="figure mpc-fig" data-mpc-energy="flows" style="--ar: 16 / 8.5; --ar-m: 4 / 4.4">
@@ -93,25 +89,11 @@
 
         <h2>Plan ahead, apply the first slot</h2>
         <p>Suppose solar generation is expected to rise next hour. The home can plan to sell or store more energy then. When the hour arrives, the community measures the batteries and checks who is still connected before making a new plan. This is <strong>model predictive control</strong> (MPC).</p>
-        <figure class="figure mpc-fig" data-mpc-energy="timeline" style="--ar: 16 / 7.5; --ar-m: 4 / 3.6">
-          <canvas role="img" aria-label="Twelve hourly slots with an illustrative generation forecast above them. A window of H slots moves to the right: its first slot is applied, the others are planned, and earlier slots are done."></canvas>
-          <div class="mpc-ctrls">
-            <label class="fig-ctrl"><span>Horizon <i>H</i></span><input type="range" name="H" min="2" max="4" step="1" value="3" data-digits="0"><output></output></label>
-            <label class="fig-ctrl"><span>Decision time <i>t</i></span><input type="range" name="t" min="0" max="9" step="1" value="2" data-digits="0"><output></output></label>
-          </div>
-          <div class="fig-btns">
-            <button type="button" class="fig-btn" data-act="play">Play</button>
-            <button type="button" class="fig-btn" data-act="step">Next slot</button>
-            <button type="button" class="fig-btn" data-act="reset">Reset</button>
-          </div>
-          <p class="fig-status" role="status"></p>
-          <figcaption class="fig-caption">At decision time $t$ the community measures battery levels and connections, then plans the slots $t,\ldots,t+H-1$. Only slot $t$ (mint) is carried out. The planned slots (violet) are recomputed one slot later, when the window has moved and new measurements are available. The bars are an illustrative generation forecast, not data.</figcaption>
-        </figure>
         <p>In symbols, the current horizon is $\mathcal H_t=\{t,\ldots,t+H-1\}$. At the start of a solve, initial battery states, base prices and forecasts are fixed. The first slot becomes the actual decision. The rest is a plan to revisit.</p>
 
         <h2>What makes a plan feasible?</h2>
         <dl class="mpc-model-rules">
-          <div><dt class="mpc-buyer">Charging EV</dt><dd>Purchases from all suppliers must add up to the requested charge. The slider above keeps that total at 4 kWh.</dd></div>
+          <div><dt class="mpc-buyer">Charging EV</dt><dd>Purchases from all suppliers must add up to the requested charge.</dd></div>
           <div><dt class="mpc-storage">Trading EV</dt><dd>Energy carried over plus charging minus discharging gives the new stored energy. The result must fit in the capacity offered to the community.</dd></div>
           <div><dt class="mpc-home">Prosumer</dt><dd>Solar generation, imports and energy returned from storage must cover consumption, exports, EV sales and energy sent into storage.</dd></div>
         </dl>
@@ -205,10 +187,11 @@
     <footer class="footer" id="footer"></footer>
   </main>
 
-  <script src="../../content.js"></script>
-  <script src="../notes.js"></script>
-  <script defer src="../mpc-foundations.js"></script>
-  <script defer src="../mpc.js"></script>
+  <script src="../../content.js?v=17"></script>
+  <script src="../../assets/js/site.js?v=17"></script>
+  <script src="../notes.js?v=17"></script>
+  <script defer src="../mpc-foundations.js?v=17"></script>
+  <script defer src="../mpc.js?v=17"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"
     onload="renderMathInElement(document.querySelector('.post-body'), { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false })"></script>

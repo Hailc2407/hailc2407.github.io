@@ -944,5 +944,95 @@
   }
   if (motion.addEventListener) motion.addEventListener("change", () => syncSMIL());
 
-  window.Diagrams = { flow, icon, monogram, heroField, heroLoop, syncSMIL, method: { fishery, svi, golden } };
+  /* ======================================================================
+     Application figure: schematic of the Nash–Cournot market model and of
+     the regulator's choice (structure only, no numbers or solutions).
+     ====================================================================== */
+  function cournot(el) {
+    const mk = uid();
+    const company = (y, name, i) => `
+      <rect class="box" x="16" y="${y}" width="178" height="66" rx="4"/>
+      <text class="t-strong" x="30" y="${y + 21}">${name}</text>
+      <text class="math sm" x="30" y="${y + 40}">q<tspan font-size="9" dy="3">${i}</tspan><tspan dy="-3"> ∈ [ℓ</tspan><tspan font-size="9" dy="3">${i}</tspan><tspan dy="-3">, u</tspan><tspan font-size="9" dy="3">${i}</tspan><tspan dy="-3">]</tspan></text>
+      <text class="math sm" x="30" y="${y + 58}">cost c<tspan font-size="9" dy="3">${i}</tspan><tspan dy="-3">(q</tspan><tspan font-size="9" dy="3">${i}</tspan><tspan dy="-3">)</tspan></text>`;
+    const arrow = (d, cls = "line-text") => `<path class="${cls}" d="${d}" fill="none" marker-end="url(#${mk})"/>`;
+    // Portrait layout for phones: companies on top, market, then regulator.
+    const mk2 = uid();
+    const arrow2 = (d, cls = "line-text") => `<path class="${cls}" d="${d}" fill="none" marker-end="url(#${mk2})"/>`;
+    const small = (x, y, name, i) => `
+      <rect class="box" x="${x}" y="${y}" width="104" height="62" rx="4"/>
+      <text class="t-strong" x="${x + 52}" y="${y + 19}" text-anchor="middle">${name}</text>
+      <text class="math sm" x="${x + 52}" y="${y + 37}" text-anchor="middle">q<tspan font-size="9" dy="3">${i}</tspan><tspan dy="-3"> ∈ [ℓ</tspan><tspan font-size="9" dy="3">${i}</tspan><tspan dy="-3">, u</tspan><tspan font-size="9" dy="3">${i}</tspan><tspan dy="-3">]</tspan></text>
+      <text class="math sm" x="${x + 52}" y="${y + 54}" text-anchor="middle">cost c<tspan font-size="9" dy="3">${i}</tspan><tspan dy="-3">(q</tspan><tspan font-size="9" dy="3">${i}</tspan><tspan dy="-3">)</tspan></text>`;
+    const portrait = `
+        <svg class="dg only-narrow" viewBox="0 0 360 462" role="img" aria-label="The same model drawn top to bottom: companies, market, regulator.">
+          <defs><marker id="${mk2}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fill-text"/></marker></defs>
+          ${small(2, 6, "Company 1", "1")}
+          ${small(128, 6, "Company i", "i")}
+          ${small(254, 6, "Company N", "N")}
+          <text class="t-faint" x="117" y="40" text-anchor="middle">⋯</text>
+          <text class="t-faint" x="243" y="40" text-anchor="middle">⋯</text>
+          ${arrow2("M54 68 C54 100 140 104 158 128")}
+          ${arrow2("M180 68 L180 126")}
+          ${arrow2("M306 68 C306 100 220 104 202 128")}
+          <rect class="box" x="90" y="130" width="180" height="78" rx="4" style="stroke: var(--coral)"/>
+          <text class="t-strong" x="180" y="151" text-anchor="middle">Market</text>
+          <text class="math sm" x="180" y="172" text-anchor="middle">Q = q₁ + ⋯ + q<tspan font-size="9" dy="3">N</tspan></text>
+          <text class="math sm" x="180" y="194" text-anchor="middle">P(Q) = α − βQ</text>
+          <text class="t-coral" x="180" y="232" text-anchor="middle">price P(Q) paid to every company;</text>
+          <text class="math sm" x="180" y="252" text-anchor="middle">company i maximises π<tspan font-size="9" dy="3">i</tspan><tspan dy="-3">(q) = q</tspan><tspan font-size="9" dy="3">i</tspan><tspan dy="-3"> P(Q) − c</tspan><tspan font-size="9" dy="3">i</tspan><tspan dy="-3">(q</tspan><tspan font-size="9" dy="3">i</tspan><tspan dy="-3">)</tspan></text>
+          ${arrow2("M180 266 L180 316")}
+          <text class="halo" x="190" y="294">equilibria 𝒮ᴰ</text>
+          <rect class="box" x="90" y="318" width="180" height="78" rx="4" style="stroke: var(--gold)"/>
+          <text class="t-strong" x="180" y="339" text-anchor="middle">Regulator</text>
+          <text class="math sm" x="180" y="360" text-anchor="middle">reference q<tspan font-size="9" dy="-5">ref</tspan></text>
+          <text class="math sm" x="180" y="382" text-anchor="middle">emissions e, weight γ</text>
+          ${arrow2("M180 396 L180 430")}
+          <text class="t-gold t-strong" x="180" y="450" text-anchor="middle">one dispatch p† ∈ 𝒮ᴰ</text>
+        </svg>`;
+    el.innerHTML = `
+      <div class="mp-row">
+        <svg class="dg only-wide" viewBox="0 0 680 330" role="img" aria-label="Schematic of the model: N companies choose their outputs; the market adds them up and sets one price; each company maximises its profit; a regulator chooses one Minty equilibrium from a reference dispatch and emission rates.">
+          <defs><marker id="${mk}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fill-text"/></marker></defs>
+
+          ${company(14, "Company 1", "1")}
+          <text class="t-faint" x="105" y="103" text-anchor="middle">⋮</text>
+          ${company(122, "Company i", "i")}
+          <text class="t-faint" x="105" y="211" text-anchor="middle">⋮</text>
+          ${company(230, "Company N", "N")}
+
+          ${arrow("M194 47 C230 47 236 140 266 148")}
+          ${arrow("M194 155 L266 160")}
+          ${arrow("M194 263 C230 263 236 180 266 172")}
+          <text class="math sm halo" x="228" y="80">q₁</text>
+          <text class="math sm halo" x="226" y="150">qᵢ</text>
+          <text class="math sm halo" x="226" y="246">q<tspan font-size="9" dy="3">N</tspan></text>
+
+          <rect class="box" x="268" y="116" width="168" height="84" rx="4" style="stroke: var(--coral)"/>
+          <text class="t-strong" x="352" y="139" text-anchor="middle">Market</text>
+          <text class="math sm" x="352" y="161" text-anchor="middle">Q = q₁ + ⋯ + q<tspan font-size="9" dy="3">N</tspan></text>
+          <text class="math sm" x="352" y="184" text-anchor="middle">P(Q) = α − βQ</text>
+
+          ${arrow("M300 200 C300 268 240 290 198 290", "line-coral dash")}
+          <text class="t-coral halo" x="306" y="244">price P(Q) paid to every company</text>
+          <text class="math sm halo" x="306" y="266">company i maximises π<tspan font-size="9" dy="3">i</tspan><tspan dy="-3">(q) = q</tspan><tspan font-size="9" dy="3">i</tspan><tspan dy="-3"> P(Q) − c</tspan><tspan font-size="9" dy="3">i</tspan><tspan dy="-3">(q</tspan><tspan font-size="9" dy="3">i</tspan><tspan dy="-3">)</tspan></text>
+
+          ${arrow("M436 158 L512 158")}
+          <text class="halo" x="474" y="148" text-anchor="middle">equilibria</text>
+          <text class="math sm halo" x="474" y="178" text-anchor="middle">𝒮ᴰ</text>
+
+          <rect class="box" x="514" y="116" width="152" height="84" rx="4" style="stroke: var(--gold)"/>
+          <text class="t-strong" x="590" y="139" text-anchor="middle">Regulator</text>
+          <text class="math sm" x="590" y="161" text-anchor="middle">reference q<tspan font-size="9" dy="-5">ref</tspan></text>
+          <text class="math sm" x="590" y="184" text-anchor="middle">emissions e, weight γ</text>
+
+          ${arrow("M590 200 L590 220")}
+          <text class="t-gold t-strong halo" x="590" y="238" text-anchor="middle">one dispatch p† ∈ 𝒮ᴰ</text>
+        </svg>
+        ${portrait}
+        <p class="mp-caption">Each company chooses its output; the market adds the outputs and sets one price; each company maximises its own profit given the outputs of the others, which gives a Nash–Cournot equilibrium. When the equilibria are not unique, the regulator picks one Minty equilibrium using a reference dispatch and the emission rates.</p>
+      </div>`;
+  }
+
+  window.Diagrams = { flow, icon, monogram, heroField, heroLoop, syncSMIL, method: { fishery, svi, golden, cournot } };
 })();

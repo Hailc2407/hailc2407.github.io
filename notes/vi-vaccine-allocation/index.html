@@ -10,7 +10,7 @@
   <meta property="og:type" content="article">
   <meta property="og:title" content="Vaccine Allocation Between Two Connected Regions">
   <meta property="og:description" content="A two-region vaccine allocation model, its shared-stock game, and the variational inequality for marginal benefits.">
-  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../../assets/img/favicon.svg?v=4" type="image/svg+xml">
   <script>
     (function () {
       try {
@@ -19,21 +19,21 @@
       } catch (e) {}
     })();
   </script>
+  <script src="../static-figures.js?v=17"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
-  <link rel="stylesheet" href="../../assets/css/style.css">
-  <link rel="stylesheet" href="../notes.css">
-  <link rel="stylesheet" href="../vi.css">
+  <link rel="stylesheet" href="../../assets/css/style.css?v=17">
+  <link rel="stylesheet" href="../notes.css?v=17">
+  <link rel="stylesheet" href="../vi.css?v=17">
 </head>
-<body class="notes-page vi-note" data-root="../../" data-slug="vi-vaccine-allocation">
+<body class="notes-page vi-note" data-root="../../" data-slug="vi-vaccine-allocation" data-page="notes/">
   <a class="skip-link" href="#main">Skip to content</a>
-  <div class="progress" aria-hidden="true"></div>
 
   <header class="navbar">
     <div class="navbar-inner">
-      <a class="brand" href="../../">Hai Canh LE</a>
+      <a class="brand" href="../../"><svg class="logo" width="26" height="26" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#c8102e"/><g fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M24 12C23 22 21 36 17 52"/><path d="M46 12C44 26 42 40 41 52"/><path d="M14 36C21 30 31 32 38 30C43 28.5 47 27 51 24"/></g></svg>Hai Canh LE</a>
       <nav class="nav-links" id="nav-links" aria-label="Site"></nav>
       <div class="nav-tools">
         <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch theme">
@@ -80,25 +80,12 @@
         <p>Here $\beta$ is the transmission rate, $\gamma$ is the recovery rate, and $\rho\in[0,1/2]$ is the share of contacts with the other region. At $\rho=0$ the trajectories are independent once $v$ is fixed. For $\rho&gt;0$, changing one allocation changes the initial susceptible fraction in that region and can affect both trajectories.</p>
         <p>Let $S_i(t;v)$ denote the susceptible fraction arising from allocation $v$. Over a fixed horizon $T$, the cost to region $i$ is its cumulative fraction of <strong>new infections after the campaign</strong>.</p>
         $$A_i(v)=\int_0^T S_i(t;v)\lambda_i(t;v)\,dt=S_i(0;v)-S_i(T;v).$$
-        <figure class="figure wide vi-figure" id="vaccine-epidemic">
-          <canvas width="640" height="380" role="img" aria-label="Infectious fractions in the two regions over the horizon for a chosen split of the stock, compared with no vaccination."></canvas>
-          <label class="fig-ctrl"><span>Region 1 share</span><input type="range" min="0" max="100" step="0.5" value="53.5" aria-label="Region 1 share of the whole stock"><span class="vi-value" aria-hidden="true"></span></label>
-          <p class="fig-status" data-status aria-live="polite"></p>
-          <figcaption class="fig-caption">The infectious fractions $I_1$ and $I_2$ when the whole stock $V=0.2$ is split between the regions (solid), and without vaccination (dashed), for the parameters of the numerical example below. Region 1 starts with four times as many infectious people. The status line gives the costs $A_i$, the new infections up to $T=60$. Classical Runge–Kutta, step $T/600$.</figcaption>
-        </figure>
 
         <h2 id="game">A game with a shared stock</h2>
         <p>Holding $v_j$ fixed, region $i$ solves a one-variable problem.</p>
         $$\min_{0\le w_i\le V-v_j} A_i(w_i,v_j)\qquad(i\ne j).$$
         <p>Here $A_i(w_i,v_j)$ denotes the cost with region $i$'s allocation replaced by $w_i$. At a generalized Nash equilibrium, each region solves its own problem given the other region's allocation. The feasible interval depends on the other player's choice because the same stock appears in both problems.</p>
 
-        <figure class="figure wide vi-figure" id="vaccine-feasible">
-          <canvas width="640" height="400" role="img" aria-label="The triangle of feasible allocations with its full-stock edge, an allocation v and the ranges each region can reach by changing only its own dose."></canvas>
-          <label class="fig-ctrl"><span>Stock used</span><input type="range" min="0" max="100" value="75" aria-label="Percentage of the stock that is allocated"><span class="vi-value" aria-hidden="true"></span></label>
-          <label class="fig-ctrl"><span>Region 1 share</span><input type="range" min="0" max="100" value="55" aria-label="Region 1 share of the allocated doses"><span class="vi-value" aria-hidden="true"></span></label>
-          <p class="fig-status" data-status aria-live="polite"></p>
-          <figcaption class="fig-caption">The triangle $C$ for $V=0.2$. From the allocation $v$, region 1 alone can move along the green dashed segment and region 2 alone along the blue one; both segments end on the full-stock edge, because each region's upper limit $V-v_j$ depends on the other region. At full use both segments shrink to the point $v$, and only a transfer along the edge changes the split. The ring marks the variational equilibrium $v^\star$ computed below.</figcaption>
-        </figure>
 
         <h2 id="vi">From the game to a variational inequality</h2>
         <p>The operator collects each region's <em>own</em> marginal cost. It is the pseudogradient of the game.</p>
@@ -154,7 +141,7 @@
           $$\dot p_j=DG(z)p_j,\qquad p_j(0)=-e_j\quad(j=1,2).$$
           <p>The initial sensitivity is $-e_j$ because the campaign changes only the corresponding susceptible fraction. Differentiating $A_i(v)=S_i(0;v)-S_i(T;v)$ yields</p>
           $$F_i(v)=-1-[p_i(T)]_i.$$
-          <p>The figure integrates the state and both sensitivities with classical fourth-order Runge–Kutta at step $T/600$.</p>
+          <p>The curves in the figure are computed by integrating the state and both sensitivities with classical fourth-order Runge–Kutta at step $T/600$.</p>
         </details>
 
         <h2>References</h2>
@@ -169,10 +156,11 @@
     <footer class="footer" id="footer"></footer>
   </main>
 
-  <script src="../../content.js"></script>
-  <script src="../notes.js"></script>
-  <script defer src="../note-plots.js"></script>
-  <script defer src="../vi-vaccine-allocation.js"></script>
+  <script src="../../content.js?v=17"></script>
+  <script src="../../assets/js/site.js?v=17"></script>
+  <script src="../notes.js?v=17"></script>
+  <script defer src="../note-plots.js?v=17"></script>
+  <script defer src="../vi-vaccine-allocation.js?v=17"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"
     onload="renderMathInElement(document.querySelector('.post-body'), { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false })"></script>

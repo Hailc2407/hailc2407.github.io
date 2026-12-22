@@ -10,7 +10,7 @@
   <meta property="og:type" content="article">
   <meta property="og:title" content="The Bolza Problem and the Pontryagin Maximum Principle">
   <meta property="og:description" content="Lecture notes on the Bolza problem: existence of trajectories and of optimal controls, needle variations, and the Pontryagin maximum principle applied to the linear pendulum.">
-  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../../assets/img/favicon.svg?v=4" type="image/svg+xml">
   <script>
     (function () {
       try {
@@ -19,12 +19,13 @@
       } catch (e) {}
     })();
   </script>
+  <script src="../static-figures.js?v=17"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
-  <link rel="stylesheet" href="../../assets/css/style.css">
-  <link rel="stylesheet" href="../notes.css">
+  <link rel="stylesheet" href="../../assets/css/style.css?v=17">
+  <link rel="stylesheet" href="../notes.css?v=17">
   <style>
     @media (max-width: 600px) {
       .figure canvas.wide.tall-sm { aspect-ratio: 4 / 3; }
@@ -33,13 +34,12 @@
     .fig-ctrl + .fig-ctrl { margin-top: 8px; }
   </style>
 </head>
-<body class="notes-page" data-root="../../" data-slug="pontryagin">
+<body class="notes-page" data-root="../../" data-slug="pontryagin" data-page="notes/">
   <a class="skip-link" href="#main">Skip to content</a>
-  <div class="progress" aria-hidden="true"></div>
 
   <header class="navbar">
     <div class="navbar-inner">
-      <a class="brand" href="../../">Hai Canh LE</a>
+      <a class="brand" href="../../"><svg class="logo" width="26" height="26" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#c8102e"/><g fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M24 12C23 22 21 36 17 52"/><path d="M46 12C44 26 42 40 41 52"/><path d="M14 36C21 30 31 32 38 30C43 28.5 47 27 51 24"/></g></svg>Hai Canh LE</a>
       <nav class="nav-links" id="nav-links" aria-label="Site"></nav>
       <div class="nav-tools">
         <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch theme">
@@ -129,13 +129,6 @@
 
         <p>Each $y^{0,u_n}$ is a zigzag between $0$ and $1/n$, so $\sup_t|y^{0,u_n}(t)| = 1/n$. But every trajectory of (3.8) has $|\dot x| = 1$ almost everywhere, and the limit has $\dot x = 0$. The value $0$ is the average of the velocities $\pm1$: it lies in the convex hull $[-1,1]$ of the velocity set, not in the set itself.</p>
 
-        <figure class="figure wide" id="fig-chatter">
-          <canvas class="wide tall-sm" id="fig-chatter-canvas" width="720" height="405" aria-label="Zigzag trajectories x_n of Example 3.1 converging uniformly to zero, with the chattering controls u_n below"></canvas>
-          <div class="fig-ctrl"><label for="fig-chatter-n">n</label><input type="range" id="fig-chatter-n" min="1" max="30" step="1" value="1"><output id="fig-chatter-out" for="fig-chatter-n">1</output></div>
-          <div class="fig-btns"><button class="fig-btn" type="button" id="fig-chatter-play">Play</button><button class="fig-btn" type="button" id="fig-chatter-reset">Reset</button></div>
-          <p class="fig-status" id="fig-chatter-status" aria-live="polite"></p>
-          <figcaption class="fig-caption">Example 3.1 on $[0,2]$. Top: the trajectory $y^{0,u_n}$ (exact, piecewise linear) and the limit $x\equiv0$. Bottom: the control $u_n$, which switches between $\pm1$ every $1/n$.</figcaption>
-        </figure>
 
         <p>So closure needs an extra hypothesis. The lecture shows that convexity of the velocity sets is enough. The tool is to rewrite the control system as a differential inclusion.</p>
 
@@ -256,13 +249,6 @@
         $$\frac{d}{dt}\big[p^*(t)v(t)\big] = \dot p^*(t)v(t) + p^*(t)\dot v(t) = -p^*D_xf\,v + p^*D_xf\,v = 0.$$
         <p>Hence $p^*(\tau)v(\tau) = p^*(T)v(T) = D\psi(x^*(T))\,v(T)\ge0$, that is, $p^*(\tau)f(x^*(\tau),w)\ge p^*(\tau)f(x^*(\tau),u^*(\tau))$ for every $w\in U$. This is (3.20). $\square$</p>
 
-        <figure class="figure wide" id="fig-needle">
-          <canvas class="wide tall-sm" id="fig-needle-canvas" width="720" height="405" aria-label="Phase plane with a reference trajectory, the trajectory after a needle variation, and the tangent vector v(t) at times tau and T"></canvas>
-          <div class="fig-ctrl"><label for="fig-needle-eps">ε</label><input type="range" id="fig-needle-eps" min="0" max="100" step="1" value="0"><output id="fig-needle-out" for="fig-needle-eps">0.800</output></div>
-          <div class="fig-btns"><button class="fig-btn" type="button" id="fig-needle-play">Play</button><button class="fig-btn" type="button" id="fig-needle-w">w = +1</button><button class="fig-btn" type="button" id="fig-needle-reset">Reset</button></div>
-          <p class="fig-status" id="fig-needle-status" aria-live="polite"></p>
-          <figcaption class="fig-caption">The system $\dot x_1 = x_2$, $\dot x_2 = -\sin x_1 + u$, $U = [-1,1]$, with reference control $u^*(t) = 0.5\sin t$, $x_0 = (-1.2,\,0.3)$, $\tau = 1.3$, $T = 3$. Solid arrows: $v(t)$ from the linearized equation; dashed arrows: $(x_\varepsilon(t)-x^*(t))/\varepsilon$, both at the same scale. All curves by RK4.</figcaption>
-        </figure>
 
         <p>The geometry is the same as in the lecture's picture: $p^*(T) = \nabla\psi(x^*(T))$ is normal to the level set of $\psi$, a needle variation pushes $x(T)$ in the direction $v(T)$, and optimality says this direction cannot point into $\{\psi &lt; \psi(x^*(T))\}$ to first order. The adjoint vector carries the normal back to time $\tau$, where the comparison becomes a pointwise condition on the control.</p>
 
@@ -321,11 +307,11 @@
         <p>In this example the candidate is in fact optimal. By variation of constants, $q(T) = \int_0^T\sin(T-s)\,u(s)\,ds \le \int_0^T|\sin(T-s)|\,ds$, with equality exactly when $u(s) = \operatorname{sign}(\sin(T-s))$ wherever the sine is nonzero.</p>
 
         <figure class="figure wide" id="fig-pend">
-          <canvas class="wide square-sm" id="fig-pend-canvas" width="720" height="405" aria-label="Optimal trajectory of the linear pendulum in the phase plane, the pendulum, and the switching function with the bang-bang control"></canvas>
+          <canvas class="wide square-sm" id="fig-pend-canvas" width="720" height="405" aria-label="Optimal trajectory of the linear pendulum in the phase plane, and the switching function with the bang-bang control"></canvas>
           <div class="fig-ctrl"><label for="fig-pend-T">T</label><input type="range" id="fig-pend-T" min="1" max="12" step="0.05" value="2"><output id="fig-pend-out" for="fig-pend-T">2.00</output></div>
           <div class="fig-btns"><button class="fig-btn" type="button" id="fig-pend-play">Play</button><button class="fig-btn" type="button" id="fig-pend-reset">Reset</button></div>
           <p class="fig-status" id="fig-pend-status" aria-live="polite"></p>
-          <figcaption class="fig-caption">Example 3.5 with horizon $T$ ($T=2$ is the lecture's case). Left: the optimal trajectory in the $(q,\dot q)$ plane, computed exactly as circular arcs around $(u^*,0)$. Right: the pendulum, with its angle drawn proportional to $q$ (rescaled to fit), and the switching function $p_2(t) = \sin(T-t)$ with $u^* = \operatorname{sign}(p_2)$.</figcaption>
+          <figcaption class="fig-caption">Example 3.5 with horizon $T=2$, the lecture's case. Left: the optimal trajectory in the $(q,\dot q)$ plane, computed exactly as circular arcs around $(u^*,0)$. Right: the switching function $p_2(t) = \sin(T-t)$ with $u^* = \operatorname{sign}(p_2)$.</figcaption>
         </figure>
 
         <h2>Exercises</h2>
@@ -350,8 +336,9 @@
     <footer class="footer" id="footer"></footer>
   </main>
 
-  <script src="../../content.js"></script>
-  <script src="../notes.js"></script>
+  <script src="../../content.js?v=17"></script>
+  <script src="../../assets/js/site.js?v=17"></script>
+  <script src="../notes.js?v=17"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"
     onload="renderMathInElement(document.querySelector('.post-body'), { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false })"></script>
@@ -764,9 +751,9 @@
       function draw() {
         var g = fit(canvas); if (!g) return;
         var c = palette(), ctx = g.ctx, W = g.w, H = g.h, narrow = W < 520;
-        var ph, pd, tp;
-        if (narrow) { ph = [0, 0, W * 0.56, H * 0.62]; pd = [W * 0.56, 0, W, H * 0.62]; tp = [0, H * 0.62, W, H]; }
-        else { ph = [0, 0, W * 0.5, H]; pd = [W * 0.5, 0, W, H * 0.52]; tp = [W * 0.5, H * 0.52, W, H]; }
+        var ph, tp;
+        if (narrow) { ph = [0, 0, W, H * 0.6]; tp = [0, H * 0.6, W, H]; }
+        else { ph = [0, 0, W * 0.5, H]; tp = [W * 0.5, H * 0.18, W, H * 0.86]; }
         var cur = state(tNow), ar = arcAt(tNow), u = ar.c;
 
         // phase plane
@@ -807,20 +794,6 @@
         var po = P(0, 0); dot(ctx, po[0], po[1], 2.5, c.text2);
         label(ctx, narrow ? "phase plane" : "phase plane (q, q̇)", ph[0] + 12, ph[1] + 16, c.text2);
         ctx.restore();
-
-        // pendulum
-        var pcx = (pd[0] + pd[2]) / 2, pty = pd[1] + 22, Lr = Math.min((pd[3] - pd[1]) * 0.62, (pd[2] - pd[0]) * 0.42);
-        var th = 0.9 * cur[0] / Math.max(qmax, 1e-6);
-        var bx = pcx + Lr * Math.sin(th), by = pty + Lr * Math.cos(th);
-        ctx.strokeStyle = c.border; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(pcx - 26, pty); ctx.lineTo(pcx + 26, pty); ctx.stroke();
-        ctx.save(); ctx.strokeStyle = c.faint; ctx.globalAlpha = 0.5; ctx.setLineDash([2, 4]); ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.moveTo(pcx, pty); ctx.lineTo(pcx, pty + Lr + 10); ctx.stroke(); ctx.restore();
-        ctx.strokeStyle = c.text2; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(pcx, pty); ctx.lineTo(bx, by); ctx.stroke();
-        dot(ctx, pcx, pty, 3, c.text2);
-        dot(ctx, bx, by, 9, c.coral);
-        var al = 30; arrow(ctx, bx + u * 12, by, bx + u * (12 + al), by, c.gold, 2, false);
-        label(ctx, u > 0 ? "u = +1" : "u = −1", bx + u * (12 + al / 2), by - 10, c.gold, "center");
-        if (!narrow) label(ctx, "angle ∝ q", pd[2] - 12, pd[1] + 16, c.faint, "right");
 
         // time plot: p2 = sin(T - t) and u*
         var tl = tp[0] + 34, tr = tp[2] - 14, tt = tp[1] + 30, tb = tp[3] - 22;

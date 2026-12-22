@@ -10,7 +10,7 @@
   <meta property="og:type" content="article">
   <meta property="og:title" content="Variational Inequalities: Classical Solution Methods">
   <meta property="og:description" content="Projection, extragradient, Tseng’s forward–backward–forward method, and proximal point, with interactive comparisons.">
-  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../../assets/img/favicon.svg?v=4" type="image/svg+xml">
   <script>
     (function () {
       try {
@@ -19,21 +19,21 @@
       } catch (e) {}
     })();
   </script>
+  <script src="../static-figures.js?v=17"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
-  <link rel="stylesheet" href="../../assets/css/style.css">
-  <link rel="stylesheet" href="../notes.css">
-  <link rel="stylesheet" href="../vi.css">
+  <link rel="stylesheet" href="../../assets/css/style.css?v=17">
+  <link rel="stylesheet" href="../notes.css?v=17">
+  <link rel="stylesheet" href="../vi.css?v=17">
 </head>
-<body class="notes-page vi-note" data-root="../../" data-slug="vi-classical-methods">
+<body class="notes-page vi-note" data-root="../../" data-slug="vi-classical-methods" data-page="notes/">
   <a class="skip-link" href="#main">Skip to content</a>
-  <div class="progress" aria-hidden="true"></div>
 
   <header class="navbar">
     <div class="navbar-inner">
-      <a class="brand" href="../../">Hai Canh LE</a>
+      <a class="brand" href="../../"><svg class="logo" width="26" height="26" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#c8102e"/><g fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M24 12C23 22 21 36 17 52"/><path d="M46 12C44 26 42 40 41 52"/><path d="M14 36C21 30 31 32 38 30C43 28.5 47 27 51 24"/></g></svg>Hai Canh LE</a>
       <nav class="nav-links" id="nav-links" aria-label="Site"></nav>
       <div class="nav-tools">
         <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch theme">
@@ -122,7 +122,7 @@
           <label class="fig-ctrl"><span>Method</span><select data-key="method" aria-label="Method shown"><option value="projected">Projection</option><option value="extra" selected>Extragradient</option><option value="tseng">Tseng FBF</option></select></label>
           <label class="fig-ctrl"><span>Step size <i>λ</i></span><input type="range" data-key="step" min="0.1" max="0.95" step="0.05" value="0.65" aria-label="Step size"><span class="vi-value" aria-hidden="true"></span></label>
           <p class="fig-status" data-status aria-live="polite"></p>
-          <figcaption class="fig-caption">One step from $x_k=(-0.2,0.1)$ for $C$ the unit disk and $F(u,v)=(-v-1.5,\,u-1.5)$, a rotation plus a constant, which is monotone and $1$-Lipschitz. Green: the forward step to $z_k=x_k-\lambda F(x_k)$. Dashed: projections onto $C$. Blue: the second evaluation of $F$, used from $x_k$ to reach $w_k=x_k-\lambda F(y_k)$ (extragradient) or as the correction $\lambda(F(x_k)-F(y_k))$ from $y_k$ (Tseng). The ring marks the solution $x^\star\approx(0.957,0.290)$, computed by running the projection method to convergence. At $\lambda=0.65$, Tseng's $x_{k+1}$ has norm $1.088$ and lies outside $C$, while extragradient stays feasible.</figcaption>
+          <figcaption class="fig-caption">One step from $x_k=(-0.2,0.1)$ for $C$ the unit disk and $F(u,v)=(-v-1.5,\,u-1.5)$, a rotation plus a constant, which is monotone and $1$-Lipschitz. Green: the forward step to $z_k=x_k-\lambda F(x_k)$. Dashed: projections onto $C$. Blue: the second evaluation of $F$, used from $x_k$ to reach $w_k=x_k-\lambda F(y_k)$ (extragradient) or as the correction $\lambda(F(x_k)-F(y_k))$ from $y_k$ (Tseng). The ring marks the solution $x^\star\approx(0.957,0.290)$, computed by running the projection method to convergence. The figure shows extragradient with $\lambda=0.65$, whose new point stays in $C$; Tseng's $x_{k+1}$ from the same evaluations has norm $1.088$ and lies outside $C$.</figcaption>
         </figure>
 
         <h2 id="proximal-point">The proximal point method</h2>
@@ -143,19 +143,6 @@
         </ul>
         <p>A forward step alone grows the radius because it adds a perpendicular displacement. The prediction in extragradient introduces the inward term $-\lambda^2 x_k$. At $\lambda=1$ the update is exactly $-R$, so extragradient repeats a four-step orbit. For $\lambda&gt;1$, the multiplier exceeds one. With $P_C=I$, Tseng gives the same update. The proximal solve instead evaluates $F$ implicitly at the next iterate.</p>
 
-        <figure class="figure wide vi-figure" data-vi="trajectories">
-          <canvas width="640" height="400" role="img" aria-label="Iterates of the projection, extragradient and proximal point methods started at (1, 0), drawn in the plane or as distance to the solution on a logarithmic scale."></canvas>
-          <label class="fig-ctrl"><span>View</span><select data-key="view" aria-label="View"><option value="path">Iterates in the plane</option><option value="distance">Distance to x⋆ (log scale)</option></select></label>
-          <label class="fig-ctrl"><span>Operator</span><select data-key="operator" aria-label="Operator"><option value="rotation">Rotation R</option><option value="identity">Identity I</option></select></label>
-          <label class="fig-ctrl"><span>Step size <i>λ</i></span><input type="range" data-key="step" min="0.1" max="1.6" step="0.05" value="0.65" aria-label="Step size"><span class="vi-value" aria-hidden="true"></span></label>
-          <label class="fig-ctrl"><span>Iterations</span><input type="range" data-key="k" min="0" max="16" step="1" value="16" aria-label="Number of iterations shown"><span class="vi-value" aria-hidden="true"></span></label>
-          <div class="fig-btns"><button class="fig-btn" type="button" data-action="play">Play</button><button class="fig-btn" type="button" data-action="reset">Reset</button></div>
-          <ul class="vi-legend" aria-label="Legend">
-            <li class="vi-coral">Projection</li><li class="vi-gold">Extragradient = Tseng</li><li class="vi-blue">Proximal point</li>
-          </ul>
-          <p class="fig-status" data-status aria-live="polite"></p>
-          <figcaption class="fig-caption">$C=\mathbb R^2$, start $x_0=(1,0)$, solution $x^\star=0$; the grey circle has radius $1$. Each step multiplies the distance by the factor in the list above: on the rotation, projection spirals outward, extragradient spirals inward for $\lambda&lt;1$, and the proximal point method spirals inward for every $\lambda$. At $\lambda=1$ extragradient cycles through four points on the circle. With the identity, a strongly monotone operator, and $\lambda&lt;1$, all three converge along the axis; for $\lambda&gt;1$ the extragradient factor $1-\lambda+\lambda^2$ exceeds one. The distance view plots $\log_{10}\|x_k\|$; values below $10^{-12}$ are drawn at the bottom.</figcaption>
-        </figure>
 
         <h2 id="comparison">Comparing the methods</h2>
         <div class="vi-table" role="region" aria-label="Comparison of classical VI methods" tabindex="0">
@@ -185,10 +172,11 @@
     <footer class="footer" id="footer"></footer>
   </main>
 
-  <script src="../../content.js"></script>
-  <script src="../notes.js"></script>
-  <script defer src="../note-plots.js"></script>
-  <script defer src="../vi.js"></script>
+  <script src="../../content.js?v=17"></script>
+  <script src="../../assets/js/site.js?v=17"></script>
+  <script src="../notes.js?v=17"></script>
+  <script defer src="../note-plots.js?v=17"></script>
+  <script defer src="../vi.js?v=17"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"
     onload="renderMathInElement(document.querySelector('.post-body'), { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false })"></script>

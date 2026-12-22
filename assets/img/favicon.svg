@@ -1,11 +1,4 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <defs>
-    <linearGradient id="red" x1="0" y1="0" x2="0.35" y2="1">
-      <stop offset="0" stop-color="#ff5a4e"/>
-      <stop offset="1" stop-color="#e8112d"/>
-    </linearGradient>
-  </defs>
-  <!-- a bold geometric "4": outer outline, then the triangular counter (evenodd) -->
-  <path fill="url(#red)" stroke="url(#red)" stroke-width="2" stroke-linejoin="round" fill-rule="evenodd"
-        d="M34 5H47V35H57V46H47V59H35V46H7V35Z M22 35L35 19V35Z"/>
+  <!-- hand-drawn white "H" on a red rounded square -->
+  <rect width="64" height="64" rx="14" fill="#c8102e"/><g fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M24 12C23 22 21 36 17 52"/><path d="M46 12C44 26 42 40 41 52"/><path d="M14 36C21 30 31 32 38 30C43 28.5 47 27 51 24"/></g>
 </svg>

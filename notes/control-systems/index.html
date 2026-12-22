@@ -10,7 +10,7 @@
   <meta property="og:type" content="article">
   <meta property="og:title" content="Control Systems and Optimal Control Problems">
   <meta property="og:description" content="Notes on the first lecture of an introduction to control theory: controlled ODEs, admissible controls, and the standard optimal control problems.">
-  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../../assets/img/favicon.svg?v=4" type="image/svg+xml">
   <script>
     (function () {
       try {
@@ -19,12 +19,13 @@
       } catch (e) {}
     })();
   </script>
+  <script src="../static-figures.js?v=17"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
-  <link rel="stylesheet" href="../../assets/css/style.css">
-  <link rel="stylesheet" href="../notes.css">
+  <link rel="stylesheet" href="../../assets/css/style.css?v=17">
+  <link rel="stylesheet" href="../notes.css?v=17">
   <style>
     .fig-btns .sep { width: 1px; margin: 2px 4px; background: var(--border); }
     .fig-btn:disabled { opacity: 0.45; cursor: default; }
@@ -35,17 +36,15 @@
       .post-body .katex-display { font-size: 0.9em; }
       .post-body .katex-display > .katex > .katex-html > .tag { position: static; display: block; text-align: right; margin-top: -2px; }
       #fig-fish-canvas { aspect-ratio: 4 / 5; }
-      #fig-rocket-canvas { aspect-ratio: 1 / 1; }
     }
   </style>
 </head>
-<body class="notes-page" data-root="../../" data-slug="control-systems">
+<body class="notes-page" data-root="../../" data-slug="control-systems" data-page="notes/">
   <a class="skip-link" href="#main">Skip to content</a>
-  <div class="progress" aria-hidden="true"></div>
 
   <header class="navbar">
     <div class="navbar-inner">
-      <a class="brand" href="../../">Hai Canh LE</a>
+      <a class="brand" href="../../"><svg class="logo" width="26" height="26" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#c8102e"/><g fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M24 12C23 22 21 36 17 52"/><path d="M46 12C44 26 42 40 41 52"/><path d="M14 36C21 30 31 32 38 30C43 28.5 47 27 51 24"/></g></svg>Hai Canh LE</a>
       <nav class="nav-links" id="nav-links" aria-label="Site"></nav>
       <div class="nav-tools">
         <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch theme">
@@ -103,25 +102,12 @@
 
         <p>Here $F(x) = v(x) + \overline{B}(0,M)$ is the closed disc of radius $M$ centred at $v(x)$. Where the current is slower than the boat, $|v(x)|&lt;M$, the disc contains $0$ in its interior and the boat can move in every direction. Where $|v(x)|&gt;M$ it cannot: every admissible velocity has a positive component downstream.</p>
 
-        <p>In the figure the river is the strip $0\le x_2\le 1$, the water flows in the $x_1$ direction with the parabolic profile $v(x) = (4V x_2(1-x_2),\,0)$, and $V = 1.2$, $M=1$. So the current is faster than the boat in the middle of the river and slow near the banks. Two simple strategies are compared.</p>
+        <p>As an example, let the river be the strip $0\le x_2\le 1$, the water flows in the $x_1$ direction with the parabolic profile $v(x) = (4V x_2(1-x_2),\,0)$, and $V = 1.2$, $M=1$. So the current is faster than the boat in the middle of the river and slow near the banks. Two simple strategies are compared.</p>
         <ul>
           <li><em>Constant heading.</em> The boat keeps $u = M(\cos\varphi,\sin\varphi)$, where $\varphi$ is the angle measured from the downstream direction. Then $\dot x_2 = M\sin\varphi$, the crossing takes time $1/(M\sin\varphi)$, and integrating $\dot x_1$ gives the landing point $\big(\bar v + M\cos\varphi\big)/(M\sin\varphi)$ downstream of $B$, where $\bar v = \int_0^1 4Vs(1-s)\,ds = 2V/3 = 0.8$ is the mean speed of the current. The boat lands at $B$ exactly when $\cos\varphi = -\bar v/M$, which here gives $\varphi\approx 143.1^\circ$.</li>
           <li><em>Aim at $B$.</em> At each instant the boat points at the target, $u = M\,(B-x)/|B-x|$. In the middle of the river it is carried downstream, and it works its way back near the far bank, where the current is weak. This is the shape of the curves drawn in the lecture.</li>
         </ul>
 
-        <figure class="figure wide" id="fig-boat">
-          <canvas class="wide" id="fig-boat-canvas" width="720" height="405" aria-label="A river flowing left to right with a boat crossing from A on the lower bank to B on the upper bank; the disc of admissible velocities is drawn at the boat."></canvas>
-          <div class="fig-ctrl"><label for="boat-phi">heading φ</label><input type="range" id="boat-phi" min="30" max="160" step="1" value="90"><output id="boat-phi-out" for="boat-phi">90°</output></div>
-          <div class="fig-btns">
-            <button class="fig-btn on" type="button" id="boat-mode-const">Constant heading</button>
-            <button class="fig-btn" type="button" id="boat-mode-aim">Aim at B</button>
-            <span class="sep" aria-hidden="true"></span>
-            <button class="fig-btn" type="button" id="boat-play">Play</button>
-            <button class="fig-btn" type="button" id="boat-reset">Reset</button>
-          </div>
-          <p class="fig-status" id="boat-status" aria-live="polite"></p>
-          <figcaption class="fig-caption">Arrows show the water velocity $v(x)$. The lilac disc at the boat is the velocity set $F(x) = v(x) + \overline{B}(0,M)$; the lilac arrow is the chosen $u$ and the mint arrow is $\dot x = v + u$. Constant-heading paths use the exact formula; the aim-at-$B$ path is integrated with RK4.</figcaption>
-        </figure>
 
         <p>With these numbers the constant heading $\varphi\approx143^\circ$ needs time $1/\sin\varphi = 5/3\approx 1.67$, while aiming at $B$ needs about $1.75$. Neither strategy is claimed to be optimal. The point is that a reasonable-looking rule is not automatically the fastest one, and that the two rules are of different kinds: the first is a function of time, the second a function of the state. This distinction is made precise below.</p>
 
@@ -146,7 +132,7 @@
             <button class="fig-btn" type="button" id="fish-reset">Reset</button>
           </div>
           <p class="fig-status" id="fish-status" aria-live="polite"></p>
-          <figcaption class="fig-caption">Here $\alpha = M = b = 1$ and $u_{\max} = 1$. Left: $x(t)$ from $x(0) = 0.1,\ 0.55,\ 1.3$ under the constant effort $u$ (RK4), with the equilibrium $x^* = M - bu/\alpha$ dashed. Right: the long-run catch $bu\,x^*$ as a function of $u$.</figcaption>
+          <figcaption class="fig-caption">Here $\alpha = M = b = 1$ and $u_{\max} = 1$. Left: $x(t)$ from $x(0) = 0.1,\ 0.55,\ 1.3$ under the constant effort $u=0.3$ (RK4), with the equilibrium $x^* = M - bu/\alpha$ dashed. Right: the long-run catch $bu\,x^*$ as a function of $u$.</figcaption>
         </figure>
 
         <h2>Open-loop and closed-loop controls</h2>
@@ -241,17 +227,6 @@
         $$x(2\tau) = x_0 - \tau^2 .$$
         <p>So among these controls exactly one switching time, $\tau = \sqrt{x_0}$, brings the car to rest at the origin, at time $2\sqrt{x_0}$. In the phase plane the trajectories with $u\equiv-1$ are the parabolas $x + y^2/2 = \text{const}$ and those with $u\equiv+1$ are $x - y^2/2 = \text{const}$; a control taking only the values $\pm1$ moves along pieces of these parabolas. Whether $2\sqrt{x_0}$ is the minimum time is not decided here. That, and the full picture for all initial states, is the subject of Lecture 2.</p>
 
-        <figure class="figure wide" id="fig-rocket">
-          <canvas class="wide" id="fig-rocket-canvas" width="720" height="405" aria-label="Top: the car on its track. Bottom: its trajectory in the phase plane, position x against velocity y, under brake-then-push control."></canvas>
-          <div class="fig-ctrl"><label for="rocket-tau">switch τ</label><input type="range" id="rocket-tau" min="0.5" max="2.1" step="0.05" value="1"><output id="rocket-tau-out" for="rocket-tau">1.00</output></div>
-          <div class="fig-btns">
-            <button class="fig-btn" type="button" id="rocket-play">Play</button>
-            <button class="fig-btn" type="button" id="rocket-reset">Reset</button>
-          </div>
-          <p class="fig-status" id="rocket-status" aria-live="polite"></p>
-          <figcaption class="fig-caption">Start at rest at $x_0 = 2.25$, so $\sqrt{x_0} = 1.5$. The control is $u=-1$ up to the switching time $\tau$ and $u=+1$ until the car stops at time $2\tau$. The phase-plane curve is drawn from the exact formulas; the two axes share the horizontal scale of the track.</figcaption>
-        </figure>
-
         <p>Before the optimal control problem one should study controllability and reachability for (1.8):</p>
         <ul>
           <li>(Controllability) Given $z_0\in\mathbb{R}^2$, is there a control steering $z_0$ to the origin in finite time, $\theta(z_0,u)&lt;\infty$?</li>
@@ -324,8 +299,9 @@
     <footer class="footer" id="footer"></footer>
   </main>
 
-  <script src="../../content.js"></script>
-  <script src="../notes.js"></script>
+  <script src="../../content.js?v=17"></script>
+  <script src="../../assets/js/site.js?v=17"></script>
+  <script src="../notes.js?v=17"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"
     onload="renderMathInElement(document.querySelector('.post-body'), { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false })"></script>
@@ -667,130 +643,6 @@
       if (!REDUCE) loop.play();
     })();
 
-    /* ---------------- Figure 3: rocket railroad car ---------------- */
-    (function () {
-      var canvas = document.getElementById("fig-rocket-canvas");
-      if (!canvas) return;
-      var slider = document.getElementById("rocket-tau"), out = document.getElementById("rocket-tau-out");
-      var bPlay = document.getElementById("rocket-play"), bReset = document.getElementById("rocket-reset");
-      var status = document.getElementById("rocket-status");
-      var X0 = 2.25, XMIN = -2.6, XMAX = 2.9, YMIN = -2.3, YMAX = 0.5;
-      var t = 0;
-      function tau() { return +slider.value; }
-      function state(tt) {
-        var s = tau();
-        if (tt <= s) return { x: X0 - tt * tt / 2, y: -tt, u: -1 };
-        var r = Math.min(tt, 2 * s) - s;
-        return { x: X0 - s * s / 2 - s * r + r * r / 2, y: -s + r, u: tt >= 2 * s ? 0 : 1 };
-      }
-      function setStatus() {
-        var s = tau(), xf = X0 - s * s;
-        if (Math.abs(xf) < 1e-9) status.textContent = "Switch at \u03c4 = " + s.toFixed(2) + " = \u221ax\u2080: the car comes to rest exactly at the origin at time " + (2 * s).toFixed(2) + ".";
-        else status.textContent = "Switch at \u03c4 = " + s.toFixed(2) + ": the car comes to rest at x = " + xf.toFixed(2) + " at time " + (2 * s).toFixed(2) + ", " + (xf > 0 ? "short of" : "past") + " the origin.";
-      }
-      function draw() {
-        var F = fit(canvas); if (!F) return;
-        var ctx = F.ctx, w = F.w, h = F.h, C = colors(), narrow = w < 480;
-        ctx.font = font(w); ctx.textBaseline = "middle";
-        var trackH = Math.max(62, h * 0.27), padX = 14;
-        function X(x) { return padX + (w - 2 * padX) * (x - XMIN) / (XMAX - XMIN); }
-        var p0 = trackH + 22, p1 = h - 14;
-        function Y(y) { return p1 - (p1 - p0) * (y - YMIN) / (YMAX - YMIN); }
-        var s = tau(), T = 2 * s, cur = state(Math.min(t, T));
-        // ---- track
-        var ty = trackH - 16;
-        ctx.strokeStyle = C.muted; ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.moveTo(padX, ty); ctx.lineTo(w - padX, ty); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(X(0), ty); ctx.lineTo(X(0), ty + 7); ctx.stroke();
-        ctx.fillStyle = C.text2; ctx.textAlign = "center"; ctx.fillText("0", X(0), ty + 15);
-        ctx.fillStyle = C.faint; ctx.textAlign = "left"; ctx.fillText("x\u2080", X(X0) - 6, ty + 15);
-        ctx.beginPath(); ctx.moveTo(X(X0), ty); ctx.lineTo(X(X0), ty + 5); ctx.strokeStyle = C.faint; ctx.stroke();
-        var cw = Math.min(70, w * 0.13), ch = Math.max(12, cw * 0.22), cx = X(cur.x), wr = Math.max(5, cw * 0.1);
-        var cyTop = ty - 2 * wr - ch - 1;
-        ctx.strokeStyle = C.coral; ctx.lineWidth = 1.6;
-        alpha(ctx, 0.18, function () { ctx.fillStyle = C.coral; ctx.fillRect(cx - cw / 2, cyTop, cw, ch); });
-        ctx.strokeRect(cx - cw / 2, cyTop, cw, ch);
-        [-0.28, 0.28].forEach(function (o) {
-          ctx.strokeStyle = C.text2; ctx.lineWidth = 1.2;
-          ctx.beginPath(); ctx.arc(cx + o * cw, ty - wr, wr, 0, 2 * Math.PI); ctx.stroke();
-          dot(ctx, cx + o * cw, ty - wr, wr * 0.5, C.text2);
-        });
-        // velocity arrow inside the body, thrust arrow beside it
-        var vs = (w - 2 * padX) / (XMAX - XMIN) * 0.22;
-        if (Math.abs(cur.y) > 0.02) arrow(ctx, cx, cyTop + ch / 2, cx + cur.y * vs, cyTop + ch / 2, C.text, 1.5, 6);
-        if (cur.u !== 0) {
-          var ax0 = cx + cur.u * (cw / 2 + 4), ax1 = ax0 + cur.u * Math.min(34, cw * 0.55);
-          arrow(ctx, ax0, cyTop + ch / 2, ax1, cyTop + ch / 2, C.gold, 2, 7);
-          ctx.fillStyle = C.gold; ctx.textAlign = "center";
-          ctx.fillText("u = " + (cur.u > 0 ? "+1" : "\u22121"), (ax0 + ax1) / 2, cyTop - 10);
-        }
-        ctx.fillStyle = C.muted; ctx.textAlign = "right";
-        ctx.fillText("t = " + Math.min(t, T).toFixed(2), w - padX, 12);
-        // ---- phase plane
-        ctx.strokeStyle = C.border; ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.moveTo(padX, Y(0)); ctx.lineTo(w - padX, Y(0)); ctx.moveTo(X(0), Y(YMAX)); ctx.lineTo(X(0), Y(YMIN)); ctx.stroke();
-        ctx.fillStyle = C.faint; ctx.textAlign = "center";
-        [-2, -1, 1, 2].forEach(function (v) {
-          ctx.beginPath(); ctx.moveTo(X(v), Y(0) - 3); ctx.lineTo(X(v), Y(0) + 3); ctx.strokeStyle = C.border; ctx.stroke();
-          ctx.fillText(String(v), X(v), Y(0) - 11);
-        });
-        ctx.textAlign = "left";
-        [-2, -1].forEach(function (v) {
-          ctx.beginPath(); ctx.moveTo(X(0) - 3, Y(v)); ctx.lineTo(X(0) + 3, Y(v)); ctx.strokeStyle = C.border; ctx.stroke();
-          ctx.fillText(String(v), X(0) + 6, Y(v));
-        });
-        ctx.fillStyle = C.muted;
-        ctx.textAlign = "right"; ctx.fillText("x", w - padX, Y(0) - 11);
-        ctx.textAlign = "left"; ctx.fillText("y = \u1e8b", X(0) + 6, Y(YMAX) + 2);
-        // target
-        ctx.strokeStyle = C.gold; ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.arc(X(0), Y(0), 7, 0, 2 * Math.PI); ctx.stroke();
-        // planned trajectory (dashed) and travelled part
-        var N = 200, k, st;
-        ctx.setLineDash([4, 4]); ctx.strokeStyle = C.faint; ctx.lineWidth = 1.2; ctx.beginPath();
-        for (k = 0; k <= N; k++) { st = state(T * k / N); if (k) ctx.lineTo(X(st.x), Y(st.y)); else ctx.moveTo(X(st.x), Y(st.y)); }
-        ctx.stroke(); ctx.setLineDash([]);
-        var tc = Math.min(t, T);
-        ctx.strokeStyle = C.coral; ctx.lineWidth = 2.2; ctx.beginPath();
-        for (k = 0; k <= N; k++) { st = state(tc * k / N); if (k) ctx.lineTo(X(st.x), Y(st.y)); else ctx.moveTo(X(st.x), Y(st.y)); }
-        ctx.stroke();
-        var sw = state(s);
-        dot(ctx, X(sw.x), Y(sw.y), 4.5, C.gold);
-        ctx.fillStyle = C.gold; ctx.textAlign = sw.x > 0 ? "left" : "right";
-        ctx.fillText("switch", X(sw.x) + (sw.x > 0 ? 9 : -9), Y(sw.y) + 2);
-        if (!narrow) {
-          var a1 = state(s * 0.55), a2 = state(s * 1.5);
-          ctx.fillStyle = C.faint; ctx.textAlign = "left";
-          ctx.fillText("u = \u22121", X(a1.x) + 10, Y(a1.y));
-          ctx.textAlign = "right"; ctx.fillText("u = +1", X(a2.x) - 10, Y(a2.y));
-        }
-        dot(ctx, X(X0), Y(0), 3.5, C.text2);
-        ctx.fillStyle = C.text2; ctx.textAlign = "left"; ctx.fillText("z\u2080", X(X0) + 7, Y(0) + 11);
-        dot(ctx, X(cur.x), Y(cur.y), 5, C.coral);
-      }
-      var loop = makeLoop(canvas, function (dt) {
-        t += dt * 1.1;
-        var T = 2 * tau();
-        if (t >= T) { t = T; draw(); return false; }
-        draw();
-      }, function (on) { bPlay.textContent = on ? "Pause" : "Play"; bPlay.classList.toggle("on", on); });
-      slider.addEventListener("input", function () {
-        out.textContent = (+slider.value).toFixed(2);
-        setStatus();
-        if (REDUCE && !loop.running()) { t = 2 * tau(); draw(); } else { t = 0; draw(); loop.play(); }
-      });
-      bPlay.addEventListener("click", function () {
-        if (loop.running()) { loop.pause(); return; }
-        if (t >= 2 * tau()) t = 0;
-        loop.play();
-      });
-      bReset.addEventListener("click", function () { loop.pause(); t = 0; draw(); });
-      onRedraw(draw);
-      setStatus();
-      t = REDUCE ? 2 * tau() : 0;
-      draw();
-      if (!REDUCE) loop.play();
-    })();
   })();
   </script>
 </body>

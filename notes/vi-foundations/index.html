@@ -10,7 +10,7 @@
   <meta property="og:type" content="article">
   <meta property="og:title" content="Variational Inequalities: Foundations">
   <meta property="og:description" content="The VI condition, projection, normal cones, operator assumptions, and the Stampacchia–Minty relationship.">
-  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../../assets/img/favicon.svg?v=4" type="image/svg+xml">
   <script>
     (function () {
       try {
@@ -19,21 +19,21 @@
       } catch (e) {}
     })();
   </script>
+  <script src="../static-figures.js?v=17"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
-  <link rel="stylesheet" href="../../assets/css/style.css">
-  <link rel="stylesheet" href="../notes.css">
-  <link rel="stylesheet" href="../vi.css">
+  <link rel="stylesheet" href="../../assets/css/style.css?v=17">
+  <link rel="stylesheet" href="../notes.css?v=17">
+  <link rel="stylesheet" href="../vi.css?v=17">
 </head>
-<body class="notes-page vi-note" data-root="../../" data-slug="vi-foundations">
+<body class="notes-page vi-note" data-root="../../" data-slug="vi-foundations" data-page="notes/">
   <a class="skip-link" href="#main">Skip to content</a>
-  <div class="progress" aria-hidden="true"></div>
 
   <header class="navbar">
     <div class="navbar-inner">
-      <a class="brand" href="../../">Hai Canh LE</a>
+      <a class="brand" href="../../"><svg class="logo" width="26" height="26" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#c8102e"/><g fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M24 12C23 22 21 36 17 52"/><path d="M46 12C44 26 42 40 41 52"/><path d="M14 36C21 30 31 32 38 30C43 28.5 47 27 51 24"/></g></svg>Hai Canh LE</a>
       <nav class="nav-links" id="nav-links" aria-label="Site"></nav>
       <div class="nav-tools">
         <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch theme">
@@ -73,12 +73,6 @@
         <p>Write $\operatorname{SOL}(C,F)$ for the set of all solutions.</p>
         <p>In $\mathbb R^n$, the inner product is the usual dot product. If $F(x^\star)\ne 0$, all of $C$ must lie in the closed half-space through $x^\star$ toward which $F(x^\star)$ points. At an interior solution the test can be made in both signs of every direction, which forces $F(x^\star)=0$. At a boundary solution a nonzero $F(x^\star)$ can satisfy the condition.</p>
 
-        <figure class="figure wide vi-figure" data-vi="geometry">
-          <canvas width="640" height="360" role="img" aria-label="The unit disk, a candidate point on its boundary, the direction of F at that point, and the half-plane of test points with a nonnegative inner product. The part of the disk outside the half-plane is shaded as a violation."></canvas>
-          <label class="fig-ctrl"><span>Candidate angle</span><input type="range" data-key="angle" min="-180" max="180" step="1" value="110" data-unit="°" aria-label="Angle of the candidate point on the circle, in degrees"><span class="vi-value" aria-hidden="true"></span></label>
-          <p class="fig-status" data-status aria-live="polite"></p>
-          <figcaption class="fig-caption">$C$ is the unit disk and $F(x)=x-b$ with $b=(1.55,0.55)$. Move the candidate $x$ along the circle. The blue half-plane holds the test points $y$ with $\langle F(x),y-x\rangle\ge0$, and the orange part of the disk violates the condition. The dashed arrow ends at the test point with the most negative value, $y=-F(x)/\|F(x)\|$. The orange part disappears only at $x^\star=b/\|b\|$ (angle $19.5^\circ$), where the whole disk lies in the half-plane. The status line gives $\min_{y\in C}\langle F(x),y-x\rangle=-\|F(x)\|-\langle F(x),x\rangle$.</figcaption>
-        </figure>
 
         <h2 id="projection">Projection and the normal cone</h2>
         <p>A set is convex when it contains the segment between any two of its points. In a real Hilbert space, the projection theorem gives a unique nearest point $P_C(z)$ in any nonempty closed convex $C$, for each $z\in H$. The projection is characterized by</p>
@@ -95,7 +89,7 @@
           <canvas width="640" height="360" role="img" aria-label="Projection of a point onto the unit disk. The vector from the projection to the point is normal to the tangent line, and it makes an obtuse angle with the displacement to a feasible point."></canvas>
           <label class="fig-ctrl"><span>Coordinate <i>z</i><sub>1</sub></span><input type="range" data-key="z1" min="-1.6" max="1.6" step="0.05" value="1.3" aria-label="First coordinate of the projected point"><span class="vi-value" aria-hidden="true"></span></label>
           <p class="fig-status" data-status aria-live="polite"></p>
-          <figcaption class="fig-caption">$C$ is the unit disk, $z=(z_1,0.65)$ and $y=(-0.4,-0.3)$. For $z$ outside $C$, the projection is $p=z/\|z\|$ and $z-p$ is perpendicular to the tangent line at $p$. The blue half-plane $\{y:\langle z-p,y-p\rangle\le0\}$ contains the whole disk, so the angle between $z-p$ and $y-p$ is at least $90^\circ$ for every $y\in C$. For $z$ inside $C$, $p=z$.</figcaption>
+          <figcaption class="fig-caption">$C$ is the unit disk, $z=(1.3,0.65)$ and $y=(-0.4,-0.3)$. For $z$ outside $C$, the projection is $p=z/\|z\|$ and $z-p$ is perpendicular to the tangent line at $p$. The blue half-plane $\{y:\langle z-p,y-p\rangle\le0\}$ contains the whole disk, so the angle between $z-p$ and $y-p$ is at least $90^\circ$ for every $y\in C$. For $z$ inside $C$, $p=z$.</figcaption>
         </figure>
 
         <h2 id="operator-assumptions">What the operator assumptions measure</h2>
@@ -109,12 +103,8 @@
         </ul>
         <p>Monotonicity implies pseudomonotonicity by adding $\langle F(y)-F(x),y-x\rangle\ge0$ to the premise. Cocoercivity implies monotonicity and $1/\beta$-Lipschitz continuity by Cauchy–Schwarz. Strong monotonicity plus $L$-Lipschitz continuity implies $\mu/L^2$-cocoercivity. A gradient of a convex differentiable function on $H$ with an $L$-Lipschitz gradient is $1/L$-cocoercive by the Baillon–Haddad theorem.</p>
 
-        <figure class="figure wide vi-figure" data-vi="operator">
-          <canvas width="640" height="360" role="img" aria-label="The displacement d and the operator difference e for a mixture of the identity and a ninety-degree rotation, with the component of e along d marked."></canvas>
-          <label class="fig-ctrl"><span>Coefficient <i>a</i></span><input type="range" data-key="a" min="-0.75" max="1.5" step="0.05" value="0" aria-label="Coefficient of the identity"><span class="vi-value" aria-hidden="true"></span></label>
-          <p class="fig-status" data-status aria-live="polite"></p>
-          <figcaption class="fig-caption">For $F=aI+R$ with $R(u,v)=(-v,u)$, every pair of points gives $\langle e,d\rangle=a\|d\|^2$ and $\|e\|=\sqrt{a^2+1}\,\|d\|$. The figure takes $d=(1,0)$, so $e=(a,1)$, and the violet segment is $\langle e,d\rangle$. Monotonicity asks $e$ to stay in the green half-plane. At $a=0$, $e\perp d$: the operator is monotone and $1$-Lipschitz but not cocoercive. For $a&gt;0$ it is $a$-strongly monotone and $a/(1+a^2)$-cocoercive.</figcaption>
-        </figure>
+        <p>For example, let $R(u,v)=(-v,u)$ be the rotation by $90^\circ$ and $F=aI+R$ on $\mathbb R^2$. For any two points, with $d=x-y$ and $e=F(x)-F(y)$, we have $\langle e,d\rangle=a\|d\|^2$ and $\|e\|=\sqrt{a^2+1}\,\|d\|$. At $a=0$ the operator is monotone and $1$-Lipschitz but not cocoercive; for $a>0$ it is $a$-strongly monotone and $a/(1+a^2)$-cocoercive.</p>
+
         <p>For $F(x)=Ax+b$ on $\mathbb R^n$, monotonicity is equivalent to positive semidefiniteness of $(A+A^\top)/2$. The skew-symmetric part vanishes in $d^\top A d$, although it can still change the trajectory of an algorithm. Pseudomonotonicity can hold for a decreasing map. For example, $F(x)=2-x$ is positive on $[0,1]$, so the premise of the sign test forces $y\ge x$ and the conclusion follows.</p>
 
         <h2 id="existence-and-minty">Existence, uniqueness and the Minty formulation</h2>
@@ -138,10 +128,11 @@
     <footer class="footer" id="footer"></footer>
   </main>
 
-  <script src="../../content.js"></script>
-  <script src="../notes.js"></script>
-  <script defer src="../note-plots.js"></script>
-  <script defer src="../vi.js"></script>
+  <script src="../../content.js?v=17"></script>
+  <script src="../../assets/js/site.js?v=17"></script>
+  <script src="../notes.js?v=17"></script>
+  <script defer src="../note-plots.js?v=17"></script>
+  <script defer src="../vi.js?v=17"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"
     onload="renderMathInElement(document.querySelector('.post-body'), { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false })"></script>

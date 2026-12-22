@@ -1,5 +1,6 @@
 /* ==========================================================================
-   notes.js: shared script for the Notes pages.
+   notes.js: script for the Notes and Activities pages.
+   The menu, footer and theme switch come from assets/js/site.js.
    Reads window.SITE from content.js, so post titles and the list of notes
    are edited there. Each page sets <body data-root="../" or "../../">
    and, for a post, data-slug="<slug>".
@@ -13,19 +14,6 @@
   const root = document.body.dataset.root || "../";
   const slug = document.body.dataset.slug || "";
   const N = S.notes || { series: [], posts: [] };
-
-  // Same menu as the homepage: its sections link back to it, this page is active.
-  // <body data-page="activities/"> marks the Activities page; Notes is the default.
-  const page = document.body.dataset.page || "notes/";
-  // keep in step with the sections that have `nav` in assets/js/main.js
-  const SECTIONS = [["about", "About"], ["education", "Education"], ["research", "Research"]];
-  const hidden = new Set(S.hiddenSections || []);
-  $("#nav-links").innerHTML =
-    SECTIONS.filter(([id]) => !hidden.has(id))
-      .map(([id, label]) => `<a href="${root}#${id}">${label}</a>`).join("") +
-    (S.navLinks || []).map((l) =>
-      `<a href="${root}${l.url}" class="${l.url === page ? "is-active" : ""}" aria-current="${l.url === page ? "page" : "false"}">${l.text}</a>`).join("");
-  $(".brand").href = root;
 
   const seriesOf = (id) => N.series.find((s) => s.id === id) || { title: id };
   const inSeries = (id) => N.posts.filter((p) => p.series === id).sort((a, b) => a.part - b.part);
@@ -114,6 +102,16 @@
       (next ? `<a class="next" href="${url(next)}"><small>Part ${next.part} →</small>${next.title}</a>` : "");
   }
 
+  /* ---------- Tables: label each cell for the stacked phone layout ---------- */
+  document.querySelectorAll(".post-body table").forEach((table) => {
+    const heads = [...table.querySelectorAll("thead th")].map((th) => th.textContent.trim());
+    if (heads.length < 3) return;
+    table.classList.add("stack");
+    table.querySelectorAll("tbody tr").forEach((tr) => {
+      [...tr.children].forEach((cell, i) => { if (heads[i]) cell.setAttribute("data-label", heads[i]); });
+    });
+  });
+
   /* ---------- Activities page ---------- */
   const actEl = $("#activities-list");
   if (actEl) {
@@ -139,45 +137,4 @@
     }
   }
 
-  /* ---------- Footer ---------- */
-  if ($("#footer")) $("#footer").innerHTML =
-    `<p>© ${new Date().getFullYear()} ${S.profile.name}</p><p><a href="${root}">Homepage</a>${(S.navLinks || []).map((l) => ` · <a href="${root}${l.url}">${l.text}</a>`).join("")}</p>`;
-
-  /* ---------- Theme toggle (same behaviour as the homepage) ---------- */
-  const btn = $("#theme-toggle");
-  const meta = $('meta[name="theme-color"]');
-  const apply = (theme) => {
-    document.documentElement.dataset.theme = theme;
-    btn.setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
-    if (meta) meta.content = theme === "dark" ? "#0b0e15" : "#ffffff";
-    window.dispatchEvent(new CustomEvent("themechange", { detail: theme }));
-  };
-  apply(document.documentElement.dataset.theme === "light" ? "light" : "dark");
-  btn.addEventListener("click", () => {
-    const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-    apply(nextTheme);
-    try { localStorage.setItem("theme", nextTheme); } catch (e) { /* private mode */ }
-  });
-
-  /* ---------- Mobile menu ---------- */
-  const header = $(".navbar");
-  const menu = $("#menu-btn");
-  const setOpen = (open) => {
-    header.classList.toggle("nav-open", open);
-    menu.setAttribute("aria-expanded", String(open));
-  };
-  menu.addEventListener("click", () => setOpen(!header.classList.contains("nav-open")));
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") setOpen(false); });
-  document.addEventListener("click", (e) => { if (!header.contains(e.target)) setOpen(false); });
-
-  /* ---------- Scroll progress ---------- */
-  const bar = $(".progress");
-  if (bar) {
-    const update = () => {
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      bar.style.transform = `scaleX(${max > 0 ? Math.min(1, window.scrollY / max) : 0})`;
-    };
-    window.addEventListener("scroll", update, { passive: true });
-    update();
-  }
 })();

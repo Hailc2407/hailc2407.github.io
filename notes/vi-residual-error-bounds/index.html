@@ -10,7 +10,7 @@
   <meta property="og:type" content="article">
   <meta property="og:title" content="Residuals and Error Bounds">
   <meta property="og:description" content="The natural projection residual, conditioning, and distance bounds for VI and MPC.">
-  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../../assets/img/favicon.svg?v=4" type="image/svg+xml">
   <script>
     (function () {
       try {
@@ -19,21 +19,21 @@
       } catch (e) {}
     })();
   </script>
+  <script src="../static-figures.js?v=17"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
-  <link rel="stylesheet" href="../../assets/css/style.css">
-  <link rel="stylesheet" href="../notes.css">
-  <link rel="stylesheet" href="../vi.css">
+  <link rel="stylesheet" href="../../assets/css/style.css?v=17">
+  <link rel="stylesheet" href="../notes.css?v=17">
+  <link rel="stylesheet" href="../vi.css?v=17">
 </head>
-<body class="notes-page vi-note" data-root="../../" data-slug="vi-residual-error-bounds">
+<body class="notes-page vi-note" data-root="../../" data-slug="vi-residual-error-bounds" data-page="notes/">
   <a class="skip-link" href="#main">Skip to content</a>
-  <div class="progress" aria-hidden="true"></div>
 
   <header class="navbar">
     <div class="navbar-inner">
-      <a class="brand" href="../../">Hai Canh LE</a>
+      <a class="brand" href="../../"><svg class="logo" width="26" height="26" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#c8102e"/><g fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M24 12C23 22 21 36 17 52"/><path d="M46 12C44 26 42 40 41 52"/><path d="M14 36C21 30 31 32 38 30C43 28.5 47 27 51 24"/></g></svg>Hai Canh LE</a>
       <nav class="nav-links" id="nav-links" aria-label="Site"></nav>
       <div class="nav-tools">
         <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch theme">
@@ -70,7 +70,7 @@
           <label class="fig-ctrl"><span>Distance |<i>x</i>|</span><input type="range" data-key="logx" data-format="pow10" min="-3" max="0" step="0.05" value="-1" aria-label="Base-10 logarithm of the test point"><span class="vi-value" aria-hidden="true"></span></label>
           <label class="fig-ctrl"><span>Step <i>τ</i></span><input type="range" data-key="tau" min="0.02" max="1" step="0.01" value="0.5" aria-label="Diagnostic step"><span class="vi-value" aria-hidden="true"></span></label>
           <p class="fig-status" data-status aria-live="polite"></p>
-          <figcaption class="fig-caption">$C=\mathbb R$, $x^\star=0$, and $|r_\tau(x)|=\tau|F(x)|$, plotted against the distance $|x|$ on logarithmic axes. For $F(x)=x/4$ the residual line has slope $1$, parallel to the distance, so the vertical gap (the ratio distance/residual $=4/\tau$) is constant: a linear error bound holds. For $F(x)=x^3$ the slope is $3$ and the gap $1/(\tau x^2)$ grows without bound as $x\to0$. Changing $\tau$ moves both residual curves up or down by the same amount and leaves the slopes unchanged.</figcaption>
+          <figcaption class="fig-caption">$C=\mathbb R$, $x^\star=0$, and $|r_\tau(x)|=\tau|F(x)|$, plotted against the distance $|x|$ on logarithmic axes. For $F(x)=x/4$ the residual line has slope $1$, parallel to the distance, so the vertical gap (the ratio distance/residual $=4/\tau$) is constant: a linear error bound holds. For $F(x)=x^3$ the slope is $3$ and the gap $1/(\tau x^2)$ grows without bound as $x\to0$. Here $\tau=0.5$; another $\tau$ moves both residual curves up or down by the same amount and leaves the slopes unchanged.</figcaption>
         </figure>
 
         <h2 id="contraction-bound">A bound when the projected map contracts</h2>
@@ -85,13 +85,6 @@
         $$q=\max\{|1-\tau\mu|,|1-\tau L|\}.$$
         <p>For $0&lt;\tau&lt;2/L$ this gives a distance bound, and at $\tau=2/(\mu+L)$ it gives $q=(L-\mu)/(L+\mu)$. The ratio $L/\mu$ is the condition number of the Hessian when $\mu$ and $L$ are its extreme eigenvalues.</p>
 
-        <figure class="figure wide vi-figure" data-vi="conditioning">
-          <canvas width="640" height="380" role="img" aria-label="Unit circle of points at distance one from the solution, and the ellipse traced by their residual vectors."></canvas>
-          <label class="fig-ctrl"><span>Small eigenvalue <i>μ</i></span><input type="range" data-key="mu" min="0.05" max="1" step="0.01" value="0.2" aria-label="Small eigenvalue"><span class="vi-value" aria-hidden="true"></span></label>
-          <label class="fig-ctrl"><span>Direction of <i>x</i></span><input type="range" data-key="angle" min="0" max="90" step="1" value="20" data-unit="°" aria-label="Direction of the point in degrees"><span class="vi-value" aria-hidden="true"></span></label>
-          <p class="fig-status" data-status aria-live="polite"></p>
-          <figcaption class="fig-caption">$F(x_1,x_2)=(\mu x_1,x_2)$ on $C=\mathbb R^2$ with $\tau=1$, so $r_1(x)=F(x)$, $x^\star=0$ and $T_1$ contracts with $q=1-\mu$. The violet circle holds the points at distance $1$; the dashed blue ellipse holds their residuals. The bound $\|x\|\le\|r_1(x)\|/\mu$ is exact along the first axis (angle $0^\circ$) and overestimates the distance by the factor $1/\mu$ along the second axis.</figcaption>
-        </figure>
 
         <h2 id="mpc">Using the bound in MPC</h2>
         <p>For a feasible candidate $U$ of a condensed input-box QP, $\|E_0(U-U^\star)\|\le\|U-U^\star\|$. The first move is therefore within $\|r_\tau(U)\|/(1-q)$ of the optimal first move when the contraction assumptions hold. A separate <a href="../mpc-early-stopping/">cost-gap construction</a> also gives a solution region and can use the geometry of the input limits. Either distance estimate concerns one optimization problem at one measured state. A closed-loop argument uses more information.</p>
@@ -108,10 +101,11 @@
     <footer class="footer" id="footer"></footer>
   </main>
 
-  <script src="../../content.js"></script>
-  <script src="../notes.js"></script>
-  <script defer src="../note-plots.js"></script>
-  <script defer src="../vi.js"></script>
+  <script src="../../content.js?v=17"></script>
+  <script src="../../assets/js/site.js?v=17"></script>
+  <script src="../notes.js?v=17"></script>
+  <script defer src="../note-plots.js?v=17"></script>
+  <script defer src="../vi.js?v=17"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"
     onload="renderMathInElement(document.querySelector('.post-body'), { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false })"></script>

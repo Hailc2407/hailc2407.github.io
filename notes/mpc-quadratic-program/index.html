@@ -10,7 +10,7 @@
   <meta property="og:type" content="article">
   <meta property="og:title" content="Why Linear MPC Leads to a Quadratic Program">
   <meta property="og:description" content="Condensing linear dynamics, box-constrained quadratic programs, and the VI of a two-move plan.">
-  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../../assets/img/favicon.svg?v=4" type="image/svg+xml">
   <script>
     (function () {
       try {
@@ -19,22 +19,22 @@
       } catch (e) {}
     })();
   </script>
+  <script src="../static-figures.js?v=17"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
-  <link rel="stylesheet" href="../../assets/css/style.css">
-  <link rel="stylesheet" href="../notes.css">
-  <link rel="stylesheet" href="../vi.css">
-  <link rel="stylesheet" href="../mpc-foundations.css">
+  <link rel="stylesheet" href="../../assets/css/style.css?v=17">
+  <link rel="stylesheet" href="../notes.css?v=17">
+  <link rel="stylesheet" href="../vi.css?v=17">
+  <link rel="stylesheet" href="../mpc-foundations.css?v=17">
 </head>
-<body class="notes-page vi-note mpc-foundation" data-root="../../" data-slug="mpc-quadratic-program">
+<body class="notes-page vi-note mpc-foundation" data-root="../../" data-slug="mpc-quadratic-program" data-page="notes/">
   <a class="skip-link" href="#main">Skip to content</a>
-  <div class="progress" aria-hidden="true"></div>
 
   <header class="navbar">
     <div class="navbar-inner">
-      <a class="brand" href="../../">Hai Canh LE</a>
+      <a class="brand" href="../../"><svg class="logo" width="26" height="26" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#c8102e"/><g fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M24 12C23 22 21 36 17 52"/><path d="M46 12C44 26 42 40 41 52"/><path d="M14 36C21 30 31 32 38 30C43 28.5 47 27 51 24"/></g></svg>Hai Canh LE</a>
       <nav class="nav-links" id="nav-links" aria-label="Site"></nav>
       <div class="nav-tools">
         <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch theme">
@@ -88,7 +88,7 @@
             <label class="fig-ctrl"><span>Initial state <i>x</i></span><input type="range" name="x" min="-4" max="4" step="0.05" value="2.25"><output></output></label>
           </div>
           <p class="fig-status" role="status"></p>
-          <figcaption class="fig-caption">Grey ellipses are level curves of $f_x$, centered at the free minimum $(-3x/5,-x/5)$. The mint ellipse is the lowest level curve that meets the box, and $U^\star$ is where it touches. Active bounds are drawn thick. At $U^\star$ the arrow $-\nabla f_x(U^\star)$ points out of the box, perpendicular to an active edge or into the shaded corner cone: this is the VI condition $-F_x(U^\star)\in N_C(U^\star)$. The optimum uses the closed-form solution above. Try $x=0$, $x=2.25$ and $x=3.5$.</figcaption>
+          <figcaption class="fig-caption">Grey ellipses are level curves of $f_x$, centered at the free minimum $(-3x/5,-x/5)$. The mint ellipse is the lowest level curve that meets the box, and $U^\star$ is where it touches. Active bounds are drawn thick. At $U^\star$ the arrow $-\nabla f_x(U^\star)$ points out of the box, perpendicular to an active edge or into the shaded corner cone: this is the VI condition $-F_x(U^\star)\in N_C(U^\star)$. The optimum uses the closed-form solution above. Here $x=2.25$, so $U^\star=(-1,-0.63)$ with one bound active.</figcaption>
         </figure>
 
         <p>Clipping and optimization play different roles here. The projected step clips the point produced by a gradient evaluation. To find the constrained optimum directly from the free minimum, one would need projection in the metric induced by $H$. In this example $H$ has an off-diagonal entry, and at $x=2.25$ the optimal $u_1=-0.625$ differs from the clipped free value $-0.45$.</p>
@@ -106,9 +106,10 @@
     <footer class="footer" id="footer"></footer>
   </main>
 
-  <script src="../../content.js"></script>
-  <script src="../notes.js"></script>
-  <script defer src="../mpc-foundations.js"></script>
+  <script src="../../content.js?v=17"></script>
+  <script src="../../assets/js/site.js?v=17"></script>
+  <script src="../notes.js?v=17"></script>
+  <script defer src="../mpc-foundations.js?v=17"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"
     onload="renderMathInElement(document.querySelector('.post-body'), { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false })"></script>
