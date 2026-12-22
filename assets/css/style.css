@@ -43,7 +43,8 @@
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   --nav-h: 64px;
-  --content-w: 700px;
+  --content-w: 760px;
+  --page-w: 1120px;
   --gutter: 24px;
   color-scheme: light;
 }
@@ -88,8 +89,8 @@ body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--font);
-  font-size: 18px;
-  line-height: 1.6;
+  font-size: 17px;
+  line-height: 1.65;
   font-optical-sizing: auto;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -136,7 +137,7 @@ mark { background: none; color: inherit; font-weight: inherit; }
   align-items: center;
   gap: 24px;
   height: 100%;
-  max-width: calc(var(--content-w) + 2 * var(--gutter));
+  max-width: calc(var(--page-w) + 2 * var(--gutter));
   margin: 0 auto;
   padding: 0 var(--gutter);
   border-bottom: 1px solid var(--border-soft);
@@ -201,10 +202,12 @@ mark { background: none; color: inherit; font-weight: inherit; }
 .intro h1 { font-size: 34px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.15; }
 .intro-role { margin: 10px 0 0; color: var(--text-2); font-size: 17px; line-height: 1.5; }
 .intro-role span { display: block; }
-.intro-links { margin: 14px 0 0; font-family: var(--sans); font-size: 16px; }
-.intro-links a + a::before { content: "·"; display: inline-block; margin: 0 9px; color: var(--faint); text-decoration: none; }
-.intro-links a + a { text-decoration: none; }
-.intro-links a + a span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; text-decoration-color: color-mix(in srgb, var(--link) 40%, transparent); }
+.intro-links { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 14px 0 0; font-family: var(--sans); font-size: 16px; }
+.intro-links a { display: inline-flex; align-items: center; gap: 7px; text-decoration: none; }
+.intro-links a span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; text-decoration-color: color-mix(in srgb, var(--link) 40%, transparent); }
+.intro-links a:hover span { text-decoration-color: currentColor; }
+.li-icon { flex: none; color: var(--muted); }
+.intro-links a:hover .li-icon { color: var(--link-hover); }
 
 .bio { margin-top: 34px; }
 .bio p { color: var(--text-2); }
@@ -300,6 +303,52 @@ mark { background: none; color: inherit; font-weight: inherit; }
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
+}
+
+
+/* ---------- Homepage: compact profile that appears beside the text ----------
+   At the top the full introduction is shown. Once it has scrolled away, a
+   compact profile fades in, fixed in the left margin (wide screens only). */
+.mini { display: none; }
+@media (min-width: 1240px) {
+  .mini {
+    display: block;
+    position: fixed;
+    top: 32px;
+    left: calc(50% - var(--content-w) / 2 - var(--gutter) - 236px);
+    width: 210px;
+    font-family: var(--sans);
+    font-size: 15px;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-6px);
+    transition: opacity 0.25s ease, transform 0.25s ease, visibility 0s linear 0.25s;
+  }
+  .show-mini .mini { opacity: 1; visibility: visible; transform: none; transition: opacity 0.25s ease, transform 0.25s ease; }
+  .mini img { width: 96px; height: 120px; object-fit: cover; object-position: 50% 20%; background: var(--surface); }
+  .mini-name { margin: 12px 0 2px; color: var(--text); font-family: var(--font); font-size: 20px; font-weight: 600; line-height: 1.25; }
+  .mini-role { margin: 0 0 12px; color: var(--muted); line-height: 1.45; }
+  .mini .intro-links { flex-direction: column; gap: 5px; margin: 0 0 14px; font-size: 15px; }
+  .mini .btn-cv { font-size: 15px; padding: 5px 14px; }
+}
+
+
+/* ---------- Research, Publications and paper pages on wide screens ----------
+   Same two columns as the homepage: page title (or the way back) on the left,
+   content on the right, lined up with the homepage content. */
+@media (min-width: 960px) {
+  .page.paper { max-width: calc(var(--page-w) + 2 * var(--gutter)); }
+  .page.paper #content {
+    display: grid;
+    grid-template-columns: 250px minmax(0, 1fr);
+    column-gap: 72px;
+    align-items: start;
+  }
+  .page.paper #content > .main { max-width: 780px; min-width: 0; }
+  .page.paper #content > .side { position: sticky; top: 28px; }
+  .page.paper .side .page-title { font-size: 32px; }
+  .page.paper .side .crumbs { margin: 8px 0 0; }
+  .page.paper .main > .section:first-child { margin-top: 0; }
 }
 
 /* ---------- Footer ---------- */

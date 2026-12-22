@@ -43,6 +43,7 @@ window.SITE = {
       "Research Assistant · <a href='https://cei.vinuni.edu.vn/' target='_blank' rel='noopener'>COSMOS Lab</a>, <a href='https://vinuni.edu.vn' target='_blank' rel='noopener'>VinUniversity</a>",
       "B.Sc. Mathematics &amp; Informatics · <a href='https://hust.edu.vn' target='_blank' rel='noopener'>Hanoi University of Science and Technology</a>",
     ],
+    miniRole: "Research Assistant, COSMOS Lab, VinUniversity", // short line in the side profile
     location: "Hanoi, Vietnam",
     timezone: "Asia/Ho_Chi_Minh",
     email: "hai.lc.math@gmail.com",

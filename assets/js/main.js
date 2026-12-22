@@ -17,10 +17,17 @@
 
   /* ---------- Name, position, links, CV button ---------- */
   const LINKS = { scholar: "Google Scholar", orcid: "ORCID", github: "GitHub", linkedin: "LinkedIn", researchgate: "ResearchGate" };
+  // Small one-colour icons (24 × 24, drawn in the text colour)
+  const ICON = {
+    mail: '<rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m3.8 6.5 8.2 6.3 8.2-6.3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
+    github: '<path fill="currentColor" d="M12 2C6.48 2 2 6.58 2 12.24c0 4.52 2.87 8.36 6.84 9.72.5.09.68-.22.68-.49l-.01-1.71c-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.62.07-.62 1 .07 1.53 1.06 1.53 1.06.89 1.57 2.34 1.12 2.91.85.09-.66.35-1.12.63-1.37-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.04 1.03-2.76-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05A9.36 9.36 0 0 1 12 6.84c.85 0 1.71.12 2.51.34 1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.64 1.03 2.76 0 3.94-2.34 4.8-4.57 5.06.36.32.68.94.68 1.9l-.01 2.81c0 .27.18.59.69.49A10.24 10.24 0 0 0 22 12.24C22 6.58 17.52 2 12 2z"/>',
+    linkedin: '<path fill="currentColor" d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/>',
+  };
+  const icon = (name) => ICON[name] ? `<svg class="li-icon" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">${ICON[name]}</svg>` : "";
   const links = [
-    `<a href="mailto:${P.email}">${P.email}</a>`,
+    `<a href="mailto:${P.email}">${icon("mail")}<span>${P.email}</span></a>`,
     ...Object.entries(P.links || {}).filter(([, url]) => url)
-      .map(([key, url]) => `<a href="${url}" target="_blank" rel="noopener"><span>${LINKS[key] || key}</span></a>`),
+      .map(([key, url]) => `<a href="${url}" target="_blank" rel="noopener">${icon(key)}<span>${LINKS[key] || key}</span></a>`),
   ].join("");
 
   $("#intro").innerHTML = `
@@ -35,6 +42,26 @@
         <a href="${P.cv}" download>Download PDF</a>
       </p>` : ""}
     </div>`;
+
+  /* ---------- Compact profile shown beside the text after scrolling ---------- */
+  const mini = document.createElement("aside");
+  mini.className = "mini";
+  mini.setAttribute("aria-label", "Profile");
+  mini.innerHTML = `
+    ${P.photo ? `<img src="${P.photo}" alt="" width="96" height="120">` : ""}
+    <p class="mini-name">${P.name}</p>
+    <p class="mini-role">${P.miniRole || "Research Assistant, COSMOS Lab, VinUniversity"}</p>
+    <p class="intro-links">${links}</p>
+    ${P.cv ? `<a class="btn-cv" href="${P.cv}" target="_blank" rel="noopener">View CV</a>` : ""}`;
+  document.body.appendChild(mini);
+  // Show it once the full introduction has scrolled out of view.
+  const intro = $("#intro");
+  const updateMini = () => {
+    document.documentElement.classList.toggle("show-mini", intro.getBoundingClientRect().bottom < 0);
+  };
+  window.addEventListener("scroll", updateMini, { passive: true });
+  window.addEventListener("resize", updateMini);
+  updateMini();
 
   /* ---------- Sections ---------- */
   const section = (id, title, body) => body

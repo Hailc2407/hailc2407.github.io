@@ -41,8 +41,8 @@
   if (view === "research") {
     const themes = (S.home && S.home.themes) || [];
     el.innerHTML = `
-      <h1 class="page-title">Research</h1>
-      ${list(themes, (t) => {
+      <div class="side"><h1 class="page-title">Research</h1></div>
+      <div class="main">${list(themes, (t) => {
         const refs = (t.papers || []).map((slug) => papers.find((p) => p.slug === slug)).filter(Boolean);
         return `
         <section class="section theme">
@@ -50,17 +50,17 @@
           <p>${t.text}</p>
           ${refs.length ? `<ol class="pubs">${list(refs, cite)}</ol>` : ""}
         </section>`;
-      })}`;
+      })}</div>`;
   }
 
   /* ---------- Publications ---------- */
   if (view === "publications") {
     el.innerHTML = `
-      <h1 class="page-title">Publications</h1>
-      ${list(STATUS, ([status, heading]) => {
+      <div class="side"><h1 class="page-title">Publications</h1></div>
+      <div class="main">${list(STATUS, ([status, heading]) => {
         const items = papers.filter((p) => p.status === status);
         return items.length ? `<section class="section"><h2>${heading}</h2><ol class="pubs">${list(items, cite)}</ol></section>` : "";
-      })}`;
+      })}</div>`;
   }
 
   /* ---------- One paper ---------- */
@@ -72,7 +72,8 @@
     const links = extLinks(p);
 
     el.innerHTML = `
-      <p class="crumbs"><a href="${root}publications/">Publications</a> / ${status}</p>
+      <div class="side"><p class="crumbs"><a href="${root}publications/">Publications</a> / ${status}</p></div>
+      <div class="main">
       <h1 class="paper-title">${p.title}</h1>
       <p class="paper-authors">${me(p.authors)}</p>
       <p class="paper-where">${p.where}</p>
@@ -83,7 +84,8 @@
       ${(p.keywords || []).length || p.msc ? `<div class="paper-meta">
         ${(p.keywords || []).length ? `<p>Keywords: ${p.keywords.join(", ")}</p>` : ""}
         ${p.msc ? `<p>MSC 2020: ${p.msc}</p>` : ""}
-      </div>` : ""}`;
+      </div>` : ""}
+      </div>`;
 
     const card = el.querySelector(".method-card[data-diagram]");
     if (card) {
