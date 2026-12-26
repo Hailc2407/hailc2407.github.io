@@ -10,7 +10,7 @@
   <meta property="og:type" content="article">
   <meta property="og:title" content="Residuals and Error Bounds">
   <meta property="og:description" content="The natural projection residual, conditioning, and distance bounds for VI and MPC.">
-  <link rel="icon" href="../../assets/img/favicon.svg?v=48" type="image/svg+xml">
+  <link rel="icon" href="../../assets/img/favicon.svg?v=50" type="image/svg+xml">
   <script>
     (function () {
       try {
@@ -19,14 +19,14 @@
       } catch (e) {}
     })();
   </script>
-  <script src="../static-figures.js?v=48"></script>
+  <script src="../static-figures.js?v=50"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
-  <link rel="stylesheet" href="../../assets/css/style.css?v=48">
-  <link rel="stylesheet" href="../notes.css?v=48">
-  <link rel="stylesheet" href="../vi.css?v=48">
+  <link rel="stylesheet" href="../../assets/css/style.css?v=50">
+  <link rel="stylesheet" href="../notes.css?v=50">
+  <link rel="stylesheet" href="../vi.css?v=50">
 </head>
 <body class="notes-page vi-note" data-root="../../" data-slug="vi-residual-error-bounds" data-page="notes/">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -57,38 +57,46 @@
       <div class="post-meta" id="post-meta"></div>
 
       <div class="post-body">
-        <p>When a solver reports a residual of $10^{-6}$, the number measures how closely the current point satisfies an equation. To interpret it as a distance to the solution set, one needs a quantitative relation between the equation and its zeros.</p>
+        <p>A solver stops and reports a residual of $10^{-6}$. Is the answer within $10^{-6}$ of the true solution? Not always. This note explains when a small residual means a small error.</p>
 
-        <h2 id="natural-residual">What the natural residual measures</h2>
-        <p>For a VI on a nonempty closed convex set $C$, fix $\tau&gt;0$. Define</p>
+        <h2 id="natural-residual">The residual</h2>
+        <p>Fix a step $\tau&gt;0$ and define</p>
         $$T_\tau(x)=P_C(x-\tau F(x)),
         \qquad r_\tau(x)=x-T_\tau(x).$$
-        <p>By the <a href="../vi-formulations/">projection characterization</a>, $r_\tau(x)=0$ exactly at the VI solutions. The norm $\|r_\tau(x)\|$ measures the displacement of one projected trial step. For $F=\nabla f$, the scaled vector $r_\tau(x)/\tau$ is the projected gradient mapping. It equals $\nabla f(x)$ when the trial point is feasible and the projection leaves it there. A report of the residual should state the norm, the step $\tau$ and whether the residual was divided by $\tau$.</p>
-        <p>When $C=\mathbb R$, $r_\tau(x)=\tau F(x)$. For $F(x)=x^3$, the unique solution is zero and the distance is $|x|$. At a fixed $\tau$, the ratio of distance to residual is $1/(\tau |x|^2)$ for $x\ne0$, which grows without bound near zero. This monotone operator admits the exact relation $|x|=(|r_\tau(x)|/\tau)^{1/3}$. A linear error bound fails there even locally.</p>
+        <p>The residual $\|r_\tau(x)\|$ is how far $x$ moves in one projection step. It is zero exactly at the <a href="../vi-formulations/">solutions of the VI</a>. It is easy to compute, but it depends on $\tau$, so use the same $\tau$ when comparing two runs.</p>
+
+        <h2>Small residual, large error</h2>
+        <p>Take $C=\mathbb R$, so $r_\tau(x)=\tau F(x)$, and compare two operators whose solution is $0$:</p>
+        <ul>
+          <li>$F(x)=x/4$: the residual is $\tau|x|/4$. It is proportional to the error.</li>
+          <li>$F(x)=x^3$: the residual is $\tau|x|^3$. At $x=0.01$ and $\tau=0.5$, the residual is $5\times10^{-7}$ while the error is $10^{-2}$.</li>
+        </ul>
 
         <figure class="figure wide vi-figure" data-vi="residual-scale">
           <canvas width="640" height="400" role="img" aria-label="Log-log plot of distance and natural residual for a linear and a cubic operator on the real line. The linear residual is parallel to the distance, the cubic residual has three times the slope."></canvas>
           <label class="fig-ctrl"><span>Distance |<i>x</i>|</span><input type="range" data-key="logx" data-format="pow10" min="-3" max="0" step="0.05" value="-1" aria-label="Base-10 logarithm of the test point"><span class="vi-value" aria-hidden="true"></span></label>
           <label class="fig-ctrl"><span>Step <i>τ</i></span><input type="range" data-key="tau" min="0.02" max="1" step="0.01" value="0.5" aria-label="Diagnostic step"><span class="vi-value" aria-hidden="true"></span></label>
           <p class="fig-status" data-status aria-live="polite"></p>
-          <figcaption class="fig-caption">$C=\mathbb R$, $x^\star=0$, and $|r_\tau(x)|=\tau|F(x)|$, plotted against the distance $|x|$ on logarithmic axes. For $F(x)=x/4$ the residual line has slope $1$, parallel to the distance, so the vertical gap (the ratio distance/residual $=4/\tau$) is constant: a linear error bound holds. For $F(x)=x^3$ the slope is $3$ and the gap $1/(\tau x^2)$ grows without bound as $x\to0$. Here $\tau=0.5$; another $\tau$ moves both residual curves up or down by the same amount and leaves the slopes unchanged.</figcaption>
         </figure>
 
-        <h2 id="contraction-bound">A bound when the projected map contracts</h2>
-        <p>Suppose $T_\tau$ is a contraction on $C$ with factor $q&lt;1$ and fixed point $x^\star$. For $x\in C$ the triangle inequality gives</p>
+        <p>On this log scale, the line for $x/4$ stays parallel to the error. The line for $x^3$ drops much faster, so the residual looks better than the point really is.</p>
+
+        <h2 id="contraction-bound">When the residual can be trusted</h2>
+        <p>Suppose $T_\tau$ brings points closer by a factor $q&lt;1$. Then</p>
         $$\begin{aligned}
           \|x-x^\star\|
           &\le \|x-T_\tau(x)\|+\|T_\tau(x)-T_\tau(x^\star)\|\\
-          &\le \|r_\tau(x)\|+q\|x-x^\star\|.
+          &\le \|r_\tau(x)\|+q\|x-x^\star\|,
         \end{aligned}$$
-        <p>Rearranging yields $\|x-x^\star\|\le \|r_\tau(x)\|/(1-q)$. The bound is informative when $q$ is far enough below one. For a $\mu$-strongly monotone, $L$-Lipschitz operator, the <a href="../vi-classical-methods/">projection estimate</a> supplies $q=\sqrt{1-2\tau\mu+\tau^2L^2}$ for $0&lt;\tau&lt;2\mu/L^2$.</p>
-        <p>For a box QP with $F(U)=HU+g$ and symmetric positive definite $H$, its spectral bounds can be used directly. If the eigenvalues of $H$ lie in $[\mu,L]$, projection is nonexpansive and the affine forward step has Lipschitz factor at most</p>
+        <p>and therefore</p>
+        $$\|x-x^\star\|\le\frac{\|r_\tau(x)\|}{1-q}.$$
+        <p>If $q=0.9$, the error is at most $10$ times the residual. If $q$ is very close to $1$, the bound says little.</p>
+        <p>This works for a strongly monotone and Lipschitz $F$ with a small enough step; the factor $q$ is given in the <a href="../vi-classical-methods/">note on methods</a>. For a quadratic problem with $F(U)=HU+g$, where the eigenvalues of $H$ lie between $\mu&gt;0$ and $L$, we can take</p>
         $$q=\max\{|1-\tau\mu|,|1-\tau L|\}.$$
-        <p>For $0&lt;\tau&lt;2/L$ this gives a distance bound, and at $\tau=2/(\mu+L)$ it gives $q=(L-\mu)/(L+\mu)$. The ratio $L/\mu$ is the condition number of the Hessian when $\mu$ and $L$ are its extreme eigenvalues.</p>
+        <p>The best step is $\tau=2/(\mu+L)$, which gives $q=(L-\mu)/(L+\mu)$. So the bound is good when $L/\mu$ is small, that is, when the problem is well conditioned.</p>
 
-
-        <h2 id="mpc">Using the bound in MPC</h2>
-        <p>For a feasible candidate $U$ of a condensed input-box QP, $\|E_0(U-U^\star)\|\le\|U-U^\star\|$. The first move is therefore within $\|r_\tau(U)\|/(1-q)$ of the optimal first move when the contraction assumptions hold. A separate <a href="../mpc-early-stopping/">cost-gap construction</a> also gives a solution region and can use the geometry of the input limits. Either distance estimate concerns one optimization problem at one measured state. A closed-loop argument uses more information.</p>
+        <h2 id="mpc">Use in MPC</h2>
+        <p>In model predictive control, only the first input of the plan is applied. Its error is at most the error of the whole plan, so the bound above covers it too. The note <a href="../mpc-early-stopping/">When Can an MPC Solver Stop?</a> gives another bound, based on the cost.</p>
 
         <h2>References</h2>
         <ul class="refs">
@@ -102,10 +110,10 @@
     <footer class="footer" id="footer"></footer>
   </main>
 
-  <script src="../../content.js?v=48"></script>
-  <script src="../notes.js?v=48"></script>
-  <script defer src="../note-plots.js?v=48"></script>
-  <script defer src="../vi.js?v=48"></script>
+  <script src="../../content.js?v=50"></script>
+  <script src="../notes.js?v=50"></script>
+  <script defer src="../note-plots.js?v=50"></script>
+  <script defer src="../vi.js?v=50"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"
     onload="renderMathInElement(document.querySelector('.post-body'), { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false })"></script>

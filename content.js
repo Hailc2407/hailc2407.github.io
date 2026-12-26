@@ -42,7 +42,7 @@ window.SITE = {
     photo: "assets/img/avatar.jpg", // a square photo
     subtitle: "Applied Mathematics",
     affiliation: [
-      "Research Assistant · <a href='https://cei.vinuni.edu.vn/' target='_blank' rel='noopener'>COSMOS Lab</a>, <a href='https://vinuni.edu.vn' target='_blank' rel='noopener'>VinUniversity</a>",
+      "Research Assistant · <a href='https://cei.vinuni.edu.vn/' target='_blank' rel='noopener'>COSMOS Lab</a>, <a href='https://cei.vinuni.edu.vn/' target='_blank' rel='noopener'>Center for Environmental Intelligence (CEI)</a>, <a href='https://vinuni.edu.vn' target='_blank' rel='noopener'>VinUniversity</a>",
       "B.Sc. Mathematics &amp; Informatics · <a href='https://hust.edu.vn' target='_blank' rel='noopener'>Hanoi University of Science and Technology</a>",
     ],
     location: "Hanoi, Vietnam",
@@ -102,7 +102,6 @@ window.SITE = {
     paragraphs: [
       "I work on optimization and nonlinear dynamical systems. I graduated in 2026 from <a href='https://hust.edu.vn' target='_blank' rel='noopener'>Hanoi University of Science and Technology</a> with a B.Sc. in Mathematics and Informatics, as valedictorian of the <a href='https://fami.hust.edu.vn/en/' target='_blank' rel='noopener'>Faculty of Mathematics and Informatics</a>.",
       "I am a Research Assistant at the <a href='https://cei.vinuni.edu.vn/' target='_blank' rel='noopener'>COSMOS Lab</a>, <a href='https://vinuni.edu.vn' target='_blank' rel='noopener'>VinUniversity</a>, where I study the stability and Hopf bifurcations of fishery models with <span class='hl'>Prof. Ali Moussaoui</span>. At Hanoi University of Science and Technology, I continue to work on algorithms for variational inequalities with <span class='hl'>Assoc. Prof. Thuy Thu Thi NGUYEN</span>.",
-      "I am looking for a research-oriented Master's programme in applied mathematics, as a step towards a PhD.",
     ],
     glance: [
       { value: "3.89<small>/4</small>", label: "CGPA" },
@@ -110,21 +109,6 @@ window.SITE = {
       { value: "03", label: "Papers · 1 published" },
     ],
   },
-
-  /* Scrolling ribbon after About: two rows of quotes that
-     drift in opposite directions. Large row first, small row second. */
-  quotes: [
-    { text: "Nothing at all takes place in the universe in which some rule of maximum or minimum does not appear.", by: "Leonhard Euler" },
-    { text: "The great watershed in optimization isn't between linearity and nonlinearity, but convexity and nonconvexity.", by: "R. Tyrrell Rockafellar" },
-    { text: "All models are wrong, but some are useful.", by: "George Box" },
-    { text: "Nature is thrifty in all its actions.", by: "Pierre-Louis Maupertuis" },
-  ],
-  quotesSmall: [
-    { text: "The purpose of computing is insight, not numbers.", by: "Richard Hamming" },
-    { text: "Nature always acts by the shortest paths.", by: "Pierre de Fermat" },
-    { text: "We must know. We will know.", by: "David Hilbert" },
-    { text: "Premature optimization is the root of all evil.", by: "Donald Knuth" },
-  ],
 
   /* ---------- 03 News ---------- */
   // key: true colours the date gold. "initial" items show before "Show more".
@@ -426,7 +410,7 @@ window.SITE = {
   // Publication dates are kept here as metadata.
   notes: {
     series: [
-      { id: "optimization", title: "Optimization &amp; Variational Inequalities", label: "Optimization &amp; VI", groups: [{ id: "theory", title: "Theory" }, { id: "applications", title: "Applications" }] },
+      { id: "optimization", title: "Optimization &amp; Variational Inequalities", label: "Optimization &amp; VI" },
       { id: "mpc", title: "Model Predictive Control", label: "MPC", groups: [{ id: "theory", title: "Theory" }, { id: "models", title: "Models" }] },
       { id: "dynamics", title: "Dynamical Systems" },
       { id: "modelling", title: "Mathematical Modelling" },
@@ -435,17 +419,16 @@ window.SITE = {
     ],
     posts: [
       // { slug: "ten-bai", series: "optimization", part: 1, title: "...", date: "Jan 2027", summary: "..." },
-      { slug: "vi-foundations", series: "optimization", group: "theory", part: 1, title: "Variational Inequalities: Foundations", date: "Dec 2026", summary: "The VI condition, projection, normal cones, operator assumptions, and the Stampacchia–Minty relationship." },
-      { slug: "vi-formulations", series: "optimization", group: "theory", part: 2, title: "Variational Inequalities: Equivalent Formulations", date: "Dec 2026", summary: "Convex minimization, fixed points, Nash equilibria, saddle points, zero inclusions, and complementarity." },
-      { slug: "vi-classical-methods", series: "optimization", group: "theory", part: 3, title: "Variational Inequalities: Classical Solution Methods", date: "Dec 2026", summary: "Projection, extragradient, Tseng’s forward–backward–forward method, and proximal point, with interactive comparisons." },
-      { slug: "vi-residual-error-bounds", series: "optimization", group: "theory", part: 4, title: "Residuals and Error Bounds", date: "Dec 2026", summary: "The natural residual, when it bounds the distance to the solution set, and how conditioning enters the bound." },
-      { slug: "vi-vaccine-allocation", series: "optimization", group: "applications", part: 1, title: "Vaccine Allocation Between Two Connected Regions", date: "Dec 2026", summary: "A shared vaccine stock, a generalized Nash game, and a VI that compares marginal benefits." },
-      { slug: "mpc-receding-horizon", series: "mpc", group: "theory", part: 1, title: "From Optimal Control to MPC", date: "Dec 2026", summary: "Receding-horizon feedback, the first applied move, and a simulator with a disturbance." },
-      { slug: "mpc-quadratic-program", series: "mpc", group: "theory", part: 2, title: "Why Linear MPC Leads to a Quadratic Program", date: "Dec 2026", summary: "Condensing linear dynamics, box-constrained quadratic programs, and the VI of a two-move plan." },
-      { slug: "mpc-active-constraints", series: "mpc", group: "theory", part: 3, title: "Active Constraints and Saturation", date: "Dec 2026", summary: "The gradient test at an input bound, KKT multipliers, and active-set identification." },
-      { slug: "mpc-early-stopping", series: "mpc", group: "theory", part: 4, title: "When Can an MPC Solver Stop?", date: "Dec 2026", summary: "Feasibility, objective accuracy, and a certified interval for the first input." },
-      { slug: "mpc-energy-community", series: "mpc", group: "models", part: 1, title: "Model Predictive Control for Energy Communities", date: "Dec 2026", summary: "Charging EVs, trading EVs, and prosumers plan and match energy transactions over a moving horizon." },
-      { slug: "mpc-energy-vi", series: "mpc", group: "models", part: 2, title: "From Energy Scheduling to a Variational Inequality", date: "Dec 2026", summary: "The variational equilibrium, its equivalent convex QP, and methods for solving both formulations." },
+      { slug: "vi-foundations", series: "optimization", part: 1, title: "Variational Inequalities: Foundations", date: "Dec 2026", summary: "What a variational inequality is, how projection works, and the usual assumptions on the operator." },
+      { slug: "vi-formulations", series: "optimization", part: 2, title: "Variational Inequalities: Equivalent Formulations", date: "Dec 2026", summary: "Minimization, Nash equilibria, saddle points and other problems written as variational inequalities." },
+      { slug: "vi-classical-methods", series: "optimization", part: 3, title: "Variational Inequalities: Classical Solution Methods", date: "Dec 2026", summary: "Projection, extragradient, Tseng and proximal point: what one step does and when each method converges." },
+      { slug: "vi-residual-error-bounds", series: "optimization", part: 4, title: "Residuals and Error Bounds", date: "Dec 2026", summary: "When a small residual means a small error, and when it does not." },
+      { slug: "mpc-receding-horizon", series: "mpc", group: "theory", part: 1, title: "From Optimal Control to MPC", date: "Dec 2026", summary: "Plan a few steps ahead, apply the first one, measure, and plan again." },
+      { slug: "mpc-quadratic-program", series: "mpc", group: "theory", part: 2, title: "Why Linear MPC Leads to a Quadratic Program", date: "Dec 2026", summary: "How a linear model and a quadratic cost give a quadratic program, with a two-input example." },
+      { slug: "mpc-active-constraints", series: "mpc", group: "theory", part: 3, title: "Active Constraints and Saturation", date: "Dec 2026", summary: "What happens when an input reaches its limit, and how a solver uses it." },
+      { slug: "mpc-early-stopping", series: "mpc", group: "theory", part: 4, title: "When Can an MPC Solver Stop?", date: "Dec 2026", summary: "How to tell that an unfinished solution is already good enough." },
+      { slug: "mpc-energy-community", series: "mpc", group: "models", part: 1, title: "Model Predictive Control for Energy Communities", date: "Dec 2026", summary: "Electric cars and solar homes trade energy and plan together, one hour at a time." },
+      { slug: "mpc-energy-vi", series: "mpc", group: "models", part: 2, title: "From Energy Scheduling to a Variational Inequality", date: "Dec 2026", summary: "Why the equilibrium of the energy community can be found by solving one quadratic program." },
       { slug: "control-systems", series: "control", part: 1, title: "Control Systems and Optimal Control Problems", date: "Dec 2026", summary: "Controlled ODEs, admissible controls, and the standard problems: minimum time, optimal harvesting, the rocket railroad car." },
       { slug: "linear-control", series: "control", part: 2, title: "Linear Control Systems: Bang-Bang Controls and Stabilization", date: "Dec 2026", summary: "Reachable sets, the bang-bang principle, controllability, and stabilization with Lyapunov functions." },
       { slug: "pontryagin", series: "control", part: 3, title: "The Bolza Problem and the Pontryagin Maximum Principle", date: "Dec 2026", summary: "Existence of trajectories and of optimal controls, and the necessary conditions of Pontryagin, worked out on the linear pendulum." },

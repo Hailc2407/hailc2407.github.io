@@ -327,19 +327,6 @@
       <div class="hero-foot">${h.footer || ""}</div>`;
   }
 
-  function renderRibbon() {
-    // each row holds its quotes twice so the marquee loops seamlessly;
-    // only the first copy is read out by screen readers
-    const row = (quotes, cls) => {
-      if (!has(quotes)) return "";
-      const unit = quotes.map((q) => `<q>${q.text}</q><cite>${q.by}</cite><span class="sep">◦</span>`).join("");
-      return `<div class="ribbon-row ${cls}"><span class="ribbon-unit">${unit}</span><span class="ribbon-unit" aria-hidden="true">${unit}</span></div>`;
-    };
-    const rows = row(S.quotes, "major") + row(S.quotesSmall, "minor");
-    return rows ? `<div class="ribbon" aria-label="Quotes on optimization">${rows}</div>` : "";
-  }
-
-
   function renderSections() {
     const out = [];
     if (CV) {
@@ -367,8 +354,6 @@
           </header>
           ${body}
         </section>`);
-      // the quote ribbon sits after the About / Prospects block
-      if (sec.id === "prospects" || (sec.id === "about" && !has(S.prospects && S.prospects.paragraphs))) out.push(renderRibbon());
     });
     $("#sections").innerHTML = out.join("");
     $("#nav-links").innerHTML = SECTIONS

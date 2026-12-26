@@ -10,7 +10,7 @@
   <meta property="og:type" content="article">
   <meta property="og:title" content="Linear Control Systems: Bang-Bang Controls and Stabilization">
   <meta property="og:description" content="Notes on the second lecture of an introductory control theory course: reachable sets of linear systems, the rank condition, the bang-bang principle, and stabilization with Lyapunov functions.">
-  <link rel="icon" href="../../assets/img/favicon.svg?v=48" type="image/svg+xml">
+  <link rel="icon" href="../../assets/img/favicon.svg?v=50" type="image/svg+xml">
   <script>
     (function () {
       try {
@@ -19,13 +19,13 @@
       } catch (e) {}
     })();
   </script>
-  <script src="../static-figures.js?v=48"></script>
+  <script src="../static-figures.js?v=50"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
-  <link rel="stylesheet" href="../../assets/css/style.css?v=48">
-  <link rel="stylesheet" href="../notes.css?v=48">
+  <link rel="stylesheet" href="../../assets/css/style.css?v=50">
+  <link rel="stylesheet" href="../notes.css?v=50">
   <style>
     .figure canvas.tap { cursor: crosshair; touch-action: manipulation; }
     /* the site's .tag pill style also matches KaTeX equation numbers; undo it here */
@@ -167,7 +167,7 @@
             <button class="fig-btn" type="button" id="fig-steer-reset">Reset</button>
           </div>
           <p class="fig-status" id="fig-steer-status" aria-live="polite"></p>
-          <figcaption class="fig-caption">Start at $x_0=(2,1)$: the control is $u=-1$ on $[0,\,2.58]$ and then $u=+1$ until the minimum time $T\approx4.16$. The trajectory uses exact formulas for $\ddot x = \pm 1$; the dashed curve is $\partial\mathcal{R}(T)$ through $x_0$. On the right, the control $u$ and the switching function $g_\xi(s) = \xi\cdot e^{-sA}b$ (rescaled), with $\xi$ the outward normal to $\partial\mathcal{R}(T)$ at $x_0$; note $u = -\operatorname{sign}(g_\xi)$.</figcaption>
+          <figcaption class="fig-caption">Start at $x_0=(2,1)$. Dashed: the states that can reach the origin in the same time.</figcaption>
         </figure>
 
         <h2>Asymptotic stabilization and Lyapunov functions</h2>
@@ -290,8 +290,8 @@
     <footer class="footer" id="footer"></footer>
   </main>
 
-  <script src="../../content.js?v=48"></script>
-  <script src="../notes.js?v=48"></script>
+  <script src="../../content.js?v=50"></script>
+  <script src="../notes.js?v=50"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"
     onload="renderMathInElement(document.querySelector('.post-body'), { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false })"></script>

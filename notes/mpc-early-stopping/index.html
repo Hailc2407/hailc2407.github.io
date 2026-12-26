@@ -10,7 +10,7 @@
   <meta property="og:type" content="article">
   <meta property="og:title" content="When Can an MPC Solver Stop?">
   <meta property="og:description" content="Feasibility, objective accuracy, and a certified interval for the first input.">
-  <link rel="icon" href="../../assets/img/favicon.svg?v=48" type="image/svg+xml">
+  <link rel="icon" href="../../assets/img/favicon.svg?v=50" type="image/svg+xml">
   <script>
     (function () {
       try {
@@ -19,15 +19,15 @@
       } catch (e) {}
     })();
   </script>
-  <script src="../static-figures.js?v=48"></script>
+  <script src="../static-figures.js?v=50"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
-  <link rel="stylesheet" href="../../assets/css/style.css?v=48">
-  <link rel="stylesheet" href="../notes.css?v=48">
-  <link rel="stylesheet" href="../vi.css?v=48">
-  <link rel="stylesheet" href="../mpc-foundations.css?v=48">
+  <link rel="stylesheet" href="../../assets/css/style.css?v=50">
+  <link rel="stylesheet" href="../notes.css?v=50">
+  <link rel="stylesheet" href="../vi.css?v=50">
+  <link rel="stylesheet" href="../mpc-foundations.css?v=50">
 </head>
 <body class="notes-page vi-note mpc-foundation" data-root="../../" data-slug="mpc-early-stopping" data-page="notes/">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -58,36 +58,33 @@
       <div class="post-meta" id="post-meta"></div>
 
       <div class="post-body">
-        <p>An online MPC solver has one sampling interval to produce an input. The full predicted sequence matters to the optimization, while the plant receives only its first move. This makes several stopping tests possible. Each test answers a different mathematical question.</p>
+        <p>An MPC solver has limited time: it must return an input before the next sample. Often it cannot reach the exact solution. When is the current answer good enough?</p>
 
-        <h2>What must the returned plan satisfy?</h2>
+        <h2>Three things to check</h2>
         <dl>
-          <dt>Feasibility</dt>
-          <dd>Does the candidate obey the dynamics and all input, state and terminal constraints in the horizon problem? For an input-only condensed QP, feasibility is equivalent to lying in the input box.</dd>
-          <dt>Objective accuracy</dt>
-          <dd>How much larger can the candidate cost be than the optimal cost? If $U$ is feasible and $d$ is a valid lower bound on the optimum, then $0\le f(U)-f^\star\le f(U)-d$. A dual-feasible point provides one way to obtain $d$ by weak duality.</dd>
-          <dt>First-move accuracy</dt>
-          <dd>How far can the input about to be applied lie from the optimal first move? If $E_0$ selects the first input block, the quantity of interest is $\|E_0U-E_0U^\star\|$.</dd>
+          <dt>Is the plan allowed?</dt>
+          <dd>It must respect the model and all limits. If there are only input limits, this just means $U$ lies in the box $C$.</dd>
+          <dt>Is its cost close to the best cost?</dt>
+          <dd>We do not know the best cost $f^\star$. But if we know a lower bound $d\le f^\star$, then the plan is at most $f(U)-d$ worse than the best one.</dd>
+          <dt>Is the first input close to the best first input?</dt>
+          <dd>Only the first input is applied, so this is often what matters most.</dd>
         </dl>
 
-        <h2>From a cost bound to an interval for $u_0^\star$</h2>
-        <p>Suppose $f$ is $\mu$-strongly convex and $U,U^\star\in C$. Strong convexity at $U^\star$, together with its VI condition, gives</p>
+        <h2>From the cost to the first input</h2>
+        <p>Suppose the cost $f$ is $\mu$-strongly convex, and let $U^\star$ be the best plan. Then</p>
         $$\tfrac{\mu}{2}\|U-U^\star\|^2\le f(U)-f^\star\le f(U)-d.$$
-        <p>Thus $U^\star$ lies in the intersection of $C$ and the ball centered at $U$ with radius $R=\sqrt{2(f(U)-d)/\mu}$. Selecting the first block gives $\|E_0U-E_0U^\star\|\le R$ in the Euclidean norm. For a scalar first move with bounds $[\ell_0,h_0]$, intersect $[U_0-R,U_0+R]$ with that interval. The distance from $U_0$ to the farther endpoint gives a valid error bound. The shorter side of the interval can give a tighter one-sided bound near an input limit.</p>
+        <p>So the best plan is within distance</p>
+        $$R=\sqrt{\frac{2\,(f(U)-d)}{\mu}}$$
+        <p>of the current plan. The same holds for the first input: if it is a number $U_0$, the best first input lies in $[U_0-R,\,U_0+R]$. We can also cut this interval at the input limits. Once it is short enough, we can stop.</p>
 
-        <h2>A lower bound from a linear minimization</h2>
-        <p>Convexity places the graph of $f$ above its tangent plane at $U$. On a compact box $C$, let $S$ minimize $V\mapsto\langle\nabla f(U),V\rangle$ over $C$. Choose the lower bound in each coordinate with a positive gradient and the upper bound where the gradient is negative. A zero-gradient coordinate contributes zero. Then</p>
-        $$\begin{aligned}
-          d&=f(U)+\langle\nabla f(U),S-U\rangle\le f^\star,\\
-          G(U)&=\langle\nabla f(U),U-S\rangle\ge f(U)-f^\star .
-        \end{aligned}$$
-        <p>The computable quantity $G(U)$ is the Frank–Wolfe gap. The illustration uses it only to bound the cost error. The iterates themselves come from projected gradient descent. The gap can be much larger than $f(U)-f^\star$: at $x=2.15$ after three iterations it is about $3.6\times10^{-2}$, while the true cost error is about $1.3\times10^{-4}$. A tighter lower bound $d$ gives a smaller ball.</p>
+        <h2>How to get a lower bound</h2>
+        <p>A convex function lies above its tangent plane at $U$. The lowest value of the tangent plane on the box is therefore a lower bound for $f^\star$. It is easy to find: for each coordinate, take the lower limit if the slope is positive and the upper limit if it is negative. Call this corner $S$. Then</p>
+        $$f(U)-f^\star\le\langle\nabla f(U),U-S\rangle.$$
+        <p>The right-hand side is called the <strong>Frank–Wolfe gap</strong>. It costs almost nothing once the gradient is known, but it can be pessimistic. In the two-input example of the <a href="../mpc-quadratic-program/">QP note</a> with $x=2.15$, after three projected-gradient steps the gap is about $0.036$, while the true cost error is about $0.00013$.</p>
 
-
-        <h2>From a first-move bound to the closed loop</h2>
-        <p>For $x^+=Ax+Bu$ and the same current state, an input error of at most $\epsilon$ changes the one-step state by at most $\|B\|\epsilon$ in the induced Euclidean norm. To extend that estimate to state-constraint satisfaction or closed-loop stability, one needs an argument across samples.</p>
-        <p>One standard nominal approach uses the shifted previous plan and an admissible terminal control as a feasible candidate. A terminal decrease condition makes its cost at the new state at most the previously accepted plan's cost minus the stage cost just incurred. If the online solver returns a feasible plan with cost at most that shifted candidate's cost, the accepted plan cost satisfies the same descent inequality. A stability proof also uses the relevant positivity and feasibility conditions. With disturbances, the shift argument needs conditions that account for model mismatch.</p>
-        <p>A projected-gradient solver can also report a natural residual. <!-- The <a href="../vi-residual-error-bounds/">companion note on residuals</a> gives a separate route from that diagnostic to a distance bound. --> The <a href="../mpc-energy-community/">energy-community notes</a> explore receding-horizon planning with several interacting decision makers.</p>
+        <h2>What about the closed loop?</h2>
+        <p>For the model $x^+=Ax+Bu$, an input error of at most $\epsilon$ changes the next state by at most $\|B\|\epsilon$. This covers only one step. To say something about stability, we need an argument over many steps.</p>
+        <p>A common one compares the new plan with the old plan shifted by one step. With a suitable final cost and final set, the shifted plan is allowed and costs less than before. So the solver may stop as soon as its plan is allowed and is no more expensive than the shifted one: the cost then keeps going down, even though no problem was solved exactly. This assumes that the model is exact. With disturbances, more conditions are needed.</p>
 
         <h2>References</h2>
         <ul class="refs">
@@ -103,9 +100,9 @@
     <footer class="footer" id="footer"></footer>
   </main>
 
-  <script src="../../content.js?v=48"></script>
-  <script src="../notes.js?v=48"></script>
-  <script defer src="../mpc-foundations.js?v=48"></script>
+  <script src="../../content.js?v=50"></script>
+  <script src="../notes.js?v=50"></script>
+  <script defer src="../mpc-foundations.js?v=50"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"
     onload="renderMathInElement(document.querySelector('.post-body'), { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false })"></script>

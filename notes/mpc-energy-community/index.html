@@ -10,7 +10,7 @@
   <meta property="og:type" content="article">
   <meta property="og:title" content="Model Predictive Control for Energy Communities">
   <meta property="og:description" content="A receding-horizon model for charging EVs, trading EVs, and prosumers with matched transactions.">
-  <link rel="icon" href="../../assets/img/favicon.svg?v=48" type="image/svg+xml">
+  <link rel="icon" href="../../assets/img/favicon.svg?v=50" type="image/svg+xml">
   <script>
     (function () {
       try {
@@ -19,16 +19,16 @@
       } catch (e) {}
     })();
   </script>
-  <script src="../static-figures.js?v=48"></script>
+  <script src="../static-figures.js?v=50"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
-  <link rel="stylesheet" href="../../assets/css/style.css?v=48">
-  <link rel="stylesheet" href="../notes.css?v=48">
-  <link rel="stylesheet" href="../vi.css?v=48">
-  <link rel="stylesheet" href="../mpc.css?v=48">
-  <link rel="stylesheet" href="../mpc-foundations.css?v=48">
+  <link rel="stylesheet" href="../../assets/css/style.css?v=50">
+  <link rel="stylesheet" href="../notes.css?v=50">
+  <link rel="stylesheet" href="../vi.css?v=50">
+  <link rel="stylesheet" href="../mpc.css?v=50">
+  <link rel="stylesheet" href="../mpc-foundations.css?v=50">
 </head>
 <body class="notes-page vi-note mpc-note" data-root="../../" data-slug="mpc-energy-community" data-page="notes/">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -59,18 +59,25 @@
       <div class="post-meta" id="post-meta"></div>
 
       <div class="post-body">
-        <p class="mpc-lead">A car needs 4 kWh. A nearby home has rooftop solar, and a second car can store electricity for the home. How much should the first car buy from the home, and how much should it buy from the retailer?</p>
+        <p class="mpc-lead">A car needs 4 kWh. A nearby home has solar panels, and a second car can store electricity for the home. How much should the first car buy from the home, and how much from the retailer?</p>
 
-        <h2>Who can trade with whom?</h2>
+        <h2>Who trades with whom?</h2>
+        <p>There are three kinds of participants, plus an outside retailer:</p>
+        <ul>
+          <li><strong>Charging EV:</strong> a car that needs energy. It buys from the retailer or from homes.</li>
+          <li><strong>Prosumer:</strong> a home that both produces and uses energy.</li>
+          <li><strong>Trading EV:</strong> a parked car that rents out part of its battery.</li>
+        </ul>
+
         <figure class="figure mpc-fig" data-mpc-energy="flows" style="--ar: 16 / 8.5; --ar-m: 4 / 4.4">
           <canvas role="img" aria-label="Network of four participants: retailer, prosumer, charging EV and trading EV. Arrows show who can send energy to whom. The two arrows into the charging EV have widths proportional to the energy bought from the retailer and from the prosumer."></canvas>
           <div class="mpc-ctrls">
             <label class="fig-ctrl"><span>From prosumer <i>q</i></span><input type="range" name="q" min="0" max="4" step="0.5" value="1" data-digits="1"><output></output></label>
           </div>
           <p class="fig-status" role="status"></p>
-          <figcaption class="fig-caption">One time slot. The charging EV needs 4 kWh and splits it between the retailer ($r$, grey) and the prosumer ($q$, orange); arrow widths are proportional to the energy. The prosumer records the same trade as a sale $p$, and the model requires $p=q$. The prosumer can also import and export with the retailer and store energy in the trading EV. This sketch assumes the car stays connected and both suppliers can cover the whole amount; the full model adds limits, forecasts and connection probabilities.</figcaption>
         </figure>
-        <p>Each side records the same trade. If the car buys 1 kWh from the home, the home must record a sale of 1 kWh. This matching requirement links the participants’ plans.</p>
+
+        <p>Every trade has two sides. If the car buys 1 kWh from the home, the home must sell 1 kWh to the car. So the participants cannot plan completely on their own.</p>
 
         <details>
           <summary>Symbols for the energy flows</summary>
@@ -88,16 +95,16 @@
           <p>The storage records also agree, $w_{ijh}=u_{ijh}$.</p>
         </details>
 
-        <h2>Plan ahead, apply the first slot</h2>
-        <p>Suppose solar generation is expected to rise next hour. The home can plan to sell or store more energy then. When the hour arrives, the community measures the batteries and checks who is still connected before making a new plan. This is <strong>model predictive control</strong> (MPC).</p>
-        <p>In symbols, the current horizon is $\mathcal H_t=\{t,\ldots,t+H-1\}$. At the start of a solve, initial battery states, base prices and forecasts are fixed. The first slot becomes the actual decision. The rest is a plan to revisit.</p>
+        <h2>Plan ahead, apply the first hour</h2>
+        <p>Suppose more sun is expected in the next hour. The home can plan to sell or store more energy then. When that hour comes, the community measures the batteries again, checks which cars are still connected, and makes a new plan. Only the first hour of each plan is used. This is <a href="../mpc-receding-horizon/">model predictive control</a>.</p>
 
-        <h2>What makes a plan feasible?</h2>
+        <h2>Which plans are possible?</h2>
         <dl class="mpc-model-rules">
-          <div><dt class="mpc-buyer">Charging EV</dt><dd>Purchases from all suppliers must add up to the requested charge.</dd></div>
-          <div><dt class="mpc-storage">Trading EV</dt><dd>Energy carried over plus charging minus discharging gives the new stored energy. The result must fit in the capacity offered to the community.</dd></div>
-          <div><dt class="mpc-home">Prosumer</dt><dd>Solar generation, imports and energy returned from storage must cover consumption, exports, EV sales and energy sent into storage.</dd></div>
+          <div><dt class="mpc-buyer">Charging EV</dt><dd>Everything it buys must add up to the energy it needs.</dd></div>
+          <div><dt class="mpc-storage">Trading EV</dt><dd>Stored energy = what was there + charging − discharging. It must fit in the battery space on offer.</dd></div>
+          <div><dt class="mpc-home">Prosumer</dt><dd>Energy coming in (solar, retailer, storage) must equal energy going out (own use, sales, storage).</dd></div>
         </dl>
+        <p>All these rules are linear. Together with the matching of trades, they define the set $C_t$ of possible plans at time $t$.</p>
         <details>
         <summary>Equations and bounds for each participant</summary>
         <h3>Charging EV</h3>
@@ -136,15 +143,14 @@
         \end{aligned}$$
         <p>The state copy $u_{ijh}$ follows the same recursion as $w_{ijh}$ with $\hat d,\check d$ in place of $\hat b,\check b$. It starts at the corresponding measured level and satisfies $u_{ijh}\ge0$. The bounds are $0\le\hat a_{ih},\check a_{ih}\le M_{RP}$, $0\le p_{ikh}\le M_{PC}$ and $\hat d_{ijh},\check d_{ijh}\ge0$ with $\hat d_{ijh}+\check d_{ijh}\le M_{PS}$.</p>
         </details>
-        <p>Collect the local equations, limits and matching conditions into $C_t$, the set of jointly feasible plans. The equations and limits are linear, so $C_t$ is a polytope. A linear feasibility solve can check whether it contains a plan for the current forecasts.</p>
 
-        <h2>Who pays for what?</h2>
-        <p>Each participant has its own bill. A local sale is a cost to the buyer and revenue to the seller. The model also tracks costs incurred by the community, such as purchases from the retailer and battery wear.</p>
+        <h2>Who pays what?</h2>
+        <p>Each participant has its own bill. There are two kinds of payments:</p>
         <div class="mpc-cost-flow">
-          <div><strong>Inside the community</strong><p>Charging payments, storage service fees and settlements when a vehicle leaves.</p></div>
-          <div><strong>External cost and battery use</strong><p>Retail purchases and export credits, battery degradation, and the external value of stored energy at departure.</p></div>
+          <div><strong>Inside the community</strong><p>One participant pays another: charging, storage fees, and settling the stored energy when a car leaves.</p></div>
+          <div><strong>Outside the community</strong><p>Buying from or selling to the retailer, battery wear, and the value of the energy left in a car that leaves.</p></div>
         </div>
-        <p>The price index $\chi=1+\tau s$ depends on the charging fleet’s total retailer exposure $s$. More exposure raises the index when $\tau&gt;0$. It sets the marginal rate for additional cEV purchases from the retailer and scales selected external cost terms for the other participants. Agreed prices on internal trades stay fixed.</p>
+        <p>The retailer's price also goes up when the charging cars buy more from it. This is written as a factor $\chi=1+\tau s$, where $s$ is what the charging cars spend at the base price and $\tau\ge0$ sets how strongly the price reacts. Prices inside the community are fixed in advance.</p>
         <details>
         <summary>Cost functions and the indexed tariff</summary>
         <p>All sums run over the current horizon. Prices $\psi_{ikh}$, $\hat\phi_{ijh}$, $\check\phi_{ijh}$ and $\theta_{ijh}$ are the agreed internal charging, storage service and departure settlement prices. The cEV separates its base retailer exposure $s_k$ from its internal payment $Q_k$.</p>
@@ -174,7 +180,7 @@
         <p>With nonnegative retailer selling prices and $\tau\ge0$ we have $\chi\ge1$. Each cost is convex in the corresponding agent's decision block. For a cEV, the quadratic own term is a nonnegative multiple of the square of a linear form. For a tEV or prosumer, the index is fixed during its unilateral optimization. With $\tau=0$, all three costs reduce to the base settlement.</p>
 
         </details>
-        <p>Which jointly feasible plan counts as an equilibrium when each participant has its own bill? The next note starts with a 1 kWh trade and builds the variational inequality from there.</p>
+        <p>Each participant wants a low bill, but the plans are linked. Which plan is fair to call an equilibrium? The <a href="../mpc-energy-vi/">next note</a> answers this with a variational inequality.</p>
 
         <h2>References</h2>
         <ul class="refs">
@@ -188,10 +194,10 @@
     <footer class="footer" id="footer"></footer>
   </main>
 
-  <script src="../../content.js?v=48"></script>
-  <script src="../notes.js?v=48"></script>
-  <script defer src="../mpc-foundations.js?v=48"></script>
-  <script defer src="../mpc.js?v=48"></script>
+  <script src="../../content.js?v=50"></script>
+  <script src="../notes.js?v=50"></script>
+  <script defer src="../mpc-foundations.js?v=50"></script>
+  <script defer src="../mpc.js?v=50"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"
     onload="renderMathInElement(document.querySelector('.post-body'), { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false })"></script>

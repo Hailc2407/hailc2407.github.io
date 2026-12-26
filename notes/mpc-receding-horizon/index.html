@@ -10,7 +10,7 @@
   <meta property="og:type" content="article">
   <meta property="og:title" content="From Optimal Control to MPC">
   <meta property="og:description" content="Receding-horizon feedback, the first applied move, and a simulator with a disturbance.">
-  <link rel="icon" href="../../assets/img/favicon.svg?v=48" type="image/svg+xml">
+  <link rel="icon" href="../../assets/img/favicon.svg?v=50" type="image/svg+xml">
   <script>
     (function () {
       try {
@@ -19,15 +19,15 @@
       } catch (e) {}
     })();
   </script>
-  <script src="../static-figures.js?v=48"></script>
+  <script src="../static-figures.js?v=50"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
-  <link rel="stylesheet" href="../../assets/css/style.css?v=48">
-  <link rel="stylesheet" href="../notes.css?v=48">
-  <link rel="stylesheet" href="../vi.css?v=48">
-  <link rel="stylesheet" href="../mpc-foundations.css?v=48">
+  <link rel="stylesheet" href="../../assets/css/style.css?v=50">
+  <link rel="stylesheet" href="../notes.css?v=50">
+  <link rel="stylesheet" href="../vi.css?v=50">
+  <link rel="stylesheet" href="../mpc-foundations.css?v=50">
 </head>
 <body class="notes-page vi-note mpc-foundation" data-root="../../" data-slug="mpc-receding-horizon" data-page="notes/">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -58,32 +58,30 @@
       <div class="post-meta" id="post-meta"></div>
 
       <div class="post-body">
-        <p>At each sampling instant, model predictive control (MPC) solves a finite-horizon optimal control problem from the current state. The resulting plan contains several future inputs. The controller applies its first input, observes the next state and solves again. This turns finite-horizon planning into feedback.</p>
+        <p>Model predictive control (MPC) repeats a simple routine: look at the current state, plan a few steps ahead, apply only the first step, then plan again. Because each plan starts from the real state, the controller can react to surprises.</p>
 
-        <h2>A finite-horizon problem at time $k$</h2>
-        <p>Let $x_k$ be the state available to the controller at sample $k$. Write $x_{j|k}$ and $u_{j|k}$ for the state and input predicted $j$ steps ahead at that sample. For a prediction model $x^+=f(x,u)$ and a horizon of $N$ moves, the nominal MPC problem is</p>
+        <h2>The planning problem</h2>
+        <p>At time $k$ the state is $x_k$. We choose $N$ future inputs $u_0,\ldots,u_{N-1}$. The model $x_{j+1}=f(x_j,u_j)$ predicts what they will do. The plan solves</p>
         $$\begin{aligned}
-          \min_{u_{0|k},\ldots,u_{N-1|k}}\quad
-          &\sum_{j=0}^{N-1}\ell(x_{j|k},u_{j|k})+V_f(x_{N|k})\\
-          \text{subject to}\quad & x_{0|k}=x_k,\\
-          &x_{j+1|k}=f(x_{j|k},u_{j|k}),\\
-          &(x_{j|k},u_{j|k})\in\mathcal Z,\\
-          &x_{N|k}\in\mathcal X_f.
+          \min_{u_0,\ldots,u_{N-1}}\quad
+          &\sum_{j=0}^{N-1}\ell(x_j,u_j)+V_f(x_N)\\
+          \text{subject to}\quad & x_0=x_k,\quad x_{j+1}=f(x_j,u_j),\\
+          &\text{limits on the states and inputs}.
         \end{aligned}$$
-        <p>The dynamics and stage constraint hold for $j=0,\ldots,N-1$. The stage cost $\ell$ measures the performance of each predicted move. The terminal cost $V_f$ assigns a value to the state at the end of the horizon, and the terminal set $\mathcal X_f$ can restrict which end states are allowed. The state $x_k$ is a parameter of the optimization, while the input sequence is a decision.</p>
+        <p>Here $\ell$ is the cost of each step and $V_f$ is a cost on the final state. $V_f$ stands for everything that happens after the horizon.</p>
 
-        <h2>Apply, measure and replan</h2>
+        <h2>The loop</h2>
         <ol>
-          <li>Solve the horizon problem from $x_k$ to obtain $U_k^\star=(u_{0|k}^\star,\ldots,u_{N-1|k}^\star)$.</li>
-          <li>Apply $u_k=u_{0|k}^\star$ for one sampling interval.</li>
-          <li>Use the new measured or estimated state $x_{k+1}$ to initialize the next horizon.</li>
+          <li>Measure the state $x_k$ and solve the planning problem.</li>
+          <li>Apply only the first input of the plan.</li>
+          <li>Measure the new state and repeat.</li>
         </ol>
-        <p>This defines a feedback law $\kappa_N(x_k)=u_{0|k}^\star$: the applied input is a function of the state used in the solve. A disturbance can move the plant away from its previous prediction, and the next problem starts at that new state. The previous plan can also provide a warm start by shifting its remaining inputs and supplying a terminal move.</p>
+        <p>The applied input depends on the measured state, so MPC is a feedback controller, even though each plan is computed as an open-loop problem.</p>
 
-        <h2>Watch the horizon move</h2>
-        <p>The plant below is $x_{k+1}=x_k+u_k+d_k$. The prediction model assumes $d_k=0$, uses only the input bounds $|u_{j|k}|\le b$ and minimizes</p>
-        $$J=\tfrac12\sum_{j=0}^{N-1}\big(x_{j+1|k}^2+u_{j|k}^2\big).$$
-        <p>At every sample the controller solves this problem again from the measured state. The initial state is $x_0=2.4$. A disturbance $d_3$ acts only in the transition from sample $3$ to sample $4$, so the model does not see it coming.</p>
+        <h2>Example</h2>
+        <p>Take the system $x_{k+1}=x_k+u_k+d_k$, where $d_k$ is a disturbance that the model does not know about. The controller wants to bring $x$ to $0$ with small inputs, so it minimizes</p>
+        $$\tfrac12\sum_{j=0}^{N-1}\big(x_{j+1}^2+u_j^2\big),\qquad |u_j|\le 0.8.$$
+        <p>We start at $x_0=2.4$ with $N=4$. A disturbance $d_3=0.9$ hits just before sample $4$.</p>
 
         <figure class="figure mpc-fig" data-mpc-fig="horizon" style="--ar: 16 / 11; --ar-m: 4 / 5">
           <canvas role="img" aria-label="Top: measured state and predicted state against the sample index. Bottom: applied inputs and planned inputs with the bounds plus and minus b. A shaded band marks the current prediction horizon."></canvas>
@@ -99,12 +97,14 @@
             <button type="button" class="fig-btn" data-act="reset">Reset</button>
           </div>
           <p class="fig-status" role="status"></p>
-          <figcaption class="fig-caption">The shaded band is the horizon of the problem solved at sample $k$. Top: measured states (orange), the current prediction (blue, dashed) and the prediction made one sample earlier (grey, dotted). Bottom: applied inputs (orange) and the planned inputs (blue); the thick blue segment is the move applied next. Each plan is computed by cyclic coordinate minimization of the condensed QP to a tolerance of $10^{-12}$. With $b=0.8$ the first two moves sit at the bound. At $k=4$ the arrow shows the gap between the forecast for $x_4$ and the measured value, which is exactly $d_3$.</figcaption>
+          <figcaption class="fig-caption">Orange: what really happened. Blue: the plan made at sample $4$. Grey: the plan made one sample earlier. Shaded: the horizon.</figcaption>
         </figure>
 
-        <h2>Feasibility at the next sample</h2>
-        <p>With state constraints, a feasible plan at time $k$ is only the starting point of the argument. <strong>Recursive feasibility</strong> asks whether the next problem remains feasible when the controller applies its first input. Under exact nominal dynamics, the usual construction shifts the plan and appends a terminal control that preserves $\mathcal X_f$ and satisfies the constraints. A terminal cost decrease condition can then be used to establish decrease of the optimal value along the closed loop. These ideas return in <a href="../mpc-early-stopping/">When Can an MPC Solver Stop?</a></p>
-        <p>The scalar example has only input bounds. For $N=2$ its entire decision fits in a plane, which makes the <a href="../mpc-quadratic-program/">quadratic program and its VI condition</a> visible.</p>
+        <p>The state at sample $4$ is $0.9$ higher than the earlier plan expected. The controller does not need to know why. It simply makes a new plan from the new state.</p>
+
+        <h2>Can the next problem always be solved?</h2>
+        <p>With limits on the state, a good plan now does not guarantee that a plan exists at the next step. The usual solution is to require the final state to lie in a safe set, where a simple controller can keep it forever. Then the old plan, shifted by one step and extended by that controller, is still a valid plan if the model is exact. This property is called <strong>recursive feasibility</strong>.</p>
+        <p>The <a href="../mpc-quadratic-program/">next note</a> shows what the planning problem looks like for a linear system.</p>
 
         <h2>References</h2>
         <ul class="refs">
@@ -118,9 +118,9 @@
     <footer class="footer" id="footer"></footer>
   </main>
 
-  <script src="../../content.js?v=48"></script>
-  <script src="../notes.js?v=48"></script>
-  <script defer src="../mpc-foundations.js?v=48"></script>
+  <script src="../../content.js?v=50"></script>
+  <script src="../notes.js?v=50"></script>
+  <script defer src="../mpc-foundations.js?v=50"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"
     onload="renderMathInElement(document.querySelector('.post-body'), { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false })"></script>

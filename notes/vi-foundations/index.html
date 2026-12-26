@@ -10,7 +10,7 @@
   <meta property="og:type" content="article">
   <meta property="og:title" content="Variational Inequalities: Foundations">
   <meta property="og:description" content="The VI condition, projection, normal cones, operator assumptions, and the Stampacchia–Minty relationship.">
-  <link rel="icon" href="../../assets/img/favicon.svg?v=48" type="image/svg+xml">
+  <link rel="icon" href="../../assets/img/favicon.svg?v=50" type="image/svg+xml">
   <script>
     (function () {
       try {
@@ -19,14 +19,14 @@
       } catch (e) {}
     })();
   </script>
-  <script src="../static-figures.js?v=48"></script>
+  <script src="../static-figures.js?v=50"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
-  <link rel="stylesheet" href="../../assets/css/style.css?v=48">
-  <link rel="stylesheet" href="../notes.css?v=48">
-  <link rel="stylesheet" href="../vi.css?v=48">
+  <link rel="stylesheet" href="../../assets/css/style.css?v=50">
+  <link rel="stylesheet" href="../notes.css?v=50">
+  <link rel="stylesheet" href="../vi.css?v=50">
 </head>
 <body class="notes-page vi-note" data-root="../../" data-slug="vi-foundations" data-page="notes/">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -57,65 +57,59 @@
       <div class="post-meta" id="post-meta"></div>
 
       <div class="post-body">
-        <p>A variational inequality (VI) asks for a point where an operator and a feasible set satisfy a common geometric condition. The feasible set determines which displacements are available. The operator determines how those displacements are tested.</p>
-
-        <nav class="vi-outline" aria-label="On this page">
-          <ul>
-            <li><a href="#the-problem">Definition</a></li>
-            <li><a href="#projection">Projection and normals</a></li>
-            <li><a href="#operator-assumptions">Operator assumptions</a></li>
-            <li><a href="#existence-and-minty">Existence and Minty VI</a></li>
-          </ul>
-        </nav>
+        <p>A variational inequality (VI) is one simple condition that covers many problems: minimization, equilibrium, systems of equations. This note explains the condition, the projection used to solve it, and the assumptions one usually puts on the operator.</p>
 
         <h2 id="the-problem">The problem</h2>
-        <p>Let $H$ be a real Hilbert space with inner product $\langle\cdot,\cdot\rangle$ and norm $\|\cdot\|$. Let $C\subset H$ be nonempty, closed and convex, and let $F:C\to H$ be a single-valued operator. The <strong>Stampacchia variational inequality</strong> $\operatorname{VI}(C,F)$ is to find $x^\star\in C$ such that</p>
+        <p>We have a set $C$ of allowed points and an operator $F$ that gives a vector $F(x)$ at each point $x$. The set $C$ is nonempty, closed and convex. You can think of everything in $\mathbb R^n$; the same works in a real Hilbert space $H$.</p>
+        <p>The problem $\operatorname{VI}(C,F)$ is to find $x^\star\in C$ such that</p>
         $$\boxed{\langle F(x^\star),y-x^\star\rangle\ge 0\quad\text{for all }y\in C.}$$
-        <p>Write $\operatorname{SOL}(C,F)$ for the set of all solutions.</p>
-        <p>In $\mathbb R^n$, the inner product is the usual dot product. If $F(x^\star)\ne 0$, all of $C$ must lie in the closed half-space through $x^\star$ toward which $F(x^\star)$ points. At an interior solution the test can be made in both signs of every direction, which forces $F(x^\star)=0$. At a boundary solution a nonzero $F(x^\star)$ can satisfy the condition.</p>
+        <p>Here $y-x^\star$ is a move from $x^\star$ to another allowed point. The condition says that no allowed move goes against $F(x^\star)$. If $F$ is the gradient of a cost, this means that no allowed move lowers the cost to first order.</p>
+        <ul>
+          <li>If $x^\star$ is inside $C$, we can move in every direction, so $F(x^\star)=0$.</li>
+          <li>If $x^\star$ is on the boundary, some directions are not allowed, so $F(x^\star)$ can be nonzero.</li>
+        </ul>
 
-
-        <h2 id="projection">Projection and the normal cone</h2>
-        <p>A set is convex when it contains the segment between any two of its points. In a real Hilbert space, the projection theorem gives a unique nearest point $P_C(z)$ in any nonempty closed convex $C$, for each $z\in H$. The projection is characterized by</p>
+        <h2 id="projection">Projection</h2>
+        <p>The projection $P_C(z)$ is the point of $C$ closest to $z$. It exists and is unique because $C$ is closed and convex. It is described by an inequality that looks like the VI:</p>
         $$p=P_C(z)\iff p\in C\quad\text{and}\quad
-        \langle z-p,y-p\rangle\le 0\quad(\forall y\in C).$$
-        <p>Differentiate $\tfrac12\|z-[p+t(y-p)]\|^2$ at $t=0$ to obtain the forward implication. Expanding $\|z-y\|^2$ gives the converse. Applying the inequality to the projections of two points and adding yields <strong>firm nonexpansiveness</strong>.</p>
-        $$\|p-q\|^2\le\langle z-w,p-q\rangle,\qquad p=P_C(z),\quad q=P_C(w).$$
-        <p>By Cauchy–Schwarz, the projection is therefore $1$-Lipschitz.</p>
-        <p>The <strong>normal cone</strong> at $p\in C$ collects every outward normal, including the zero vector.</p>
-        $$N_C(p)=\{v\in H:\langle v,y-p\rangle\le 0\text{ for all }y\in C\}.$$
-        <p>Set $N_C(p)=\varnothing$ outside $C$. Then $z-p\in N_C(p)$ describes the projection condition and $-F(x^\star)\in N_C(x^\star)$ describes the VI. For the unit disk, every nonzero outward normal at a boundary point is a positive multiple of the radius through that point.</p>
+        \langle z-p,y-p\rangle\le 0\quad\text{for all }y\in C.$$
+        <p>In words: seen from $p$, the arrow to $z$ and the arrow to any point $y$ of $C$ make an angle of at least $90^\circ$.</p>
 
         <figure class="figure wide vi-figure" data-vi="projection">
           <canvas width="640" height="360" role="img" aria-label="Projection of a point onto the unit disk. The vector from the projection to the point is normal to the tangent line, and it makes an obtuse angle with the displacement to a feasible point."></canvas>
           <label class="fig-ctrl"><span>Coordinate <i>z</i><sub>1</sub></span><input type="range" data-key="z1" min="-1.6" max="1.6" step="0.05" value="1.3" aria-label="First coordinate of the projected point"><span class="vi-value" aria-hidden="true"></span></label>
           <p class="fig-status" data-status aria-live="polite"></p>
-          <figcaption class="fig-caption">$C$ is the unit disk, $z=(1.3,0.65)$ and $y=(-0.4,-0.3)$. For $z$ outside $C$, the projection is $p=z/\|z\|$ and $z-p$ is perpendicular to the tangent line at $p$. The grey half-plane $\{y:\langle z-p,y-p\rangle\le0\}$ contains the whole disk, so the angle between $z-p$ and $y-p$ is at least $90^\circ$ for every $y\in C$. For $z$ inside $C$, $p=z$.</figcaption>
         </figure>
 
-        <h2 id="operator-assumptions">What the operator assumptions measure</h2>
-        <p>Write $d=x-y$ and $e=F(x)-F(y)$ for any $x,y\in C$. Each condition below constrains a different aspect of the relation between $d$ and $e$.</p>
+        <p>Projection never increases distances: $\|P_C(z)-P_C(w)\|\le\|z-w\|$. This is why it is safe to use inside an algorithm.</p>
+        <p>The vectors that point straight out of $C$ at $p$ form the <strong>normal cone</strong></p>
+        $$N_C(p)=\{v:\langle v,y-p\rangle\le 0\text{ for all }y\in C\}.$$
+        <p>So $x^\star$ solves the VI exactly when $-F(x^\star)\in N_C(x^\star)$.</p>
+
+        <h2 id="operator-assumptions">Assumptions on the operator</h2>
+        <p>Take two points $x,y\in C$ and write $d=x-y$ and $e=F(x)-F(y)$.</p>
         <ul>
-          <li><strong>$L$-Lipschitz continuity.</strong> $\|e\|\le L\|d\|$ bounds the change in $F$.</li>
-          <li><strong>Monotonicity.</strong> $\langle e,d\rangle\ge 0$ places the two differences at an angle of at most $90^\circ$ when both are nonzero.</li>
-          <li><strong>$\mu$-strong monotonicity.</strong> $\langle e,d\rangle\ge\mu\|d\|^2$ for $\mu&gt;0$ gives a uniform lower bound in the direction of $d$.</li>
-          <li><strong>$\beta$-cocoercivity.</strong> $\langle e,d\rangle\ge\beta\|e\|^2$ for $\beta&gt;0$ controls the operator difference itself.</li>
-          <li><strong>Pseudomonotonicity in the pointwise VI sense.</strong> If $\langle F(x),y-x\rangle\ge 0$, then $\langle F(y),y-x\rangle\ge 0$. This transfers the sign test from one endpoint to the other.</li>
+          <li><strong>Lipschitz:</strong> $\|e\|\le L\|d\|$. $F$ does not change too fast.</li>
+          <li><strong>Monotone:</strong> $\langle e,d\rangle\ge 0$. This generalizes an increasing function.</li>
+          <li><strong>Strongly monotone:</strong> $\langle e,d\rangle\ge\mu\|d\|^2$ with $\mu&gt;0$. $F$ increases at least at a fixed rate.</li>
+          <li><strong>Cocoercive:</strong> $\langle e,d\rangle\ge\beta\|e\|^2$ with $\beta&gt;0$. This is stronger than monotone and also gives Lipschitz with $L=1/\beta$.</li>
+          <li><strong>Pseudomonotone:</strong> if $\langle F(x),y-x\rangle\ge 0$, then $\langle F(y),y-x\rangle\ge 0$. This is weaker than monotone.</li>
         </ul>
-        <p>Monotonicity implies pseudomonotonicity by adding $\langle F(y)-F(x),y-x\rangle\ge0$ to the premise. Cocoercivity implies monotonicity and $1/\beta$-Lipschitz continuity by Cauchy–Schwarz. Strong monotonicity plus $L$-Lipschitz continuity implies $\mu/L^2$-cocoercivity. A gradient of a convex differentiable function on $H$ with an $L$-Lipschitz gradient is $1/L$-cocoercive by the Baillon–Haddad theorem.</p>
-
-        <p>For example, let $R(u,v)=(-v,u)$ be the rotation by $90^\circ$ and $F=aI+R$ on $\mathbb R^2$. For any two points, with $d=x-y$ and $e=F(x)-F(y)$, we have $\langle e,d\rangle=a\|d\|^2$ and $\|e\|=\sqrt{a^2+1}\,\|d\|$. At $a=0$ the operator is monotone and $1$-Lipschitz but not cocoercive; for $a>0$ it is $a$-strongly monotone and $a/(1+a^2)$-cocoercive.</p>
-
-        <p>For $F(x)=Ax+b$ on $\mathbb R^n$, monotonicity is equivalent to positive semidefiniteness of $(A+A^\top)/2$. The skew-symmetric part vanishes in $d^\top A d$, although it can still change the trajectory of an algorithm. Pseudomonotonicity can hold for a decreasing map. For example, $F(x)=2-x$ is positive on $[0,1]$, so the premise of the sign test forces $y\ge x$ and the conclusion follows.</p>
-
-        <h2 id="existence-and-minty">Existence, uniqueness and the Minty formulation</h2>
-        <p>In finite dimensions, a continuous $F$ on a nonempty compact convex $C$ has a VI solution. For any $\lambda&gt;0$, the continuous map $x\mapsto P_C(x-\lambda F(x))$ maps $C$ into itself. Brouwer's theorem gives a fixed point, which satisfies the VI by the projection inequality. On a general closed convex subset of a Hilbert space, strong monotonicity and Lipschitz continuity make the same map a contraction for $0&lt;\lambda&lt;2\mu/L^2$. Banach's fixed-point theorem then gives existence and uniqueness. To see why strong monotonicity alone gives at most one solution, test each of two solutions against the other and add. The result bounds $\mu\|x^\star-z^\star\|^2$ by zero.</p>
-        <p>The <strong>Minty (dual) VI</strong> seeks $x^\star\in C$ with $\langle F(y),y-x^\star\rangle\ge0$ for every $y\in C$. The Stampacchia condition evaluates $F$ at the candidate $x^\star$. The Minty condition evaluates it at the test point $y$.</p>
+        <p>Two examples show the differences:</p>
         <ul>
-          <li><strong>Stampacchia implies Minty under pseudomonotonicity.</strong> Apply the sign implication above with $x=x^\star$ and each $y\in C$.</li>
-          <li><strong>Minty implies Stampacchia under continuity along segments.</strong> In the Minty condition take $y=x^\star+t(z-x^\star)$ for $z\in C$ and $t\in(0,1]$. Divide by $t$ and let $t\downarrow 0$ to obtain the Stampacchia condition for $z$.</li>
+          <li>The rotation $R(u,v)=(-v,u)$ is monotone, since $\langle e,d\rangle=0$. It is not strongly monotone or cocoercive. It is the standard example where simple methods fail.</li>
+          <li>$F(x)=2-x$ on $[0,1]$ is decreasing, so it is not monotone. But $F$ is positive there, so it is pseudomonotone.</li>
         </ul>
-        <p>The Minty solution set is always the intersection of $C$ with closed half-spaces, one for each test point $y$. This makes it closed and convex. For a continuous map where the two formulations differ, take $C=[-1,1]$ and $F(x)=-x$. The Stampacchia solutions are $-1$, $0$ and $1$. The Minty tests $y=1$ and $y=-1$ require $x^\star\ge1$ and $x^\star\le-1$, respectively, so the Minty solution set is empty.</p>
+        <p>For a linear map $F(x)=Ax+b$, monotone means that $A+A^\top$ is positive semidefinite.</p>
+
+        <h2 id="existence-and-minty">Is there a solution?</h2>
+        <ul>
+          <li>In $\mathbb R^n$, if $F$ is continuous and $C$ is bounded, there is at least one solution (Brouwer's fixed-point theorem).</li>
+          <li>If $F$ is strongly monotone and Lipschitz, there is exactly one solution (Banach's fixed-point theorem). Here $C$ may be unbounded.</li>
+        </ul>
+        <p>Many proofs also use the <strong>Minty VI</strong>, where $F$ is evaluated at $y$ instead of $x^\star$:</p>
+        $$\langle F(y),y-x^\star\rangle\ge0\quad\text{for all }y\in C.$$
+        <p>If $F$ is continuous and pseudomonotone, both problems have the same solutions. Without pseudomonotonicity they can differ. For $F(x)=-x$ on $[-1,1]$, the VI has the solutions $-1$, $0$ and $1$, while the Minty VI has none.</p>
 
         <h2>References</h2>
         <ul class="refs">
@@ -129,10 +123,10 @@
     <footer class="footer" id="footer"></footer>
   </main>
 
-  <script src="../../content.js?v=48"></script>
-  <script src="../notes.js?v=48"></script>
-  <script defer src="../note-plots.js?v=48"></script>
-  <script defer src="../vi.js?v=48"></script>
+  <script src="../../content.js?v=50"></script>
+  <script src="../notes.js?v=50"></script>
+  <script defer src="../note-plots.js?v=50"></script>
+  <script defer src="../vi.js?v=50"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"
     onload="renderMathInElement(document.querySelector('.post-body'), { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false })"></script>

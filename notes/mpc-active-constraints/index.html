@@ -10,7 +10,7 @@
   <meta property="og:type" content="article">
   <meta property="og:title" content="Active Constraints and Saturation">
   <meta property="og:description" content="The gradient test at an input bound, KKT multipliers, and active-set identification.">
-  <link rel="icon" href="../../assets/img/favicon.svg?v=48" type="image/svg+xml">
+  <link rel="icon" href="../../assets/img/favicon.svg?v=50" type="image/svg+xml">
   <script>
     (function () {
       try {
@@ -19,15 +19,15 @@
       } catch (e) {}
     })();
   </script>
-  <script src="../static-figures.js?v=48"></script>
+  <script src="../static-figures.js?v=50"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
-  <link rel="stylesheet" href="../../assets/css/style.css?v=48">
-  <link rel="stylesheet" href="../notes.css?v=48">
-  <link rel="stylesheet" href="../vi.css?v=48">
-  <link rel="stylesheet" href="../mpc-foundations.css?v=48">
+  <link rel="stylesheet" href="../../assets/css/style.css?v=50">
+  <link rel="stylesheet" href="../notes.css?v=50">
+  <link rel="stylesheet" href="../vi.css?v=50">
+  <link rel="stylesheet" href="../mpc-foundations.css?v=50">
 </head>
 <body class="notes-page vi-note mpc-foundation" data-root="../../" data-slug="mpc-active-constraints" data-page="notes/">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -58,30 +58,32 @@
       <div class="post-meta" id="post-meta"></div>
 
       <div class="post-body">
-        <p>An input is saturated when its optimal value is at a physical limit. The gradient at that value tells us whether the objective would improve by moving farther past the bound. The Karush–Kuhn–Tucker (KKT) conditions make this statement precise, coordinate by coordinate.</p>
+        <p>An input is <em>saturated</em> when its best value is at a limit, such as a valve that is fully open. This note shows how to recognize this from the gradient, and how a solver can use it.</p>
 
-        <h2>Three cases for one coordinate</h2>
-        <p>Let $f$ be differentiable and convex, and minimize it on a box $\ell\le U\le h$ with $\ell_i&lt;h_i$. Write $\nabla_i f=\partial f(U^\star)/\partial U_i$ for the $i$th partial derivative at the solution. The VI tests any feasible change of one coordinate. At the lower bound, only increases are possible, so $\nabla_i f\ge0$. At the upper bound, only decreases are possible, so $\nabla_i f\le0$. Both signs of motion are possible in the interior, so $\nabla_i f=0$. The three tests also imply the full VI, since a feasible displacement is a sum of feasible coordinate displacements.</p>
+        <h2>Three cases</h2>
+        <p>We minimize a convex function $f$ with limits $\ell_i\le U_i\le h_i$. At the solution $U^\star$, look at one coordinate at a time:</p>
 
         <div class="vi-table" role="region" aria-label="Box optimality conditions by coordinate" tabindex="0">
           <table>
-            <thead><tr><th scope="col">Location</th><th scope="col">Feasible change</th><th scope="col">Gradient test</th></tr></thead>
+            <thead><tr><th scope="col">Where is $U_i^\star$?</th><th scope="col">It can move</th><th scope="col">So the slope is</th></tr></thead>
             <tbody>
-              <tr><th scope="row">$U_i^\star=\ell_i$</th><td>Increase</td><td>$\nabla_i f\ge0$</td></tr>
-              <tr><th scope="row">$\ell_i&lt;U_i^\star&lt;h_i$</th><td>Increase or decrease</td><td>$\nabla_i f=0$</td></tr>
-              <tr><th scope="row">$U_i^\star=h_i$</th><td>Decrease</td><td>$\nabla_i f\le0$</td></tr>
+              <tr><th scope="row">At the lower limit</th><td>Up only</td><td>$\nabla_i f\ge0$</td></tr>
+              <tr><th scope="row">Between the limits</th><td>Up or down</td><td>$\nabla_i f=0$</td></tr>
+              <tr><th scope="row">At the upper limit</th><td>Down only</td><td>$\nabla_i f\le0$</td></tr>
             </tbody>
           </table>
         </div>
+        <p>In each case, no allowed move lowers the cost. If this holds for every coordinate, $U^\star$ is optimal.</p>
 
-        <h2>Multipliers and complementary slackness</h2>
-        <p>Associate multipliers $\lambda^-\ge0$ with $\ell-U\le0$ and $\lambda^+\ge0$ with $U-h\le0$. At a feasible optimum, stationarity and complementary slackness are</p>
+        <h2>Multipliers</h2>
+        <p>The KKT conditions say the same thing with multipliers $\lambda^-,\lambda^+\ge0$, one for each limit:</p>
         $$\begin{aligned}
         \nabla f(U^\star)-\lambda^-+\lambda^+&=0,\\
         \lambda_i^-(U_i^\star-\ell_i)&=0,\\
         \lambda_i^+(h_i-U_i^\star)&=0.
         \end{aligned}$$
-        <p>At a lower bound $\lambda_i^-=\nabla_i f$ and $\lambda_i^+=0$. At an upper bound $\lambda_i^+=-\nabla_i f$ and $\lambda_i^-=0$. In the interior both are zero. A bound is called <strong>active</strong> when it holds with equality. At a transition where the free minimum meets a bound exactly, that bound is active and its multiplier is zero. A positive multiplier on every active bound is called <strong>strict complementarity</strong> in this box setting.</p>
+        <p>A multiplier can be positive only when its limit is reached. Its size tells how fast the cost would drop if the limit were relaxed.</p>
+        <p>For example, minimize $\tfrac12(u-c)^2$ for $-1\le u\le1$. Without limits the best value is $c$. With $c=1.3$, the solution is $u^\star=1$ and the upper multiplier is $\lambda^+=0.3$.</p>
 
         <figure class="figure mpc-fig" data-mpc-fig="saturation" style="--ar: 16 / 11; --ar-m: 4 / 4.6">
           <canvas role="img" aria-label="Top: the parabola f(u) equal to one half of u minus c squared, the feasible interval from minus one to one, the constrained minimizer and the tangent there. Bottom: the two KKT multipliers as functions of c."></canvas>
@@ -93,15 +95,15 @@
             <button type="button" class="fig-btn" data-act="reset">Reset</button>
           </div>
           <p class="fig-status" role="status"></p>
-          <figcaption class="fig-caption">Top: $f(u)=\tfrac12(u-c)^2$ on $[-1,1]$ (blue), its continuation outside the interval (dashed), the free minimizer $c$ (hollow dot) and $u^\star=\min\{1,\max\{-1,c\}\}$ (orange dot) with the tangent line there. The tangent is flat exactly when $u^\star$ is interior. Bottom: the multipliers $\lambda^-=\max\{0,-1-c\}$ and $\lambda^+=\max\{0,c-1\}$ against $c$, on the same horizontal scale. At $c=\pm1$ the bound is active and its multiplier is still zero.</figcaption>
         </figure>
 
-        <h2>What the active set can tell a solver</h2>
-        <p>For the box QP, suppose a candidate active set gives a set $A$ of coordinates fixed at their bounds and a set $I$ of free coordinates. Solving the zero-gradient equations on $I$ reduces to</p>
+        <p>The bottom plot shows both multipliers as $c$ changes. They are zero while $c$ is between the limits, and grow once $c$ goes past one of them.</p>
+
+        <h2>How a solver uses this</h2>
+        <p>If we knew which inputs are at their limits, the problem would be easy: fix those inputs, call them $U_A$, and solve a linear system for the free ones, $U_I$. For $f(U)=\tfrac12U^\top HU+g^\top U$ this system is</p>
         $$H_{II}U_I=-g_I-H_{IA}U_A.$$
-        <p>Here $g=g(x)$ is the linear term of the condensed QP $\tfrac12U^\top HU+g^\top U$ from Part 2, so $\nabla f(U)=HU+g$, and $H_{II}$ is positive definite when $I$ is nonempty. The candidate solves the full QP if its free coordinates satisfy their bounds and the gradient has the prescribed signs on $A$. This is a direct optimality check for a guessed active set. At the next MPC sample, a solver can start with a guess informed by the preceding solution.</p>
-        <p>There is also an identification property for projected gradient. Suppose $U^j\to U^\star$, the gradient is continuous and the projection step size $\tau&gt;0$ is fixed. At an active upper bound with $\nabla_i f(U^\star)&lt;0$, the trial value $U_i^j-\tau\partial_i f(U^j)$ is eventually above $h_i$, so clipping sets the next iterate to $h_i$ exactly. The lower-bound argument is analogous when $\nabla_i f(U^\star)&gt;0$. When the limiting gradient is zero at an active bound, this argument provides no strict margin.</p>
-        <p>A bound appearing active at one iterate can be checked using the complete KKT conditions or a separate bound on the solution. The <a href="../mpc-early-stopping/">next note</a> uses a solution region to bound an input error even while the full active set is uncertain.</p>
+        <p>So an active-set solver guesses which limits are reached, solves this system, and checks the table above. If the check passes, the guess was right. If not, it changes the guess. In MPC the plan often changes little from one sample to the next, so the last solution gives a good first guess.</p>
+        <p>The projection method also finds the active limits. If the slope at a limit is not zero, then after enough steps the iterates land exactly on that limit and stay there.</p>
 
         <h2>References</h2>
         <ul class="refs">
@@ -115,9 +117,9 @@
     <footer class="footer" id="footer"></footer>
   </main>
 
-  <script src="../../content.js?v=48"></script>
-  <script src="../notes.js?v=48"></script>
-  <script defer src="../mpc-foundations.js?v=48"></script>
+  <script src="../../content.js?v=50"></script>
+  <script src="../notes.js?v=50"></script>
+  <script defer src="../mpc-foundations.js?v=50"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"
     onload="renderMathInElement(document.querySelector('.post-body'), { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false })"></script>

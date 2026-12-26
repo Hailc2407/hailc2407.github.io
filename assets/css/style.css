@@ -450,6 +450,7 @@ mark { background: none; color: var(--main); font-weight: 600; }
 .approach b { color: var(--text); font-weight: 600; }
 
 /* At-a-glance metric strip */
+#about + .section { border-top: 0; } /* the strip already closes About with a line */
 .metrics {
   display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
   margin: 40px 0 12px;
@@ -475,30 +476,6 @@ mark { background: none; color: var(--main); font-weight: 600; }
 }
 .metric-value small { margin-left: 2px; color: var(--muted); font-size: 0.42em; font-weight: 500; letter-spacing: 0; }
 .metric-label { margin-top: 10px; color: var(--muted); font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; }
-
-/* ---------- Quote ribbon ---------- */
-.ribbon {
-  margin: 64px calc(-1 * var(--gutter)) 0;
-  padding: 24px 0 20px;
-  overflow: hidden;
-  border-top: 1px solid var(--border-soft);
-  user-select: none;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
-}
-.ribbon-row { display: flex; width: max-content; animation: marquee 140s linear infinite; }
-.ribbon-unit { display: flex; align-items: baseline; white-space: nowrap; }
-.ribbon-row q { quotes: "“" "”"; }
-.ribbon-row cite { margin-left: 0.9em; font-style: normal; }
-.ribbon-row cite::before { content: "— "; }
-.ribbon-row .sep { padding: 0 1.4em; color: var(--main); font-size: 15px; }
-.ribbon-row.major q { color: var(--text-2); font-family: var(--serif); font-size: clamp(19px, 2.2vw, 25px); font-style: italic; }
-.ribbon-row.major cite { color: var(--muted); font-family: var(--mono); font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; }
-.ribbon-row.minor { margin-top: 14px; animation-direction: reverse; animation-duration: 120s; }
-.ribbon-row.minor q, .ribbon-row.minor cite { color: var(--faint); font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.18em; text-transform: uppercase; }
-.ribbon-row.minor cite { opacity: 0.75; }
-.ribbon-row.minor .sep { font-size: 11px; }
-.ribbon + .section { border-top: 1px solid var(--border-soft); }
 
 /* ---------- News ---------- */
 .news-list { position: relative; list-style: none; margin: 0; padding: 0 0 0 22px; }
@@ -1012,7 +989,6 @@ mark { background: none; color: var(--main); font-weight: 600; }
 /* ---------- Keyframes ---------- */
 @keyframes spin { to { rotate: 360deg; } }
 @keyframes ping { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--main) 55%, transparent); } 80%, 100% { box-shadow: 0 0 0 7px transparent; } }
-@keyframes marquee { to { transform: translateX(-50%); } }
 @keyframes flow-dot {
   0% { transform: translateX(0); opacity: 0; }
   12% { opacity: 1; }
@@ -1084,7 +1060,6 @@ mark { background: none; color: var(--main); font-weight: 600; }
   .metric-label { font-size: 9px; letter-spacing: 0.08em; }
 
   .approach { padding: 18px 18px 4px; }
-  .ribbon { padding: 18px 0 16px; }
   .section-num { font-size: 11px; }
 
   .news-item { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 8px 0; }
@@ -1142,7 +1117,7 @@ mark { background: none; color: var(--main); font-weight: 600; }
 }
 
 @media print {
-  .navbar, .progress, .to-top, .toast, .hero-canvas, .ribbon, .theme-toggle, .cv-viewer { display: none !important; }
+  .navbar, .progress, .to-top, .toast, .hero-canvas, .theme-toggle, .cv-viewer { display: none !important; }
   .layout { display: block; padding: 0; }
   .sidebar { position: static; height: auto; border: 0; }
   .js-reveal .reveal { opacity: 1 !important; translate: none !important; }
