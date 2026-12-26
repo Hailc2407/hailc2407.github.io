@@ -124,9 +124,9 @@
     const DT = 0.0065;
     const TRAIL = 24;
     const parts = [];
-    let w = 0, h = 0, cx = 0, cy = 0, sx = 1, sy = 1, raf = 0, colors = [];
+    let w = 0, h = 0, cx = 0, cy = 0, sx = 1, sy = 1, raf = 0, colors = [], alpha = 0.3;
 
-    const readColors = () => { colors = [css("--coral"), css("--gold"), css("--faint")]; };
+    const readColors = () => { colors = [css("--main"), css("--accent")]; alpha = Number(css("--orbit-alpha")) || 0.3; };
     const target = () => (w < 640 ? 90 : w < 1000 ? 150 : 210);
 
     function spawn(p, scatter) {
@@ -137,7 +137,7 @@
       p.trail = [];
       p.age = scatter ? Math.floor(Math.random() * 300) : 0;
       p.life = 320 + Math.random() * 380;
-      p.c = Math.random() < 0.5 ? 2 : Math.random() < 0.55 ? 0 : 1;
+      p.c = Math.random() < 0.55 ? 0 : 1;
       p.wid = 0.7 + Math.random() * 0.9;
       return p;
     }
@@ -162,7 +162,7 @@
         if (t.length < 4) continue;
         const life = p.age / p.life;
         const fade = Math.max(0, Math.min(1, life * 6, (1 - life) * 4));
-        ctx.globalAlpha = fade * (p.c === 2 ? 0.3 : 0.5);
+        ctx.globalAlpha = fade * alpha;
         ctx.strokeStyle = colors[p.c];
         ctx.lineWidth = p.wid;
         ctx.beginPath();
@@ -375,12 +375,12 @@
       ctx.textAlign = "left";
 
       if (data.cycle) {
-        ctx.strokeStyle = css("--coral");
+        ctx.strokeStyle = css("--main");
         ctx.lineWidth = 2.6;
         trace(data.cycle, 0, data.cycle.length / 2 - 1);
         ctx.closePath(); ctx.stroke();
       }
-      const gold = css("--gold");
+      const gold = css("--accent");
       for (const p of data.paths) {
         const last = p.length / 2 - 1;
         const i = animating ? Math.min(last, Math.floor(t)) : last;
@@ -442,11 +442,11 @@
     function drawPhase() {
       const { ctx, w } = box;
       if (!w) return;
-      const coral = css("--coral"), gold = css("--gold"), faint = css("--faint"), text = css("--text-2");
+      const coral = css("--main"), gold = css("--accent"), faint = css("--faint"), text = css("--text-2");
       const disc = (p, r) => { ctx.beginPath(); ctx.arc(X(p[0]), Y(p[1]), r, 0, Math.PI * 2); };
       ctx.clearRect(0, 0, w, w);
       disc([0, 0], X(1) - X(0));
-      ctx.fillStyle = css("--coral-soft"); ctx.fill();
+      ctx.fillStyle = css("--main-soft"); ctx.fill();
       ctx.lineWidth = 1.4; ctx.strokeStyle = coral; ctx.stroke();
       ctx.fillStyle = coral;
       ctx.font = `italic 15px ${css("--serif")}`;
@@ -544,7 +544,7 @@
           <button type="button" data-cost="high">high cost</button>
         </div>
         <p class="hopf-status" aria-live="polite"></p>
-        <p class="mp-caption">Simulated paths in relative units, each starting at a small dot. The ring marks the equilibrium: filled when stable, hollow when unstable. The green loop is the limit cycle.</p>
+        <p class="mp-caption">Simulated paths in relative units, each starting at a small dot. The ring marks the equilibrium: filled when stable, hollow when unstable. The blue loop is the limit cycle.</p>
       </div>`;
     initFishReplay(el);
   }
@@ -562,9 +562,9 @@
       <text x="24" y="36" class="math">H₀</text>
       <text x="288" y="36" class="math">H₁</text>
       <polygon class="set-coral" points="50,122 66,58 122,42 160,80 132,134"/>
-      <polygon class="set-gold" points="306,112 324,54 384,46 424,92 380,136"/>
+      <polygon class="set-coral" points="306,112 324,54 384,46 424,92 380,136"/>
       <text x="70" y="114" class="math t-coral">C₀</text>
-      <text x="380" y="118" class="math t-gold">C₁</text>
+      <text x="380" y="118" class="math t-coral">C₁</text>
       <path class="line-gold" d="${arrow}" marker-end="url(#${id}-ah)"/>
       <circle class="fill-gold" r="3.5"><animateMotion dur="2.8s" repeatCount="indefinite" path="${arrow}"/></circle>
       <text x="228" y="38" class="math" text-anchor="middle">F</text>
@@ -753,7 +753,7 @@
       </div>
       <div class="mp-row mp-split">
         <figure><div class="mp-title">Theorem 3.2 · minimum norm</div>${minNormSVG()}<figcaption>The anchor (1 − α<sub>k</sub>) pulls the iterates toward 0, so they converge strongly to <i>u</i>*, the solution of smallest norm.</figcaption></figure>
-        <figure><div class="mp-title">Example 5.2 · two cities</div>${twoCitySVG(id)}<figcaption>City X₀ (6 nodes, 8 links) and city X₁ (5 nodes, 7 links), coupled by <i>F</i>. Coral: sources · green: destinations.</figcaption></figure>
+        <figure><div class="mp-title">Example 5.2 · two cities</div>${twoCitySVG(id)}<figcaption>City X₀ (6 nodes, 8 links) and city X₁ (5 nodes, 7 links), coupled by <i>F</i>. Blue: sources · orange: destinations.</figcaption></figure>
       </div>`;
     animateIterates(el.querySelector(".iter-svg"), minNormIterates());
   }
@@ -975,7 +975,7 @@
           ${arrow2("M54 68 C54 100 140 104 158 128")}
           ${arrow2("M180 68 L180 126")}
           ${arrow2("M306 68 C306 100 220 104 202 128")}
-          <rect class="box" x="90" y="130" width="180" height="78" rx="4" style="stroke: var(--coral)"/>
+          <rect class="box" x="90" y="130" width="180" height="78" rx="4" style="stroke: var(--main)"/>
           <text class="t-strong" x="180" y="151" text-anchor="middle">Market</text>
           <text class="math sm" x="180" y="172" text-anchor="middle">Q = q₁ + ⋯ + q<tspan font-size="9" dy="3">N</tspan></text>
           <text class="math sm" x="180" y="194" text-anchor="middle">P(Q) = α − βQ</text>
@@ -983,7 +983,7 @@
           <text class="math sm" x="180" y="252" text-anchor="middle">company i maximises π<tspan font-size="9" dy="3">i</tspan><tspan dy="-3">(q) = q</tspan><tspan font-size="9" dy="3">i</tspan><tspan dy="-3"> P(Q) − c</tspan><tspan font-size="9" dy="3">i</tspan><tspan dy="-3">(q</tspan><tspan font-size="9" dy="3">i</tspan><tspan dy="-3">)</tspan></text>
           ${arrow2("M180 266 L180 316")}
           <text class="halo" x="190" y="294">equilibria 𝒮ᴰ</text>
-          <rect class="box" x="90" y="318" width="180" height="78" rx="4" style="stroke: var(--gold)"/>
+          <rect class="box" x="90" y="318" width="180" height="78" rx="4" style="stroke: var(--accent)"/>
           <text class="t-strong" x="180" y="339" text-anchor="middle">Regulator</text>
           <text class="math sm" x="180" y="360" text-anchor="middle">reference q<tspan font-size="9" dy="-5">ref</tspan></text>
           <text class="math sm" x="180" y="382" text-anchor="middle">emissions e, weight γ</text>
@@ -1008,7 +1008,7 @@
           <text class="math sm halo" x="226" y="150">qᵢ</text>
           <text class="math sm halo" x="226" y="246">q<tspan font-size="9" dy="3">N</tspan></text>
 
-          <rect class="box" x="268" y="116" width="168" height="84" rx="4" style="stroke: var(--coral)"/>
+          <rect class="box" x="268" y="116" width="168" height="84" rx="4" style="stroke: var(--main)"/>
           <text class="t-strong" x="352" y="139" text-anchor="middle">Market</text>
           <text class="math sm" x="352" y="161" text-anchor="middle">Q = q₁ + ⋯ + q<tspan font-size="9" dy="3">N</tspan></text>
           <text class="math sm" x="352" y="184" text-anchor="middle">P(Q) = α − βQ</text>
@@ -1021,7 +1021,7 @@
           <text class="halo" x="474" y="148" text-anchor="middle">equilibria</text>
           <text class="math sm halo" x="474" y="178" text-anchor="middle">𝒮ᴰ</text>
 
-          <rect class="box" x="514" y="116" width="152" height="84" rx="4" style="stroke: var(--gold)"/>
+          <rect class="box" x="514" y="116" width="152" height="84" rx="4" style="stroke: var(--accent)"/>
           <text class="t-strong" x="590" y="139" text-anchor="middle">Regulator</text>
           <text class="math sm" x="590" y="161" text-anchor="middle">reference q<tspan font-size="9" dy="-5">ref</tspan></text>
           <text class="math sm" x="590" y="184" text-anchor="middle">emissions e, weight γ</text>

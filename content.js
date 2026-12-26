@@ -4,7 +4,7 @@
    Edit any text below, save, and reload the page.
    Strings may contain a little HTML:
      <b>bold</b>     <a href='https://...'>link</a>
-     <mark>gold highlight</mark>     <span class='hl'>coral highlight</span>
+     <mark>highlight</mark>     <span class='hl'>highlight</span>
    Lists are shown in the order written here (newest first).
    ========================================================================== */
 
@@ -81,14 +81,14 @@ window.SITE = {
     themes: [
       {
         title: "Algorithms for variational inequalities",
-        thumb: "projection",
+        figure: "vi",
         short: "Projection-type methods with inertial terms and self-adaptive step sizes, their convergence proofs, and applications to traffic and electricity. With Thuy Thu Thi NGUYEN.",
         text: "With Thuy Thu Thi NGUYEN at Hanoi University of Science and Technology, I work on projection-type methods for variational inequalities, with inertial terms and self-adaptive step sizes. We prove convergence and test the methods numerically. One paper treats split variational inequalities, with an application to traffic network equilibrium. Two further papers, both submitted, drop the monotonicity assumption, with applications to demand-side management and to an electricity market.",
         papers: ["split-vi-traffic", "golden-ratio-extragradient", "hierarchical-vi-golden-tseng"],
       },
       {
         title: "Fishery dynamics",
-        thumb: "cycle",
+        figure: "fishery",
         short: "An open-access fishery in which the price rises as fish become scarce: stability, maximum sustainable yield and Hopf bifurcations, with and without a marine reserve. With Ali Moussaoui.",
         text: "With Ali Moussaoui at the COSMOS Lab, I study an open-access fishery model in which the price of fish rises as the stock becomes scarce, with and without a marine reserve: its equilibria and their stability, the maximum sustainable yield, and the Hopf bifurcations at which the steady state gives way to oscillations.",
         papers: ["fishery-msy-hopf"],
@@ -177,7 +177,6 @@ window.SITE = {
       {
         year: 2026,
         slug: "fishery-msy-hopf",
-        thumb: "cycle",
         status: "preparation",
         authors: "Hai Canh LE, supervised by Ali Moussaoui",
         where: "Manuscript in preparation, COSMOS Lab, VinUniversity",

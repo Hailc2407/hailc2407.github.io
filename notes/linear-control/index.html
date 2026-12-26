@@ -10,7 +10,7 @@
   <meta property="og:type" content="article">
   <meta property="og:title" content="Linear Control Systems: Bang-Bang Controls and Stabilization">
   <meta property="og:description" content="Notes on the second lecture of an introductory control theory course: reachable sets of linear systems, the rank condition, the bang-bang principle, and stabilization with Lyapunov functions.">
-  <link rel="icon" href="../../assets/img/favicon.svg?v=34" type="image/svg+xml">
+  <link rel="icon" href="../../assets/img/favicon.svg?v=39" type="image/svg+xml">
   <script>
     (function () {
       try {
@@ -19,13 +19,13 @@
       } catch (e) {}
     })();
   </script>
-  <script src="../static-figures.js?v=34"></script>
+  <script src="../static-figures.js?v=39"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
-  <link rel="stylesheet" href="../../assets/css/style.css?v=34">
-  <link rel="stylesheet" href="../notes.css?v=34">
+  <link rel="stylesheet" href="../../assets/css/style.css?v=39">
+  <link rel="stylesheet" href="../notes.css?v=39">
   <style>
     .figure canvas.tap { cursor: crosshair; touch-action: manipulation; }
     /* the site's .tag pill style also matches KaTeX equation numbers; undo it here */
@@ -290,8 +290,8 @@
     <footer class="footer" id="footer"></footer>
   </main>
 
-  <script src="../../content.js?v=34"></script>
-  <script src="../notes.js?v=34"></script>
+  <script src="../../content.js?v=39"></script>
+  <script src="../notes.js?v=39"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"
     onload="renderMathInElement(document.querySelector('.post-body'), { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false })"></script>
@@ -303,7 +303,7 @@
     function colors() {
       var s = getComputedStyle(document.documentElement);
       function g(n) { return s.getPropertyValue(n).trim(); }
-      return { coral: g("--coral"), gold: g("--gold"), text: g("--text"), text2: g("--text-2"), muted: g("--muted"),
+      return { main: g("--main"), accent: g("--accent"), text: g("--text"), text2: g("--text-2"), muted: g("--muted"),
         faint: g("--faint"), border: g("--border"), borderSoft: g("--border-soft"), bg: g("--bg"), surface: g("--surface") };
     }
     function alpha(c, a) {
@@ -467,7 +467,7 @@
       LC.clip(ctx, PV);
       var q, y, x, pts;
       // switching curve
-      ctx.strokeStyle = C.gold; ctx.lineWidth = 1.5; ctx.beginPath();
+      ctx.strokeStyle = C.main; ctx.lineWidth = 1.5; ctx.beginPath();
       for (q = 0; q <= 120; q++) { y = -3.2 + 6.4 * q / 120; x = -0.5 * y * Math.abs(y); if (q) ctx.lineTo(PV.X(x), PV.Y(y)); else ctx.moveTo(PV.X(x), PV.Y(y)); }
       ctx.stroke();
       // isochrone dR(T)
@@ -481,23 +481,23 @@
       // full path faint, travelled part bright
       pts = [];
       for (q = 0; q <= 240; q++) pts.push(state(P.T * q / 240));
-      ctx.strokeStyle = LC.alpha(C.coral, 0.25); ctx.lineWidth = 1.5; ctx.beginPath();
+      ctx.strokeStyle = LC.alpha(C.accent, 0.25); ctx.lineWidth = 1.5; ctx.beginPath();
       pts.forEach(function (p, k) { if (k) ctx.lineTo(PV.X(p[0]), PV.Y(p[1])); else ctx.moveTo(PV.X(p[0]), PV.Y(p[1])); });
       ctx.stroke();
-      ctx.strokeStyle = C.coral; ctx.lineWidth = 2.5; ctx.beginPath();
+      ctx.strokeStyle = C.accent; ctx.lineWidth = 2.5; ctx.beginPath();
       var n = Math.max(1, Math.ceil(240 * t / P.T));
       for (q = 0; q <= n; q++) { var p = state(Math.min(t, P.T * q / n)); if (q) ctx.lineTo(PV.X(p[0]), PV.Y(p[1])); else ctx.moveTo(PV.X(p[0]), PV.Y(p[1])); }
       ctx.stroke();
       ctx.restore();
-      if (P.tau > 1e-6 && P.tau < P.T - 1e-6) LC.dot(ctx, PV.X(P.xs[0]), PV.Y(P.xs[1]), 4, C.gold);
+      if (P.tau > 1e-6 && P.tau < P.T - 1e-6) LC.dot(ctx, PV.X(P.xs[0]), PV.Y(P.xs[1]), 4, C.main);
       LC.dot(ctx, PV.X(0), PV.Y(0), 4, null, C.text);
-      LC.dot(ctx, PV.X(x0[0]), PV.Y(x0[1]), 4.5, C.bg, C.coral);
+      LC.dot(ctx, PV.X(x0[0]), PV.Y(x0[1]), 4.5, C.bg, C.accent);
       var cur = state(t);
-      LC.dot(ctx, PV.X(cur[0]), PV.Y(cur[1]), 5, C.coral);
+      LC.dot(ctx, PV.X(cur[0]), PV.Y(cur[1]), 5, C.accent);
       ctx.font = LC.FONT; ctx.fillStyle = C.text; ctx.textAlign = "left"; ctx.textBaseline = "top";
       ctx.textAlign = "right"; ctx.textBaseline = "bottom";
       ctx.fillText("x₀", PV.X(x0[0]) - 6, PV.Y(x0[1]) - 4);
-      ctx.fillStyle = C.gold; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+      ctx.fillStyle = C.main; ctx.textAlign = "left"; ctx.textBaseline = "middle";
       ctx.fillText("Γ", PV.X(-2) + 10, PV.Y(2));
       if (PV.pw > 420) {
         ctx.fillStyle = C.muted; ctx.font = LC.FONT_S; ctx.textBaseline = "top"; ctx.textAlign = "right";
@@ -511,10 +511,10 @@
       ctx.beginPath(); ctx.moveTo(QV.px, QV.Y(0)); ctx.lineTo(QV.px + QV.pw, QV.Y(0)); ctx.stroke();
       // g rescaled
       var gmax = Math.max(Math.abs(P.xi[1]), Math.abs(P.xi[1] - P.xi[0] * P.T)) || 1;
-      ctx.strokeStyle = C.gold; ctx.lineWidth = 1.5; ctx.beginPath();
+      ctx.strokeStyle = C.main; ctx.lineWidth = 1.5; ctx.beginPath();
       ctx.moveTo(QV.X(0), QV.Y(P.xi[1] / gmax)); ctx.lineTo(QV.X(P.T), QV.Y((P.xi[1] - P.xi[0] * P.T) / gmax)); ctx.stroke();
       // u step
-      ctx.strokeStyle = C.coral; ctx.lineWidth = 2.2; ctx.beginPath();
+      ctx.strokeStyle = C.accent; ctx.lineWidth = 2.2; ctx.beginPath();
       ctx.moveTo(QV.X(0), QV.Y(P.sigma)); ctx.lineTo(QV.X(P.tau), QV.Y(P.sigma));
       ctx.lineTo(QV.X(P.tau), QV.Y(-P.sigma)); ctx.lineTo(QV.X(P.T), QV.Y(-P.sigma)); ctx.stroke();
       // cursor
@@ -527,8 +527,8 @@
       ctx.textAlign = "right"; ctx.textBaseline = "middle";
       ctx.fillText("+1", QV.px - 4, QV.Y(1)); ctx.fillText("−1", QV.px - 4, QV.Y(-1));
       ctx.font = LC.FONT; ctx.textAlign = "left"; ctx.textBaseline = "bottom";
-      ctx.fillStyle = C.coral; ctx.fillText("u(s)", QV.px, QV.py - 6);
-      ctx.fillStyle = C.gold; ctx.fillText("gξ(s)", QV.px + 52, QV.py - 6);
+      ctx.fillStyle = C.accent; ctx.fillText("u(s)", QV.px, QV.py - 6);
+      ctx.fillStyle = C.main; ctx.fillText("gξ(s)", QV.px + 52, QV.py - 6);
       ctx.fillStyle = C.faint; ctx.textAlign = "right"; ctx.fillText("s", QV.px + QV.pw, QV.py - 6);
       // status
       var s1 = P.sigma > 0 ? "+1" : "−1", s2 = P.sigma > 0 ? "−1" : "+1";

@@ -46,9 +46,9 @@
 }
 .notes-topics a:hover { background: var(--surface); text-decoration: none; }
 .notes-topics a[aria-current="true"] {
-  border-color: var(--coral);
-  background: var(--coral-soft);
-  color: var(--coral-strong);
+  border-color: var(--main);
+  background: var(--main-soft);
+  color: var(--main);
 }
 
 .series { margin-top: 22px; padding-bottom: 8px; scroll-margin-top: 60px; }
@@ -68,9 +68,9 @@
   color: inherit;
 }
 .note-card:hover { background: var(--surface); text-decoration: none; }
-.note-part { color: var(--coral-strong); font-family: var(--mono); font-size: 11px; font-weight: 600; line-height: 22px; }
+.note-part { color: var(--main); font-family: var(--mono); font-size: 11px; font-weight: 600; line-height: 22px; }
 .note-card :is(h3, h4) { margin: 0; color: var(--text); font-size: 15.5px; font-weight: 650; line-height: 1.4; }
-.note-card:hover :is(h3, h4) { color: var(--coral-strong); }
+.note-card:hover :is(h3, h4) { color: var(--main); }
 .note-card p { margin: 3px 0 0; color: var(--muted); font-size: 13.5px; line-height: 1.45; }
 .note-soon { margin-top: 14px; color: var(--faint); font-size: 14px; font-style: italic; }
 
@@ -85,7 +85,7 @@
 
 /* ---------- Post page ---------- */
 .post-meta { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 16px; color: var(--faint); font-family: var(--mono); font-size: 12.5px; }
-.post-meta .series-tag { color: var(--gold); }
+.post-meta .series-tag { color: var(--main); }
 
 .post-body { margin-top: 36px; padding-top: 32px; border-top: 1px solid var(--border-soft); color: var(--text-2); font-size: 16.5px; line-height: 1.8; }
 .post-body h2 { margin: 40px 0 14px; color: var(--text); font-family: var(--display); font-size: 23px; font-weight: 600; letter-spacing: -0.015em; }
@@ -99,18 +99,18 @@
   color: var(--muted); font: inherit; letter-spacing: normal; line-height: inherit; text-transform: none;
 }
 
-.callout { margin: 24px 0; padding: 16px 20px; border-left: 2px solid var(--coral); border-radius: 0 12px 12px 0; background: var(--coral-soft); }
-.callout.gold { border-left-color: var(--gold); background: var(--gold-soft); }
+.callout { margin: 24px 0; padding: 16px 20px; border-left: 2px solid var(--main); border-radius: 0 12px 12px 0; background: var(--main-soft); }
+.callout.gold { border-left-color: var(--main); background: var(--main-soft); }
 .callout p:last-child { margin-bottom: 0; }
-.callout-label { display: block; margin-bottom: 4px; color: var(--coral); font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
-.callout.gold .callout-label { color: var(--gold); }
+.callout-label { display: block; margin-bottom: 4px; color: var(--main); font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
+.callout.gold .callout-label { color: var(--main); }
 
 /* Interactive figure */
 .figure { margin: 28px 0; padding: 18px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
 .figure canvas { width: 100%; height: auto; aspect-ratio: 1 / 1; max-width: 420px; margin: 0 auto; border-radius: 10px; background: var(--bg); }
 .fig-ctrl { display: flex; align-items: center; gap: 12px; max-width: 420px; margin: 14px auto 0; font-family: var(--mono); font-size: 13px; }
-.fig-ctrl input { flex: 1; accent-color: var(--coral); }
-.fig-ctrl output { min-width: 64px; color: var(--coral); text-align: right; }
+.fig-ctrl input { flex: 1; accent-color: var(--main); }
+.fig-ctrl output { min-width: 64px; color: var(--main); text-align: right; }
 .fig-status { max-width: 420px; margin: 8px auto 0; color: var(--muted); font-size: 13.5px; text-align: center; }
 .fig-caption { margin: 12px 0 0; color: var(--faint); font-size: 13px; text-align: center; }
 
@@ -128,12 +128,12 @@
   font-family: var(--mono); font-size: 12px; font-weight: 600;
   cursor: pointer; transition: border-color 0.2s, color 0.2s;
 }
-.fig-btn:hover { border-color: var(--coral); color: var(--text); }
-.fig-btn.on { border-color: var(--coral); color: var(--coral); }
+.fig-btn:hover { border-color: var(--main); color: var(--text); }
+.fig-btn.on { border-color: var(--main); color: var(--main); }
 
 /* Theorem-like blocks */
 .thm { margin: 24px 0; padding: 16px 20px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
-.thm-label { display: block; margin-bottom: 6px; color: var(--gold); font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
+.thm-label { display: block; margin-bottom: 6px; color: var(--main); font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
 .thm p:last-child { margin-bottom: 0; }
 
 /* Source line at the top of a note */
@@ -143,7 +143,7 @@
 
 .post-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 48px; }
 .post-nav a, .post-nav span { padding: 14px 18px; border: 1px solid var(--border); border-radius: 12px; color: var(--text-2); font-size: 14.5px; }
-.post-nav a:hover { border-color: var(--coral); color: var(--text); text-decoration: none; }
+.post-nav a:hover { border-color: var(--main); color: var(--text); text-decoration: none; }
 .post-nav small { display: block; color: var(--faint); font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }
 .post-nav .next { text-align: right; grid-column: 2; }
 .post-nav span { color: var(--faint); border-style: dashed; }
@@ -165,7 +165,7 @@
 .activity + .activity { margin-top: 0; }
 .activity h2 { font-family: var(--display); font-size: 22px; font-weight: 600; letter-spacing: -0.015em; line-height: 1.35; }
 .activity-meta { margin-top: 8px; color: var(--faint); font-family: var(--mono); font-size: 12.5px; }
-.activity-role { display: inline-block; margin-left: 6px; color: var(--gold); }
+.activity-role { display: inline-block; margin-left: 6px; color: var(--main); }
 .activity-photo { margin: 22px 0 18px; }
 .activity-photo img { display: block; width: 100%; height: auto; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
 .activity-photo figcaption { margin-top: 8px; color: var(--muted); font-size: 13px; }

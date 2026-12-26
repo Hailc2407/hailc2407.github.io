@@ -38,7 +38,7 @@
   grid-template-columns: minmax(8em, auto) minmax(0, 1fr) auto;
 }
 .vi-figure .fig-ctrl input { width: 100%; margin: 0; }
-.vi-value { min-width: 4ch; color: var(--coral); text-align: right; }
+.vi-value { min-width: 4ch; color: var(--main); text-align: right; }
 .vi-note .katex { position: relative; white-space: nowrap; }
 .vi-note .katex .katex-mathml { inset: 0 auto auto 0; }
 .vi-figure select {
@@ -71,13 +71,12 @@
   background: var(--line-color);
   content: "";
 }
-.vi-coral { --line-color: var(--coral); }
-.vi-gold { --line-color: var(--gold); }
+.vi-coral { --line-color: var(--main); }
+.vi-gold { --line-color: var(--accent); }
 .vi-legend .vi-gold::before {
   background: repeating-linear-gradient(to right, var(--line-color) 0 5px, transparent 5px 8px);
 }
-.vi-blue { --line-color: #2b7299; }
-[data-theme="dark"] .vi-blue { --line-color: #75c4eb; }
+.vi-blue { --line-color: var(--third); }
 .vi-table { overflow-x: auto; margin: 24px 0; }
 .vi-table table { width: 100%; min-width: 520px; border-collapse: collapse; font-size: 0.93em; }
 .vi-table td, .vi-table th { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }

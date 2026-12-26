@@ -10,7 +10,7 @@
   <meta property="og:type" content="article">
   <meta property="og:title" content="Model Predictive Control for Energy Communities">
   <meta property="og:description" content="A receding-horizon model for charging EVs, trading EVs, and prosumers with matched transactions.">
-  <link rel="icon" href="../../assets/img/favicon.svg?v=34" type="image/svg+xml">
+  <link rel="icon" href="../../assets/img/favicon.svg?v=39" type="image/svg+xml">
   <script>
     (function () {
       try {
@@ -19,16 +19,16 @@
       } catch (e) {}
     })();
   </script>
-  <script src="../static-figures.js?v=34"></script>
+  <script src="../static-figures.js?v=39"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
-  <link rel="stylesheet" href="../../assets/css/style.css?v=34">
-  <link rel="stylesheet" href="../notes.css?v=34">
-  <link rel="stylesheet" href="../vi.css?v=34">
-  <link rel="stylesheet" href="../mpc.css?v=34">
-  <link rel="stylesheet" href="../mpc-foundations.css?v=34">
+  <link rel="stylesheet" href="../../assets/css/style.css?v=39">
+  <link rel="stylesheet" href="../notes.css?v=39">
+  <link rel="stylesheet" href="../vi.css?v=39">
+  <link rel="stylesheet" href="../mpc.css?v=39">
+  <link rel="stylesheet" href="../mpc-foundations.css?v=39">
 </head>
 <body class="notes-page vi-note mpc-note" data-root="../../" data-slug="mpc-energy-community" data-page="notes/">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -68,7 +68,7 @@
             <label class="fig-ctrl"><span>From prosumer <i>q</i></span><input type="range" name="q" min="0" max="4" step="0.5" value="1" data-digits="1"><output></output></label>
           </div>
           <p class="fig-status" role="status"></p>
-          <figcaption class="fig-caption">One time slot. The charging EV needs 4 kWh and splits it between the retailer ($r$, blue) and the prosumer ($q$, violet); arrow widths are proportional to the energy. The prosumer records the same trade as a sale $p$, and the model requires $p=q$. The prosumer can also import and export with the retailer and store energy in the trading EV. This sketch assumes the car stays connected and both suppliers can cover the whole amount; the full model adds limits, forecasts and connection probabilities.</figcaption>
+          <figcaption class="fig-caption">One time slot. The charging EV needs 4 kWh and splits it between the retailer ($r$, grey) and the prosumer ($q$, orange); arrow widths are proportional to the energy. The prosumer records the same trade as a sale $p$, and the model requires $p=q$. The prosumer can also import and export with the retailer and store energy in the trading EV. This sketch assumes the car stays connected and both suppliers can cover the whole amount; the full model adds limits, forecasts and connection probabilities.</figcaption>
         </figure>
         <p>Each side records the same trade. If the car buys 1 kWh from the home, the home must record a sale of 1 kWh. This matching requirement links the participants’ plans.</p>
 
@@ -188,10 +188,10 @@
     <footer class="footer" id="footer"></footer>
   </main>
 
-  <script src="../../content.js?v=34"></script>
-  <script src="../notes.js?v=34"></script>
-  <script defer src="../mpc-foundations.js?v=34"></script>
-  <script defer src="../mpc.js?v=34"></script>
+  <script src="../../content.js?v=39"></script>
+  <script src="../notes.js?v=39"></script>
+  <script defer src="../mpc-foundations.js?v=39"></script>
+  <script defer src="../mpc.js?v=39"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"
     onload="renderMathInElement(document.querySelector('.post-body'), { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false })"></script>

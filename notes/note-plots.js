@@ -21,14 +21,12 @@
     const dark = document.documentElement.dataset.theme === "dark";
     const ink = {
       text: color("--text"), muted: color("--muted"), border: color("--border"),
-      coral: color("--coral"), gold: color("--gold"), shade: color("--gold-soft"),
-      blue: dark ? "#75c4eb" : "#2b7299",
+      main: color("--main"), accent: color("--accent"), shade: color("--main-soft"),
+      third: color("--third"),
       // added: further tokens for the newer figures
       text2: color("--text-2"), faint: color("--faint"), bg: color("--bg"), surface: color("--surface"),
-      borderSoft: color("--border-soft"), coralSoft: color("--coral-soft"), goldSoft: color("--gold-soft"),
-      blueSoft: dark ? "rgba(117, 196, 235, 0.14)" : "rgba(43, 114, 153, 0.1)",
-      warm: dark ? "#ff9f80" : "#c2410c",
-      warmSoft: dark ? "rgba(255, 159, 128, 0.2)" : "rgba(194, 65, 12, 0.12)",
+      borderSoft: color("--border-soft"), mainSoft: color("--main-soft"), accentSoft: color("--accent-soft"),
+      thirdSoft: color("--third-soft"),
       dark,
     };
     const [left, right, bottom, top] = bounds;

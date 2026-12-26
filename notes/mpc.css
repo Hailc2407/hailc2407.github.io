@@ -4,7 +4,7 @@
 .mpc-flows { width: 100%; border-collapse: collapse; font-size: 0.9em; }
 .mpc-flows th, .mpc-flows td { padding: 8px; border-bottom: 1px solid var(--border); text-align: left; }
 .mpc-control { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; font-size: 14px; }
-.mpc-control input { flex: 1 1 130px; min-width: 0; accent-color: var(--coral); }
+.mpc-control input { flex: 1 1 130px; min-width: 0; accent-color: var(--main); }
 .mpc-methods dt { margin-top: 16px; font-weight: 700; color: var(--text); }
 .mpc-methods dd { margin: 2px 0 0; }
 
@@ -18,7 +18,7 @@
 .mpc-hero img { display: block; width: 100%; height: auto; border-radius: 14px; }
 .mpc-hero figcaption { margin-top: 8px; color: var(--muted); font-size: 14px; }
 
-.mpc-figure[data-ledger] { --local-color: var(--gold); }
+.mpc-figure[data-ledger] { --local-color: var(--main); }
 .mpc-route {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
@@ -36,12 +36,12 @@
   font-weight: 700;
   line-height: 1.25;
 }
-.mpc-buyer { color: var(--coral); background: var(--coral-soft); }
-.mpc-home { color: var(--gold); background: var(--gold-soft); }
+.mpc-buyer { color: var(--main); background: var(--main-soft); }
+.mpc-home { color: var(--accent); background: var(--accent-soft); }
 .mpc-storage { color: var(--text-2); background: var(--surface-2); }
 .mpc-edge { display: grid; justify-items: center; color: var(--muted); font-size: 22px; line-height: 1.15; }
 .mpc-edge strong { white-space: nowrap; font-size: 12px; font-variant-numeric: tabular-nums; }
-[data-local-energy], [data-traded-energy] { color: var(--gold); }
+[data-local-energy], [data-traded-energy] { color: var(--main); }
 .mpc-ledger-route { max-width: 500px; margin: 0 auto 14px; }
 .mpc-ledger {
   display: grid;
@@ -51,7 +51,7 @@
   text-align: center;
 }
 .mpc-ledger div { padding: 8px 4px; border-radius: 8px; background: var(--bg); }
-.mpc-ledger div:last-child { background: var(--gold-soft); color: var(--gold); }
+.mpc-ledger div:last-child { background: var(--main-soft); color: var(--main); }
 .mpc-ledger dt { font-size: 12px; line-height: 1.3; }
 .mpc-ledger dd { margin: 4px 0 0; font-size: 19px; font-weight: 700; font-variant-numeric: tabular-nums; }
 
@@ -61,12 +61,12 @@
 .mpc-model-rules dd { margin: 0; align-self: center; font-size: 15px; }
 .mpc-cost-flow { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 16px 0; }
 .mpc-cost-flow div { border: 1px solid var(--border); border-radius: 10px; padding: 12px; background: var(--surface); }
-.mpc-cost-flow div:first-child { border-top: 2px solid var(--gold); }
-.mpc-cost-flow div:last-child { border-top: 2px solid var(--coral); }
+.mpc-cost-flow div:first-child { border-top: 2px solid var(--main); }
+.mpc-cost-flow div:last-child { border-top: 2px solid var(--main); }
 .mpc-cost-flow p { margin: 4px 0 0; font-size: 14px; }
 .post-body .mpc-reduction { margin: 18px 0; padding-left: 1.7em; }
 .mpc-reduction li { padding: 7px 0 7px 5px; }
-.mpc-reduction li::marker { color: var(--gold); font-weight: 700; }
+.mpc-reduction li::marker { color: var(--main); font-weight: 700; }
 
 @media (max-width: 540px) {
   .mpc-route { gap: 5px; }

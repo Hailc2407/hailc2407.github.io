@@ -10,7 +10,7 @@
   <meta property="og:type" content="article">
   <meta property="og:title" content="The Bolza Problem and the Pontryagin Maximum Principle">
   <meta property="og:description" content="Lecture notes on the Bolza problem: existence of trajectories and of optimal controls, needle variations, and the Pontryagin maximum principle applied to the linear pendulum.">
-  <link rel="icon" href="../../assets/img/favicon.svg?v=34" type="image/svg+xml">
+  <link rel="icon" href="../../assets/img/favicon.svg?v=39" type="image/svg+xml">
   <script>
     (function () {
       try {
@@ -19,13 +19,13 @@
       } catch (e) {}
     })();
   </script>
-  <script src="../static-figures.js?v=34"></script>
+  <script src="../static-figures.js?v=39"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
-  <link rel="stylesheet" href="../../assets/css/style.css?v=34">
-  <link rel="stylesheet" href="../notes.css?v=34">
+  <link rel="stylesheet" href="../../assets/css/style.css?v=39">
+  <link rel="stylesheet" href="../notes.css?v=39">
   <style>
     @media (max-width: 600px) {
       .figure canvas.wide.tall-sm { aspect-ratio: 4 / 3; }
@@ -337,8 +337,8 @@
     <footer class="footer" id="footer"></footer>
   </main>
 
-  <script src="../../content.js?v=34"></script>
-  <script src="../notes.js?v=34"></script>
+  <script src="../../content.js?v=39"></script>
+  <script src="../notes.js?v=39"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"
     onload="renderMathInElement(document.querySelector('.post-body'), { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false })"></script>
@@ -351,7 +351,7 @@
     function palette() {
       var cs = getComputedStyle(document.documentElement);
       var g = function (n) { return cs.getPropertyValue(n).trim(); };
-      return { coral: g("--coral"), gold: g("--gold"), text: g("--text"), text2: g("--text-2"),
+      return { main: g("--main"), accent: g("--accent"), text: g("--text"), text2: g("--text-2"),
         muted: g("--muted"), faint: g("--faint"), border: g("--border"), borderSoft: g("--border-soft"),
         bg: g("--bg"), surface: g("--surface") };
     }
@@ -453,24 +453,24 @@
         label(ctx, "0", L - 8, Y(0), c.faint, "right", "middle");
 
         // limit x = 0
-        ctx.save(); ctx.strokeStyle = c.gold; ctx.lineWidth = 1.6; ctx.setLineDash([6, 5]);
+        ctx.save(); ctx.strokeStyle = c.main; ctx.lineWidth = 1.6; ctx.setLineDash([6, 5]);
         ctx.beginPath(); ctx.moveTo(L, Y(0)); ctx.lineTo(w - R, Y(0)); ctx.stroke(); ctx.restore();
-        label(ctx, "limit x ≡ 0", w - R - 2, Y(0) + 16, c.gold, "right");
+        label(ctx, "limit x ≡ 0", w - R - 2, Y(0) + 16, c.main, "right");
 
         // earlier n, faint
         for (var j = 2; j >= 1; j--) {
           var m = n - j; if (m < 1) continue;
-          ctx.save(); ctx.globalAlpha = j === 1 ? 0.45 : 0.22; ctx.strokeStyle = c.coral; ctx.lineWidth = 1.2;
+          ctx.save(); ctx.globalAlpha = j === 1 ? 0.45 : 0.22; ctx.strokeStyle = c.accent; ctx.lineWidth = 1.2;
           ctx.beginPath();
           for (var k = 0; k <= 2 * m; k++) { var tk = k / m; var xx = (k % 2) ? 1 / m : 0; if (k === 0) ctx.moveTo(X(tk), Y(xx)); else ctx.lineTo(X(tk), Y(xx)); }
           ctx.stroke(); ctx.restore();
         }
         // current trajectory up to tEnd
-        ctx.strokeStyle = c.coral; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(X(0), Y(0));
+        ctx.strokeStyle = c.accent; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(X(0), Y(0));
         for (var i = 1; i <= 2 * n; i++) { var ti = i / n; if (ti >= tEnd) break; ctx.lineTo(X(ti), Y((i % 2) ? 1 / n : 0)); }
         ctx.lineTo(X(tEnd), Y(xn(tEnd, n))); ctx.stroke();
-        dot(ctx, X(tEnd), Y(xn(tEnd, n)), 3.5, c.coral);
-        label(ctx, "x_n(t)", L + 8, Y(1) + 16, c.coral);
+        dot(ctx, X(tEnd), Y(xn(tEnd, n)), 3.5, c.accent);
+        label(ctx, "x_n(t)", L + 8, Y(1) + 16, c.accent);
         // band of width 1/n
         if (n > 1) {
           ctx.save(); ctx.strokeStyle = c.faint; ctx.lineWidth = 1; ctx.setLineDash([2, 4]);
@@ -483,7 +483,7 @@
         ctx.beginPath(); ctx.moveTo(L, uTop); ctx.lineTo(L, bot); ctx.lineTo(w - R, bot); ctx.stroke();
         label(ctx, "+1", L - 8, Uy(1), c.faint, "right", "middle");
         label(ctx, "−1", L - 8, Uy(-1), c.faint, "right", "middle");
-        ctx.save(); ctx.strokeStyle = c.gold; ctx.lineWidth = 1; ctx.setLineDash([3, 4]);
+        ctx.save(); ctx.strokeStyle = c.main; ctx.lineWidth = 1; ctx.setLineDash([3, 4]);
         ctx.beginPath(); ctx.moveTo(L, Uy(0)); ctx.lineTo(w - R, Uy(0)); ctx.stroke(); ctx.restore();
         ctx.strokeStyle = c.text2; ctx.lineWidth = 1.6; ctx.beginPath();
         for (var q = 0; q < 2 * n; q++) {
@@ -504,7 +504,7 @@
         var lab0 = narrow ? "0 ∉ U" : "average 0 ∈ co U, not in U";
         var lw0 = ctx.measureText(lab0).width;
         ctx.fillStyle = c.bg; ctx.fillRect(X(1) - lw0 / 2 - 4, Uy(0) - 8, lw0 + 8, 16);
-        label(ctx, lab0, X(1), Uy(0), c.gold, "center", "middle");
+        label(ctx, lab0, X(1), Uy(0), c.main, "center", "middle");
 
         out.textContent = String(n);
         status.textContent = "n = " + n + ": the trajectory stays within 1/n = " + (1 / n).toFixed(3) + " of the limit, while |u_n| = 1 at almost every time.";
@@ -635,28 +635,28 @@
           ctx.stroke();
         }
         var rp = ref.path.concat(tl.path);
-        poly(pe.path, c.gold, 1.8);
-        poly(rp, c.coral, 2.2);
+        poly(pe.path, c.main, 1.8);
+        poly(rp, c.accent, 2.2);
         // arrows: v (solid, text colour) and difference quotient (dashed, gold)
         var marks = [[ref.xtau, tl.vtau, pe.xtau, "v(τ)"], [tl.xMid, tl.vMid, pe.xMid, ""], [tl.xT, tl.vT, pe.xT, "v(T)"]];
         marks.forEach(function (m) {
           var a = P(m[0]);
           var b = P([m[0][0] + KAPPA * m[1][0], m[0][1] + KAPPA * m[1][1]]);
           var d = P([m[0][0] + KAPPA * (m[2][0] - m[0][0]) / eps, m[0][1] + KAPPA * (m[2][1] - m[0][1]) / eps]);
-          arrow(ctx, a[0], a[1], d[0], d[1], c.gold, 1.5, true);
+          arrow(ctx, a[0], a[1], d[0], d[1], c.main, 1.5, true);
           arrow(ctx, a[0], a[1], b[0], b[1], c.text, 1.7, false);
-          dot(ctx, a[0], a[1], 3.2, c.coral);
+          dot(ctx, a[0], a[1], 3.2, c.accent);
           if (m[3]) {
             var dl = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ex = (b[0] - a[0]) / dl, ey = (b[1] - a[1]) / dl;
             label(ctx, m[3], b[0] + ex * 14, b[1] + ey * 14, c.text, ex > 0.3 ? "left" : (ex < -0.3 ? "right" : "center"), "middle");
           }
         });
-        var e = P(pe.xT); dot(ctx, e[0], e[1], 3, c.gold);
+        var e = P(pe.xT); dot(ctx, e[0], e[1], 3, c.main);
         var s0 = P(X0); dot(ctx, s0[0], s0[1], 3.2, c.text2); label(ctx, "x₀", s0[0] - 6, s0[1] + 4, c.text2, "right");
-        var xt = P(tl.xT); label(ctx, "x*(T)", xt[0] + 8, xt[1] + 16, c.coral);
+        var xt = P(tl.xT); label(ctx, "x*(T)", xt[0] + 8, xt[1] + 16, c.accent);
         // legend
         ctx.font = FONT;
-        var lg = [["x*", c.coral, 0], ["x_ε", c.gold, 0], ["v(t)", c.text, 1], ["(x_ε − x*)/ε", c.gold, 2]];
+        var lg = [["x*", c.accent, 0], ["x_ε", c.main, 0], ["v(t)", c.text, 1], ["(x_ε − x*)/ε", c.main, 2]];
         var lx0 = 12, ly0 = 16;
         lg.forEach(function (it, i) {
           var row = narrow ? (i < 2 ? 0 : 1) : 0;
@@ -677,18 +677,18 @@
         ctx.strokeStyle = c.borderSoft; ctx.beginPath(); ctx.moveTo(cL, uy(0)); ctx.lineTo(cR, uy(0)); ctx.stroke();
         label(ctx, "+1", cL - 6, uy(1), c.faint, "right", "middle");
         label(ctx, "−1", cL - 6, uy(-1), c.faint, "right", "middle");
-        ctx.strokeStyle = c.coral; ctx.lineWidth = 1.8; ctx.beginPath();
+        ctx.strokeStyle = c.accent; ctx.lineWidth = 1.8; ctx.beginPath();
         for (var i = 0; i <= 120; i++) { var t = T * i / 120; if (i) ctx.lineTo(tx(t), uy(ustar(t))); else ctx.moveTo(tx(t), uy(ustar(t))); }
         ctx.stroke();
-        ctx.strokeStyle = c.gold; ctx.lineWidth = 1.8; ctx.beginPath();
+        ctx.strokeStyle = c.main; ctx.lineWidth = 1.8; ctx.beginPath();
         ctx.moveTo(tx(TAU - eps), uy(ustar(TAU - eps))); ctx.lineTo(tx(TAU - eps), uy(w)); ctx.lineTo(tx(TAU), uy(w)); ctx.lineTo(tx(TAU), uy(ustar(TAU)));
         ctx.stroke();
-        ctx.fillStyle = c.gold; ctx.globalAlpha = 0.18; ctx.fillRect(tx(TAU - eps), Math.min(uy(w), uy(ustar(TAU))), tx(TAU) - tx(TAU - eps), Math.abs(uy(w) - uy(ustar(TAU)))); ctx.globalAlpha = 1;
-        label(ctx, "w", tx(TAU) + 6, uy(w) + (w > 0 ? 4 : 4), c.gold);
+        ctx.fillStyle = c.main; ctx.globalAlpha = 0.18; ctx.fillRect(tx(TAU - eps), Math.min(uy(w), uy(ustar(TAU))), tx(TAU) - tx(TAU - eps), Math.abs(uy(w) - uy(ustar(TAU)))); ctx.globalAlpha = 1;
+        label(ctx, "w", tx(TAU) + 6, uy(w) + (w > 0 ? 4 : 4), c.main);
         label(ctx, "0", cL, cB + 15, c.faint, "center");
         label(ctx, "τ", tx(TAU), cB + 15, c.faint, "center");
         label(ctx, "T", tx(T), cB + 15, c.faint, "center");
-        label(ctx, "u*(t)", tx(2.25), uy(ustar(2.25)) - 8, c.coral, "center");
+        label(ctx, "u*(t)", tx(2.25), uy(ustar(2.25)) - 8, c.accent, "center");
 
         out.textContent = eps.toFixed(3);
         var q = [(pe.xT[0] - tl.xT[0]) / eps - tl.vT[0], (pe.xT[1] - tl.xT[1]) / eps - tl.vT[1]];
@@ -769,13 +769,13 @@
         label(ctx, "q̇", ox + 6, pt + 6, c.faint);
         // centres
         [-1, 1].forEach(function (cc) {
-          var p = P(cc, 0); ctx.strokeStyle = c.gold; ctx.lineWidth = 1.2;
+          var p = P(cc, 0); ctx.strokeStyle = c.main; ctx.lineWidth = 1.2;
           ctx.beginPath(); ctx.moveTo(p[0] - 4, p[1] - 4); ctx.lineTo(p[0] + 4, p[1] + 4); ctx.moveTo(p[0] - 4, p[1] + 4); ctx.lineTo(p[0] + 4, p[1] - 4); ctx.stroke();
         });
         var c1 = P(1, 0), cm = P(-1, 0);
         if (sc > 22) {
-          label(ctx, "+1", c1[0], c1[1] + 15, c.gold, "center");
-          if (box[0] < -0.5) label(ctx, "−1", cm[0], cm[1] + 15, c.gold, "center");
+          label(ctx, "+1", c1[0], c1[1] + 15, c.main, "center");
+          if (box[0] < -0.5) label(ctx, "−1", cm[0], cm[1] + 15, c.main, "center");
         }
         // full circle of the current arc, dashed
         var r = Math.hypot(cur[0] - u, cur[1]), cp = P(u, 0);
@@ -784,13 +784,13 @@
         ctx.strokeStyle = c.border; ctx.lineWidth = 1.6; ctx.beginPath();
         samples.forEach(function (z, i) { var p = P(z[0], z[1]); if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); });
         ctx.stroke();
-        ctx.strokeStyle = c.coral; ctx.lineWidth = 2.2; ctx.beginPath();
+        ctx.strokeStyle = c.accent; ctx.lineWidth = 2.2; ctx.beginPath();
         var nS = Math.max(1, Math.round(600 * tNow / T));
         for (var i = 0; i <= nS; i++) { var z = state(Math.min(tNow, T * i / 600)); var p = P(z[0], z[1]); if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); }
         var pc = P(cur[0], cur[1]); ctx.lineTo(pc[0], pc[1]); ctx.stroke();
         // switching points
-        arcs.slice(1).forEach(function (a2) { var p = P(a2.q0, a2.v0); dot(ctx, p[0], p[1], 2.6, c.gold); });
-        dot(ctx, pc[0], pc[1], 4, c.coral);
+        arcs.slice(1).forEach(function (a2) { var p = P(a2.q0, a2.v0); dot(ctx, p[0], p[1], 2.6, c.main); });
+        dot(ctx, pc[0], pc[1], 4, c.accent);
         var po = P(0, 0); dot(ctx, po[0], po[1], 2.5, c.text2);
         label(ctx, narrow ? "phase plane" : "phase plane (q, q̇)", ph[0] + 12, ph[1] + 16, c.text2);
         ctx.restore();
@@ -803,18 +803,18 @@
         ctx.strokeStyle = c.borderSoft; ctx.beginPath(); ctx.moveTo(tl, TY(0)); ctx.lineTo(tr, TY(0)); ctx.stroke();
         label(ctx, "+1", tl - 6, TY(1), c.faint, "right", "middle");
         label(ctx, "−1", tl - 6, TY(-1), c.faint, "right", "middle");
-        ctx.strokeStyle = c.coral; ctx.lineWidth = 1.8; ctx.beginPath();
+        ctx.strokeStyle = c.accent; ctx.lineWidth = 1.8; ctx.beginPath();
         for (var k = 0; k <= 300; k++) { var t = T * k / 300; if (k) ctx.lineTo(TX(t), TY(Math.sin(T - t))); else ctx.moveTo(TX(t), TY(Math.sin(T - t))); }
         ctx.stroke();
-        ctx.strokeStyle = c.gold; ctx.lineWidth = 1.8; ctx.beginPath();
+        ctx.strokeStyle = c.main; ctx.lineWidth = 1.8; ctx.beginPath();
         arcs.forEach(function (a2, i) { if (i) ctx.lineTo(TX(a2.a), TY(a2.c)); else ctx.moveTo(TX(a2.a), TY(a2.c)); ctx.lineTo(TX(a2.b), TY(a2.c)); });
         ctx.stroke();
         ctx.save(); ctx.strokeStyle = c.text2; ctx.globalAlpha = 0.7; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(TX(tNow), tt - 4); ctx.lineTo(TX(tNow), tb); ctx.stroke(); ctx.restore();
         label(ctx, "0", tl, tb + 15, c.faint, "center");
         label(ctx, "t = T", tr, tb + 15, c.faint, "right");
-        label(ctx, "p₂ = sin(T−t)", tl, tp[1] + 14, c.coral);
+        label(ctx, "p₂ = sin(T−t)", tl, tp[1] + 14, c.accent);
         var uw = ctx.measureText("p₂ = sin(T−t)").width;
-        label(ctx, "u* = sign(p₂)", tl + uw + 16, tp[1] + 14, c.gold);
+        label(ctx, "u* = sign(p₂)", tl + uw + 16, tp[1] + 14, c.main);
 
         out.textContent = T.toFixed(2);
         var qT = state(T)[0], sw = arcs.slice(1).map(function (a2) { return a2.a.toFixed(2); });

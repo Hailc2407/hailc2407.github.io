@@ -37,34 +37,34 @@
     const minimum = -length(value) - inner(value, x);
     const solved = minimum > -5e-4;
 
-    fill(halfPlane(value, x), ink.blueSoft);
-    circle([0, 0], 1, ink.gold, ink.goldSoft);
-    clipped({ center: [0, 0], radius: 1 }, () => fill(halfPlane(scale(value, -1), x), ink.warmSoft));
+    fill(halfPlane(value, x), ink.thirdSoft);
+    circle([0, 0], 1, ink.main, ink.mainSoft);
+    clipped({ center: [0, 0], radius: 1 }, () => fill(halfPlane(scale(value, -1), x), ink.accentSoft));
     const tangent = scale(rotate(direction), 4);
-    path([sub(x, tangent), add(x, tangent)], ink.blue, 1.4, [6, 5]);
+    path([sub(x, tangent), add(x, tangent)], ink.third, 1.4, [6, 5]);
 
     dot(center, ink.muted, 3.5);
     text(center, "b", { color: ink.muted, dx: 8, dy: -8 });
     if (!solved) {
-      ring(unit(center), ink.coral, 6, 1.6);
-      text(unit(center), "x⋆", { color: ink.coral, dx: 10, dy: 10 });
-      arrow(x, worst, ink.warm, 1.8);
-      dot(worst, ink.warm, 4);
-      text(worst, "worst y", { color: ink.warm, dx: -12, dy: worst[1] > 0 ? -14 : 16, align: "right" });
+      ring(unit(center), ink.accent, 6, 1.6);
+      text(unit(center), "x⋆", { color: ink.accent, dx: 10, dy: 10 });
+      arrow(x, worst, ink.accent, 1.8);
+      dot(worst, ink.accent, 4);
+      text(worst, "worst y", { color: ink.accent, dx: -12, dy: worst[1] > 0 ? -14 : 16, align: "right" });
     }
     const tip = add(x, scale(direction, 0.6));
-    arrow(x, tip, ink.coral, 2.4);
-    text(add(tip, scale(direction, 0.2)), "F(x)", { color: ink.coral, align: "center" });
+    arrow(x, tip, ink.accent, 2.4);
+    text(add(tip, scale(direction, 0.2)), "F(x)", { color: ink.accent, align: "center" });
     dot(x, ink.text, 5);
     text(x, solved ? "x = x⋆" : "x", { dx: 9, dy: x[1] >= 0 ? -13 : 15 });
-    text([0, -0.72], "C", { color: ink.gold, size: 15, align: "center" });
+    text([0, -0.72], "C", { color: ink.main, size: 15, align: "center" });
     // Put the half-plane label in the visible corner of the half-plane farthest from x.
     const corners = [[view[0], view[3], "left", 14], [view[1], view[3], "right", 14], [view[0], view[2], "left", -14], [view[1], view[2], "right", -14]];
     const [cx, cy, side, offset] = corners
       .filter(([u, w]) => inner(value, sub([u, w], x)) >= 0)
       .sort((m, n) => length(sub([n[0], n[1]], x)) - length(sub([m[0], m[1]], x)))[0];
     const spot = [cx, cy];
-    text(spot, "⟨F(x), y − x⟩ ≥ 0", { color: ink.blue, align: side, dx: side === "left" ? 10 : -10, dy: offset, size: 12.5 });
+    text(spot, "⟨F(x), y − x⟩ ≥ 0", { color: ink.third, align: side, dx: side === "left" ? 10 : -10, dy: offset, size: 12.5 });
 
     return `Smallest value of ⟨F(x), y − x⟩ over y ∈ C: ${fixed(minimum, 3)} · ${solved ? "x solves the VI" : "x is not a solution"}`;
   }
@@ -79,28 +79,28 @@
     const outside = length(z) > 1 + 1e-9;
     const product = inner(normal, displacement);
 
-    if (outside) fill(halfPlane(scale(normal, -1), p), ink.blueSoft);
-    circle([0, 0], 1, ink.gold, ink.goldSoft);
-    text([-0.9, -0.95], "C", { color: ink.gold, size: 15 });
+    if (outside) fill(halfPlane(scale(normal, -1), p), ink.thirdSoft);
+    circle([0, 0], 1, ink.main, ink.mainSoft);
+    text([-0.9, -0.95], "C", { color: ink.main, size: 15 });
     if (outside) {
       const tangent = scale(rotate(unit(p)), 3);
-      path([sub(p, tangent), add(p, tangent)], ink.blue, 1.4, [6, 5]);
+      path([sub(p, tangent), add(p, tangent)], ink.third, 1.4, [6, 5]);
       const degrees = Math.acos(clip(product / (length(normal) * length(displacement)), -1, 1)) * 180 / Math.PI;
       if (length(normal) > 0.08) {
         const spot = angleArc(p, normal, displacement, 20, ink.muted, 1.3);
         textAt(spot, `${degrees.toFixed(0)}°`, ink.text2);
       }
-      arrow(p, z, ink.coral, 2.4);
-      dot(z, ink.coral, 5);
-      text(z, "z", { color: ink.coral, dx: 9, dy: -10 });
-      text(lerp(p, z, 0.55), "z − p", { color: ink.coral, dx: 6, dy: 14 });
+      arrow(p, z, ink.accent, 2.4);
+      dot(z, ink.accent, 5);
+      text(z, "z", { color: ink.accent, dx: 9, dy: -10 });
+      text(lerp(p, z, 0.55), "z − p", { color: ink.accent, dx: 6, dy: 14 });
     }
-    arrow(p, y, ink.blue, 2.2);
-    dot(y, ink.blue, 4.5);
-    text(y, "y", { color: ink.blue, dx: -12, dy: 10, align: "right" });
+    arrow(p, y, ink.third, 2.2);
+    dot(y, ink.third, 4.5);
+    text(y, "y", { color: ink.third, dx: -12, dy: 10, align: "right" });
     dot(p, ink.text, 5);
     text(p, outside ? "p" : "p = z", { dx: outside ? -10 : 10, dy: outside ? -16 : -12, align: outside ? "right" : "left" });
-    if (outside) text(scale(unit(p), -1.38), "⟨z − p, y − p⟩ ≤ 0", { color: ink.blue, align: "center", size: 12.5 });
+    if (outside) text(scale(unit(p), -1.38), "⟨z − p, y − p⟩ ≤ 0", { color: ink.third, align: "center", size: 12.5 });
 
     return outside
       ? `p = ${pair(p)} · ⟨z − p, y − p⟩ = ${fixed(product, 3)} ≤ 0`
@@ -111,23 +111,23 @@
     const { ink, fill, path, arrow, dot, text, angleArc, textAt, view } = plot;
     const d = [1, 0];
     const e = [a, 1];
-    fill([[0, view[2]], [view[1], view[2]], [view[1], view[3]], [0, view[3]]], ink.coralSoft);
+    fill([[0, view[2]], [view[1], view[2]], [view[1], view[3]], [0, view[3]]], ink.accentSoft);
     path([[view[0], 0], [view[1], 0]], ink.border, 1.2);
     path([[0, view[2]], [0, view[3]]], ink.border, 1.2);
-    text([view[1], view[3]], "monotone side: ⟨e, d⟩ ≥ 0", { color: ink.coral, dx: -8, dy: 14, align: "right", size: 12.5 });
+    text([view[1], view[3]], "monotone side: ⟨e, d⟩ ≥ 0", { color: ink.accent, dx: -8, dy: 14, align: "right", size: 12.5 });
 
     path([e, [a, 0]], ink.muted, 1.2, [4, 4]);
     if (Math.abs(a) > 0.02) {
-      path([[0, 0], [a, 0]], ink.gold, 5);
-      text([a / 2, 0], `⟨e, d⟩ = ${fixed(a)}`, { color: ink.gold, align: "center", dy: 18 });
+      path([[0, 0], [a, 0]], ink.main, 5);
+      text([a / 2, 0], `⟨e, d⟩ = ${fixed(a)}`, { color: ink.main, align: "center", dy: 18 });
     }
     const spot = angleArc([0, 0], d, e, 26, ink.muted, 1.3);
     textAt(spot, `${(Math.atan2(1, a) * 180 / Math.PI).toFixed(0)}°`, ink.text2);
-    arrow([0, 0], d, ink.blue, 2.4);
-    arrow([0, 0], e, ink.coral, 2.4);
+    arrow([0, 0], d, ink.third, 2.4);
+    arrow([0, 0], e, ink.accent, 2.4);
     dot([0, 0], ink.text, 3.5);
-    text(d, "d", { color: ink.blue, dx: 8, dy: -10 });
-    text(e, "e", { color: ink.coral, dx: a < 0 ? -10 : 10, dy: -6, align: a < 0 ? "right" : "left" });
+    text(d, "d", { color: ink.third, dx: 8, dy: -10 });
+    text(e, "e", { color: ink.accent, dx: a < 0 ? -10 : 10, dy: -6, align: a < 0 ? "right" : "left" });
 
     let verdict = "monotone, 1-Lipschitz, not cocoercive";
     if (a > 0) verdict = `${fixed(a)}-strongly monotone, ${fixed(a / (1 + a * a), 3)}-cocoercive`;
@@ -140,20 +140,20 @@
     const { ink, fill, path, circle, arrow, dot, ring, text, view } = plot;
     const c = [c1, 0.4];
     const optimum = [Math.min(0, c1), 0.4];
-    fill([[view[0], view[2]], [0, view[2]], [0, view[3]], [view[0], view[3]]], ink.goldSoft);
-    path([[0, view[2]], [0, view[3]]], ink.gold, 2);
-    text([view[0], view[3]], "C = {x : x₁ ≤ 0}", { color: ink.gold, dx: 10, dy: 14 });
+    fill([[view[0], view[2]], [0, view[2]], [0, view[3]], [view[0], view[3]]], ink.mainSoft);
+    path([[0, view[2]], [0, view[3]]], ink.main, 2);
+    text([view[0], view[3]], "C = {x : x₁ ≤ 0}", { color: ink.main, dx: 10, dy: 14 });
     for (const radius of [0.3, 0.6, 0.9, 1.2, 1.5]) circle(c, radius, ink.border);
     if (c1 > 0.02) {
-      ctxCircle(plot, c, c1, ink.coral);
-      arrow(optimum, c, ink.blue, 2.4);
-      text(lerp(optimum, c, 0.5), "−∇f(x⋆)", { color: ink.blue, align: "center", dy: -14 });
+      ctxCircle(plot, c, c1, ink.accent);
+      arrow(optimum, c, ink.third, 2.4);
+      text(lerp(optimum, c, 0.5), "−∇f(x⋆)", { color: ink.third, align: "center", dy: -14 });
     }
     dot(c, ink.muted, 4);
     text(c, "c", { color: ink.muted, dx: 8, dy: 14 });
-    ring(optimum, ink.coral, 7);
-    dot(optimum, ink.coral, 4);
-    text(optimum, c1 <= 0 ? "x⋆ = c" : "x⋆", { color: ink.coral, dx: -10, dy: -14, align: "right" });
+    ring(optimum, ink.accent, 7);
+    dot(optimum, ink.accent, 4);
+    text(optimum, c1 <= 0 ? "x⋆ = c" : "x⋆", { color: ink.accent, dx: -10, dy: -14, align: "right" });
     const eta = Math.max(0, c1);
     return `x⋆ = ${pair(optimum)} · ∇f(x⋆) = ${pair(sub(optimum, c))} · multiplier η = ${fixed(eta)}${eta > 0 ? " (constraint active)" : " (constraint inactive)"}`;
   }
@@ -180,23 +180,23 @@
       yticks: [[-0.5, "−0.5"], [0, "0"], [0.4, "0.4"], [1, "1"]],
       xLabel: "x",
     });
-    rect(0, 1, 0, 1, ink.goldSoft);
+    rect(0, 1, 0, 1, ink.mainSoft);
     path([[0, 0], [1, 1]], ink.muted, 1.3);
     const rawEnds = [[0, raw(0)], [1, raw(1)]].map(([u, v]) => [u, clip(v, -0.75, 1.22)]);
-    path(rawEnds, ink.blue, 1.6, [6, 5]);
+    path(rawEnds, ink.third, 1.6, [6, 5]);
     const curve = Array.from({ length: 201 }, (_, i) => [i / 200, map(i / 200)]);
-    path(curve, ink.gold, 3);
-    path([[x, x], [x, t]], ink.coral, 3.5);
-    dot([x, x], ink.coral, 3.5);
-    dot([x, t], ink.coral, 3.5);
+    path(curve, ink.main, 3);
+    path([[x, x], [x, t]], ink.accent, 3.5);
+    dot([x, x], ink.accent, 3.5);
+    dot([x, t], ink.accent, 3.5);
     ring([0.4, 0.4], ink.text, 7);
     dot([0.4, 0.4], ink.text, 3.5);
 
     text([0.97, 0.97], "y = x", { color: ink.muted, align: "right", dy: -14 });
-    text([0.04, map(0.04)], "Tλ(x)", { color: ink.gold, dy: map(0.04) > 0.9 ? 16 : -14 });
+    text([0.04, map(0.04)], "Tλ(x)", { color: ink.main, dy: map(0.04) > 0.9 ? 16 : -14 });
     const rawLabelX = slope < 0 ? 0.82 : 0.6;
-    text([rawLabelX, clip(raw(rawLabelX), -0.7, 1.2)], "x − λF(x)", { color: ink.blue, dx: 8, dy: slope < 0 ? -12 : 14 });
-    if (Math.abs(x - t) > 0.04) text([x, (x + t) / 2], "rλ(x)", { color: ink.coral, dx: x > 0.7 ? -10 : 10, align: x > 0.7 ? "right" : "left" });
+    text([rawLabelX, clip(raw(rawLabelX), -0.7, 1.2)], "x − λF(x)", { color: ink.third, dx: 8, dy: slope < 0 ? -12 : 14 });
+    if (Math.abs(x - t) > 0.04) text([x, (x + t) / 2], "rλ(x)", { color: ink.accent, dx: x > 0.7 ? -10 : 10, align: x > 0.7 ? "right" : "left" });
     text([0.4, 0.4], "x⋆", { dx: 10, dy: 14 });
 
     return `Tλ(x) = ${fixed(t, 3)} · rλ(x) = x − Tλ(x) = ${fixed(x - t, 3)}`;
@@ -219,12 +219,12 @@
     const solution = [clip((a + 0.08) / 0.8), 0];
     solution[1] = 0.2 + 0.5 * solution[0];
     grid({ xticks: [[0, "0"], [0.5, "0.5"], [1, "1"]], yticks: [[0, "0"], [0.5, "0.5"], [1, "1"]], xLabel: "x₁", yLabel: "x₂" });
-    rect(0, 1, 0, 1, ink.goldSoft);
+    rect(0, 1, 0, 1, ink.mainSoft);
     const first = Array.from({ length: 101 }, (_, i) => [clip(a + 0.4 * i / 100), i / 100]);
-    path(first, ink.coral, 2.6);
-    path([[0, 0.2], [1, 0.7]], ink.blue, 2.6);
-    text([clip(a + 0.36), 0.9], "player 1 best response", { color: ink.coral, dx: clip(a + 0.36) > 0.6 ? -10 : 10, align: clip(a + 0.36) > 0.6 ? "right" : "left" });
-    text([1, 0.7], "player 2 best response", { color: ink.blue, dx: -4, dy: 16, align: "right" });
+    path(first, ink.accent, 2.6);
+    path([[0, 0.2], [1, 0.7]], ink.third, 2.6);
+    text([clip(a + 0.36), 0.9], "player 1 best response", { color: ink.accent, dx: clip(a + 0.36) > 0.6 ? -10 : 10, align: clip(a + 0.36) > 0.6 ? "right" : "left" });
+    text([1, 0.7], "player 2 best response", { color: ink.third, dx: -4, dy: 16, align: "right" });
 
     const whole = Math.floor(steps);
     const points = bestResponsePath(a, Math.ceil(steps));
@@ -247,8 +247,8 @@
   function saddle(plot, { u, v }) {
     const { ink, fill, path, arrow, dot, ring, text, view } = plot;
     const [x0, x1, y0, y1] = view;
-    fill([[x0, 0], [0, 0], [0, y1], [x0, y1]], ink.goldSoft);
-    fill([[0, y0], [x1, y0], [x1, 0], [0, 0]], ink.goldSoft);
+    fill([[x0, 0], [0, 0], [0, y1], [x0, y1]], ink.mainSoft);
+    fill([[0, y0], [x1, y0], [x1, 0], [0, 0]], ink.mainSoft);
     path([[x0, 0], [x1, 0]], ink.border, 1.2);
     path([[0, y0], [0, y1]], ink.border, 1.2);
     for (const level of [-0.9, -0.45, -0.15, 0.15, 0.45, 0.9]) {
@@ -257,11 +257,11 @@
         const s = start + (x1 - start) * i / 59;
         return [s, -level / s];
       });
-      const color = level > 0 ? ink.gold : ink.muted;
+      const color = level > 0 ? ink.main : ink.muted;
       path(points, color, 1.1);
       path(points.map((point) => scale(point, -1)), color, 1.1);
     }
-    text([x0, y1], "ℒ > 0", { color: ink.gold, dx: 10, dy: 14 });
+    text([x0, y1], "ℒ > 0", { color: ink.main, dx: 10, dy: 14 });
     text([x1, y1], "ℒ < 0", { color: ink.muted, dx: -10, dy: 14, align: "right" });
     text([x1, 0], "u", { color: ink.muted, dx: -8, dy: -12, align: "right" });
     text([0, y1], "v", { color: ink.muted, dx: 10, dy: 12 });
@@ -270,10 +270,10 @@
     const atSaddle = Math.abs(u) < 1e-9 && Math.abs(v) < 1e-9;
     ring([0, 0], ink.text, 7);
     if (!atSaddle) {
-      arrow(point, [u + v, v], ink.coral, 2.4);
-      arrow(point, [u, v - u], ink.blue, 2.4);
-      if (Math.abs(v) > 0.05) text([u + v, v], "descent in u", { color: ink.coral, dx: v > 0 ? 8 : -8, dy: -12, align: v > 0 ? "left" : "right" });
-      if (Math.abs(u) > 0.05) text([u, v - u], "ascent in v", { color: ink.blue, dx: 10, dy: u > 0 ? 12 : -12 });
+      arrow(point, [u + v, v], ink.accent, 2.4);
+      arrow(point, [u, v - u], ink.third, 2.4);
+      if (Math.abs(v) > 0.05) text([u + v, v], "descent in u", { color: ink.accent, dx: v > 0 ? 8 : -8, dy: -12, align: v > 0 ? "left" : "right" });
+      if (Math.abs(u) > 0.05) text([u, v - u], "ascent in v", { color: ink.third, dx: 10, dy: u > 0 ? 12 : -12 });
       dot(point, ink.text, 5);
       text(point, "(u, v)", { dx: -10, dy: -14, align: "right" });
     }
@@ -288,13 +288,13 @@
     const [x0, x1, y0, y1] = view;
     path([[x0, 0], [x1, 0]], ink.border, 1.2);
     path([[0, y0], [0, y1]], ink.border, 1.2);
-    path([[0, 1.45], [0, 0], [1.45, 0]], ink.gold, 4.5);
-    text([0, 1.35], "x = 0, w ≥ 0", { color: ink.gold, dx: 12 });
-    text([1.45, 0], "w = 0, x ≥ 0", { color: ink.gold, dy: 16, align: "right" });
+    path([[0, 1.45], [0, 0], [1.45, 0]], ink.main, 4.5);
+    text([0, 1.35], "x = 0, w ≥ 0", { color: ink.main, dx: 12 });
+    text([1.45, 0], "w = 0, x ≥ 0", { color: ink.main, dy: 16, align: "right" });
     const low = Math.max(x0, y0 - b);
     const high = Math.min(x1, y1 - b);
-    path([[low, low + b], [high, high + b]], ink.coral, 2.4);
-    text([high, high + b], "w = x + b", { color: ink.coral, dx: -10, dy: 14, align: "right" });
+    path([[low, low + b], [high, high + b]], ink.accent, 2.4);
+    text([high, high + b], "w = x + b", { color: ink.accent, dx: -10, dy: 14, align: "right" });
     ring(solution, ink.text, 8);
     dot(solution, ink.text, 4.5);
     text(solution, "(x⋆, w⋆)", { dx: b > 0 ? 12 : -10, dy: b > 0 ? 0 : -16, align: b > 0 ? "left" : "right" });
@@ -319,41 +319,41 @@
     const x = [-0.2, 0.1];
     const forward = sub(x, scale(field(x), step));
     const y = projectDisk(forward);
-    circle([0, 0], 1, ink.gold, ink.goldSoft);
-    text([-0.95, -0.95], "C", { color: ink.gold, size: 15 });
+    circle([0, 0], 1, ink.main, ink.mainSoft);
+    text([-0.95, -0.95], "C", { color: ink.main, size: 15 });
     ring(diskSolution, ink.muted, 6, 1.4);
     text(diskSolution, "x⋆", { color: ink.muted, dx: 10, dy: 4 });
 
-    arrow(x, forward, ink.coral, 2.2);
+    arrow(x, forward, ink.accent, 2.2);
     if (length(forward) > 1) {
       path([forward, y], ink.muted, 1.6, [5, 4]);
-      dot(forward, ink.coral, 4);
-      text(forward, narrow ? "zₖ" : "zₖ = xₖ − λF(xₖ)", { color: ink.coral, dx: 10, dy: -4 });
+      dot(forward, ink.accent, 4);
+      text(forward, narrow ? "zₖ" : "zₖ = xₖ − λF(xₖ)", { color: ink.accent, dx: 10, dy: -4 });
     }
     let next = y;
     if (method === "extra") {
       const corrected = sub(x, scale(field(y), step));
       next = projectDisk(corrected);
-      arrow(x, corrected, ink.blue, 2.2);
+      arrow(x, corrected, ink.third, 2.2);
       if (length(corrected) > 1) {
         path([corrected, next], ink.muted, 1.6, [5, 4]);
-        dot(corrected, ink.blue, 4);
-        text(corrected, narrow ? "wₖ" : "wₖ = xₖ − λF(yₖ)", { color: ink.blue, dx: 10, dy: 2 });
+        dot(corrected, ink.third, 4);
+        text(corrected, narrow ? "wₖ" : "wₖ = xₖ − λF(yₖ)", { color: ink.third, dx: 10, dy: 2 });
       }
     }
     if (method === "tseng") {
       next = add(y, scale(sub(field(x), field(y)), step));
-      arrow(y, next, ink.blue, 2.2);
-      text(lerp(y, next, 0.5), narrow ? "correction" : "λ(F(xₖ) − F(yₖ))", { color: ink.blue, dx: 10, dy: 6 });
+      arrow(y, next, ink.third, 2.2);
+      text(lerp(y, next, 0.5), narrow ? "correction" : "λ(F(xₖ) − F(yₖ))", { color: ink.third, dx: 10, dy: 6 });
     }
     dot(x, ink.text, 5);
     text(x, "xₖ", { dx: -10, dy: 14, align: "right" });
     dot(y, ink.text, 5);
     text(y, method === "projected" ? "yₖ = xₖ₊₁" : "yₖ", { dx: -10, dy: -12, align: "right" });
     if (method !== "projected") {
-      ring(next, ink.gold, 7.5, 2.2);
-      dot(next, ink.gold, 4);
-      text(next, "xₖ₊₁", { color: ink.gold, dx: 10, dy: 14 });
+      ring(next, ink.main, 7.5, 2.2);
+      dot(next, ink.main, 4);
+      text(next, "xₖ₊₁", { color: ink.main, dx: 10, dy: 14 });
     }
     const inside = length(next) <= 1 + 1e-12;
     return `yₖ = ${pair(y)} · xₖ₊₁ = ${pair(next)} · ${inside ? "xₖ₊₁ ∈ C" : `xₖ₊₁ ∉ C (‖xₖ₊₁‖ = ${fixed(length(next), 3)})`}`;
@@ -396,7 +396,7 @@
 
   function trajectories(plot, state) {
     const { ink, path, dot, ring, text, circle, grid, view } = plot;
-    const colors = [ink.coral, ink.gold, ink.blue];
+    const colors = [ink.accent, ink.main, ink.third];
     const paths = iteratePaths(state);
     const k = state.k;
     if (state.view === "distance") {
@@ -456,9 +456,9 @@
     });
     const t = Math.log10(tau);
     const curves = [
-      { f: (s) => s, color: ink.gold, name: "distance", dash: false },
-      { f: (s) => t + Math.log10(0.25) + s, color: ink.blue, name: "residual, F(x) = x/4", dash: false },
-      { f: (s) => t + 3 * s, color: ink.coral, name: "residual, F(x) = x³", dash: false },
+      { f: (s) => s, color: ink.main, name: "distance", dash: false },
+      { f: (s) => t + Math.log10(0.25) + s, color: ink.third, name: "residual, F(x) = x/4", dash: false },
+      { f: (s) => t + 3 * s, color: ink.accent, name: "residual, F(x) = x³", dash: false },
     ];
     for (const curve of curves) {
       const points = [];
@@ -468,10 +468,10 @@
       }
       if (points.length > 1) path(points, curve.color, curve === curves[0] ? 2 : 2.6, curve.dash);
     }
-    text([0, 0], "distance", { color: ink.gold, dx: -6, dy: -14, align: "right" });
-    text([-0.5, curves[1].f(-0.5)], "residual, F(x) = x/4", { color: ink.blue, dy: 16, align: "center" });
+    text([0, 0], "distance", { color: ink.main, dx: -6, dy: -14, align: "right" });
+    text([-0.5, curves[1].f(-0.5)], "residual, F(x) = x/4", { color: ink.third, dy: 16, align: "center" });
     const cubicLabel = Math.max(-3, (bottom + 1.2 - t) / 3);
-    text([cubicLabel, curves[2].f(cubicLabel)], "residual, F(x) = x³", { color: ink.coral, dx: 10, dy: 6 });
+    text([cubicLabel, curves[2].f(cubicLabel)], "residual, F(x) = x³", { color: ink.accent, dx: 10, dy: 6 });
 
     const x = logx;
     path([[x, curves[0].f(x)], [x, Math.max(bottom, curves[2].f(x))]], ink.muted, 1.2, [4, 4]);
@@ -490,23 +490,23 @@
     const r = [mu * x[0], x[1]];
     path([[view[0], 0], [view[1], 0]], ink.border, 1.2);
     path([[0, view[2]], [0, view[3]]], ink.border, 1.2);
-    circle([0, 0], 1, ink.gold);
+    circle([0, 0], 1, ink.main);
     const image = Array.from({ length: 121 }, (_, i) => {
       const phase = i * Math.PI / 60;
       return [mu * Math.cos(phase), Math.sin(phase)];
     });
-    path(image, ink.blue, 2, [6, 4]);
-    text([-0.72, -0.72], "‖x‖ = 1", { color: ink.gold, align: "right", dx: -6 });
-    text([mu, -0.15], "r₁ of the unit points", { color: ink.blue, dx: 8 });
-    arrow([0, 0], x, ink.gold, 2.4);
-    arrow([0, 0], r, ink.blue, 2.4);
-    dot(x, ink.gold, 4.5);
-    dot(r, ink.blue, 4);
+    path(image, ink.third, 2, [6, 4]);
+    text([-0.72, -0.72], "‖x‖ = 1", { color: ink.main, align: "right", dx: -6 });
+    text([mu, -0.15], "r₁ of the unit points", { color: ink.third, dx: 8 });
+    arrow([0, 0], x, ink.main, 2.4);
+    arrow([0, 0], r, ink.third, 2.4);
+    dot(x, ink.main, 4.5);
+    dot(r, ink.third, 4);
     if (length(sub(x, r)) < 0.12) {
       text(x, "x = r₁(x)", { dx: 10, dy: -12 });
     } else {
-      text(x, "x", { color: ink.gold, dx: 10, dy: -12 });
-      text(r, "r₁(x)", { color: ink.blue, dx: -10, dy: 16, align: "right" });
+      text(x, "x", { color: ink.main, dx: 10, dy: -12 });
+      text(r, "r₁(x)", { color: ink.third, dx: -10, dy: 16, align: "right" });
     }
     const residual = length(r);
     return `Distance = 1 · ‖r₁(x)‖ = ${fixed(residual, 3)} · bound ‖r₁(x)‖/μ = ${fixed(residual / mu, 3)}`;

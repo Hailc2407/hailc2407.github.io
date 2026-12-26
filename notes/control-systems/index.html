@@ -10,7 +10,7 @@
   <meta property="og:type" content="article">
   <meta property="og:title" content="Control Systems and Optimal Control Problems">
   <meta property="og:description" content="Notes on the first lecture of an introduction to control theory: controlled ODEs, admissible controls, and the standard optimal control problems.">
-  <link rel="icon" href="../../assets/img/favicon.svg?v=34" type="image/svg+xml">
+  <link rel="icon" href="../../assets/img/favicon.svg?v=39" type="image/svg+xml">
   <script>
     (function () {
       try {
@@ -19,13 +19,13 @@
       } catch (e) {}
     })();
   </script>
-  <script src="../static-figures.js?v=34"></script>
+  <script src="../static-figures.js?v=39"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
-  <link rel="stylesheet" href="../../assets/css/style.css?v=34">
-  <link rel="stylesheet" href="../notes.css?v=34">
+  <link rel="stylesheet" href="../../assets/css/style.css?v=39">
+  <link rel="stylesheet" href="../notes.css?v=39">
   <style>
     .fig-btns .sep { width: 1px; margin: 2px 4px; background: var(--border); }
     .fig-btn:disabled { opacity: 0.45; cursor: default; }
@@ -300,8 +300,8 @@
     <footer class="footer" id="footer"></footer>
   </main>
 
-  <script src="../../content.js?v=34"></script>
-  <script src="../notes.js?v=34"></script>
+  <script src="../../content.js?v=39"></script>
+  <script src="../notes.js?v=39"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"
     onload="renderMathInElement(document.querySelector('.post-body'), { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false })"></script>
@@ -313,7 +313,7 @@
     function colors() {
       var s = getComputedStyle(document.documentElement);
       function g(n) { return s.getPropertyValue(n).trim(); }
-      return { coral: g("--coral"), gold: g("--gold"), text: g("--text"), text2: g("--text-2"), muted: g("--muted"),
+      return { main: g("--main"), accent: g("--accent"), text: g("--text"), text2: g("--text-2"), muted: g("--muted"),
         faint: g("--faint"), border: g("--border"), borderSoft: g("--border-soft"), bg: g("--bg"), surface: g("--surface") };
     }
     function fit(canvas) {
@@ -441,7 +441,7 @@
         function Y(y) { return h - padB - y * S; }
         ctx.font = font(w); ctx.textBaseline = "middle";
         // river
-        alpha(ctx, 0.07, function () { ctx.fillStyle = C.coral; ctx.fillRect(0, Y(1), w, S); });
+        alpha(ctx, 0.07, function () { ctx.fillStyle = C.accent; ctx.fillRect(0, Y(1), w, S); });
         ctx.strokeStyle = C.muted; ctx.lineWidth = 1.5;
         ctx.beginPath(); ctx.moveTo(0, Y(0)); ctx.lineTo(w, Y(0)); ctx.moveTo(0, Y(1)); ctx.lineTo(w, Y(1)); ctx.stroke();
         // flow arrows
@@ -456,17 +456,17 @@
         ctx.fillStyle = C.faint; ctx.textAlign = "left";
         ctx.fillText("v(x)", 6, Y(0.5) - (narrow ? 11 : 14));
         // A and B
-        dot(ctx, X(0), Y(0), 4, C.text); dot(ctx, X(0), Y(1), 4, C.gold);
+        dot(ctx, X(0), Y(0), 4, C.text); dot(ctx, X(0), Y(1), 4, C.main);
         ctx.textAlign = "center"; ctx.fillStyle = C.text;
         ctx.fillText("A", X(0), Y(0) + padB / 2 + 1);
-        ctx.fillStyle = C.gold; ctx.fillText("B", X(0), Y(1) - padT / 2);
+        ctx.fillStyle = C.main; ctx.fillText("B", X(0), Y(1) - padT / 2);
         // planned path (dashed) and travelled part
         var n = path.t.length, i, j = idx(t);
         ctx.setLineDash([4, 4]); ctx.strokeStyle = C.faint; ctx.lineWidth = 1.2;
         ctx.beginPath();
         for (i = 0; i < n; i++) { if (i) ctx.lineTo(X(path.x[i]), Y(path.y[i])); else ctx.moveTo(X(path.x[i]), Y(path.y[i])); }
         ctx.stroke(); ctx.setLineDash([]);
-        ctx.strokeStyle = C.coral; ctx.lineWidth = 2.2;
+        ctx.strokeStyle = C.accent; ctx.lineWidth = 2.2;
         ctx.beginPath();
         for (i = 0; i <= j; i++) { if (i) ctx.lineTo(X(path.x[i]), Y(path.y[i])); else ctx.moveTo(X(path.x[i]), Y(path.y[i])); }
         ctx.stroke();
@@ -474,22 +474,22 @@
         if (mode === "const") {
           var lx = X(path.land);
           if (lx > 4 && lx < w - 4) {
-            ctx.strokeStyle = C.coral; ctx.lineWidth = 2;
+            ctx.strokeStyle = C.accent; ctx.lineWidth = 2;
             ctx.beginPath(); ctx.moveTo(lx, Y(1) - 6); ctx.lineTo(lx, Y(1) + 6); ctx.stroke();
-            if (Math.abs(path.land) > 0.12) { ctx.fillStyle = C.coral; ctx.textAlign = "center"; ctx.fillText("lands", lx, Y(1) - padT / 2); }
+            if (Math.abs(path.land) > 0.12) { ctx.fillStyle = C.accent; ctx.textAlign = "center"; ctx.fillText("lands", lx, Y(1) - padT / 2); }
           } else if (lx >= w - 4) {
-            ctx.fillStyle = C.coral; ctx.textAlign = "right"; ctx.fillText("lands off the picture \u2192", w - 6, Y(1) - padT / 2);
+            ctx.fillStyle = C.accent; ctx.textAlign = "right"; ctx.fillText("lands off the picture \u2192", w - 6, Y(1) - padT / 2);
           }
         }
         // boat, velocity set, arrows
         var bx = path.x[j], by = path.y[j], ux = path.ux[j], uy = path.uy[j], vv = vel(by);
         var cx = X(bx + K * vv), cy = Y(by), R = K * M * S;
-        alpha(ctx, 0.16, function () { ctx.fillStyle = C.gold; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 2 * Math.PI); ctx.fill(); });
-        ctx.strokeStyle = C.gold; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 2 * Math.PI); ctx.stroke();
+        alpha(ctx, 0.16, function () { ctx.fillStyle = C.main; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 2 * Math.PI); ctx.fill(); });
+        ctx.strokeStyle = C.main; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 2 * Math.PI); ctx.stroke();
         arrow(ctx, X(bx), Y(by), cx, cy, C.muted, 1.4, 6);
-        arrow(ctx, cx, cy, cx + K * ux * S, cy - K * uy * S, C.gold, 1.8, 7);
-        arrow(ctx, X(bx), Y(by), cx + K * ux * S, cy - K * uy * S, C.coral, 2, 8);
-        ctx.fillStyle = C.gold; ctx.textAlign = "left";
+        arrow(ctx, cx, cy, cx + K * ux * S, cy - K * uy * S, C.main, 1.8, 7);
+        arrow(ctx, X(bx), Y(by), cx + K * ux * S, cy - K * uy * S, C.accent, 2, 8);
+        ctx.fillStyle = C.main; ctx.textAlign = "left";
         ctx.fillText("F(x)", cx + R * 0.72 + 4, cy - R * 0.72 - 4);
         dot(ctx, X(bx), Y(by), 4.5, C.text);
         ctx.fillStyle = C.muted; ctx.textAlign = "right";
@@ -587,18 +587,18 @@
         ctx.fillStyle = C.muted; ctx.textAlign = "left"; ctx.fillText("t", L.x1 + 8, L.y1);
         ctx.textAlign = "left"; ctx.fillText("x(t)", L.x0 + 6, L.y0 - 12);
         var xs = xstar(u);
-        ctx.strokeStyle = C.gold; ctx.lineWidth = 1.5; ctx.setLineDash([6, 4]);
+        ctx.strokeStyle = C.main; ctx.lineWidth = 1.5; ctx.setLineDash([6, 4]);
         ctx.beginPath(); ctx.moveTo(L.x0, ly(xs)); ctx.lineTo(L.x1, ly(xs)); ctx.stroke(); ctx.setLineDash([]);
-        ctx.fillStyle = C.gold; ctx.textAlign = "right";
+        ctx.fillStyle = C.main; ctx.textAlign = "right";
         var lab = narrow ? "x*" : "x* = M \u2212 bu/\u03b1";
         ctx.fillText(lab, L.x1, ly(xs) + (xs > 1.15 ? 12 : -10));
         var n = Math.min(curves[0].length - 1, Math.round(t / H));
         curves.forEach(function (xsArr) {
-          ctx.strokeStyle = C.coral; ctx.lineWidth = 2;
+          ctx.strokeStyle = C.accent; ctx.lineWidth = 2;
           ctx.beginPath();
           for (var k = 0; k <= n; k++) { var px = lx(k * H), py = ly(xsArr[k]); if (k) ctx.lineTo(px, py); else ctx.moveTo(px, py); }
           ctx.stroke();
-          dot(ctx, lx(n * H), ly(xsArr[n]), 3.5, C.coral);
+          dot(ctx, lx(n * H), ly(xsArr[n]), 3.5, C.accent);
         });
         // ---- right: long-run catch vs effort
         var YM = 0.3;
@@ -616,9 +616,9 @@
         ctx.stroke();
         ctx.strokeStyle = C.borderSoft; ctx.setLineDash([2, 4]);
         ctx.beginPath(); ctx.moveTo(rx(0.5), R.y1); ctx.lineTo(rx(0.5), ry(0.25)); ctx.stroke(); ctx.setLineDash([]);
-        ctx.strokeStyle = C.gold; ctx.lineWidth = 1;
+        ctx.strokeStyle = C.main; ctx.lineWidth = 1;
         ctx.beginPath(); ctx.moveTo(rx(u), R.y1); ctx.lineTo(rx(u), ry(B * u * xs)); ctx.stroke();
-        dot(ctx, rx(u), ry(B * u * xs), 5, C.gold);
+        dot(ctx, rx(u), ry(B * u * xs), 5, C.main);
       }
       var loop = makeLoop(canvas, function (dt) {
         t += dt * 3;

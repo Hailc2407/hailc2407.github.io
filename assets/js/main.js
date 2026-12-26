@@ -90,10 +90,6 @@
     load: `<g class="b">${[44, 40, 38, 42, 48, 50, 52, 54, 60, 64, 56, 48].map((h, i) => `<rect x="${28 + i * 16}" y="${100 - h}" width="10" height="${h}" rx="1.5"/>`).join("")}</g><path class="a d" d="M28 66 60 74 92 62 124 58 148 52 164 26 184 20 200 40 218 60"/><path class="l" d="M22 100H222"/>`,
     // companies, one market
     market: `<path class="l" d="M66 28C98 28 104 54 128 58M66 60H128M66 92C98 92 104 66 128 62M172 60H194"/><g class="x"><rect x="26" y="18" width="40" height="20" rx="4"/><rect x="26" y="50" width="40" height="20" rx="4"/><rect x="26" y="82" width="40" height="20" rx="4"/></g><rect class="q" x="128" y="42" width="44" height="36" rx="6"/><g class="p"><circle cx="203" cy="60" r="8"/></g>`,
-    // orbits drawn to a limit cycle
-    cycle: `<path class="l" d="M42 14V104H212"/><path class="q" d="M66 62C66 34 98 26 126 38C158 52 192 74 176 88C156 102 66 98 66 62Z"/><path class="a" d="M112 66C104 58 92 64 96 74C102 86 136 86 140 74C144 60 118 48 98 50"/><path class="a" d="M200 24C184 30 176 40 170 56"/><g class="p"><circle cx="112" cy="66" r="4"/><circle cx="200" cy="24" r="4"/></g>`,
-    // a step leaves the feasible set and is projected back
-    projection: `<path class="q" d="M44 40 100 18 146 46 132 94 66 100Z"/><path class="l" d="M82 72 188 34"/><path class="a d" d="M188 34 146 46"/><g class="n"><circle cx="82" cy="72" r="5"/><circle cx="188" cy="34" r="5"/></g><g class="p"><circle cx="146" cy="46" r="6"/></g>`,
   };
   const thumb = (name) => `<svg class="thumb-svg" viewBox="0 0 240 120" aria-hidden="true">${THUMBS[name] || ""}</svg>`;
 
@@ -179,7 +175,7 @@
       if (!themes.length) return "";
       return `<div class="theme-cards">${list(themes, (t) => `
         <article class="theme-card reveal">
-          <div class="thumb">${thumb(t.thumb)}</div>
+          <div class="thumb">${(window.ResearchFigures || {})[t.figure] || ""}</div>
           <div class="theme-body">
             <h3>${t.title}</h3>
             <p>${t.short || t.text}</p>
@@ -423,7 +419,7 @@
     const apply = (theme) => {
       document.documentElement.dataset.theme = theme;
       btn.setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
-      if (meta) meta.content = theme === "dark" ? "#0b0e15" : "#ffffff";
+      if (meta) meta.content = theme === "dark" ? "#121821" : "#ffffff";
       window.dispatchEvent(new CustomEvent("themechange", { detail: theme }));
     };
     apply(document.documentElement.dataset.theme === "light" ? "light" : "dark");

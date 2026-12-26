@@ -159,7 +159,7 @@
   const apply = (theme) => {
     document.documentElement.dataset.theme = theme;
     btn.setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
-    if (meta) meta.content = theme === "dark" ? "#0b0e15" : "#ffffff";
+    if (meta) meta.content = theme === "dark" ? "#121821" : "#ffffff";
     window.dispatchEvent(new CustomEvent("themechange", { detail: theme }));
   };
   apply(document.documentElement.dataset.theme === "light" ? "light" : "dark");

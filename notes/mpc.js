@@ -73,18 +73,18 @@
       if (narrow) {
         edge("ret", "pro", C.muted, 1.4, ["import /", "export"], { both: true, side: -1 });
         edge("pro", "tev", C.muted, 1.4, ["charge /", "discharge"], { both: true, side: 1, at: 0.62 });
-        edge("ret", "cev", C.blue, kWhWidth(r), ["r =", `${fmt(r, 1)} kWh`], { side: 1, dash: r > 1e-9 ? null : [3, 4] });
-        edge("pro", "cev", C.gold, kWhWidth(q), ["q = p =", `${fmt(q, 1)} kWh`], { side: 1, at: 0.55, dash: q > 1e-9 ? null : [3, 4] });
+        edge("ret", "cev", C.third, kWhWidth(r), ["r =", `${fmt(r, 1)} kWh`], { side: 1, dash: r > 1e-9 ? null : [3, 4] });
+        edge("pro", "cev", C.accent, kWhWidth(q), ["q = p =", `${fmt(q, 1)} kWh`], { side: 1, at: 0.55, dash: q > 1e-9 ? null : [3, 4] });
       } else {
         edge("ret", "pro", C.muted, 1.4, ["import â, export ǎ"], { both: true, side: -1 });
         edge("pro", "tev", C.muted, 1.4, ["charge / discharge", "storage w = u"], { both: true, side: -1 });
-        edge("ret", "cev", C.blue, kWhWidth(r), [`r = ${fmt(r, 1)} kWh`], { side: 1, dash: r > 1e-9 ? null : [3, 4] });
-        edge("pro", "cev", C.gold, kWhWidth(q), [`q = p = ${fmt(q, 1)} kWh`], { side: -1, dash: q > 1e-9 ? null : [3, 4] });
+        edge("ret", "cev", C.third, kWhWidth(r), [`r = ${fmt(r, 1)} kWh`], { side: 1, dash: r > 1e-9 ? null : [3, 4] });
+        edge("pro", "cev", C.accent, kWhWidth(q), [`q = p = ${fmt(q, 1)} kWh`], { side: -1, dash: q > 1e-9 ? null : [3, 4] });
       }
 
-      node(P, ...pos.ret, nw, nh, ["Retailer"], C.blueSoft, C.blue);
-      node(P, ...pos.pro, nw, nh, ["Prosumer"], C.goldSoft, C.gold);
-      node(P, ...pos.cev, nw, nh, ["Charging EV", "needs 4 kWh"], C.coralSoft, C.coral);
+      node(P, ...pos.ret, nw, nh, ["Retailer"], C.thirdSoft, C.third);
+      node(P, ...pos.pro, nw, nh, ["Prosumer"], C.accentSoft, C.accent);
+      node(P, ...pos.cev, nw, nh, ["Charging EV", "needs 4 kWh"], C.mainSoft, C.main);
       node(P, ...pos.tev, nw, nh, ["Trading EV"], C.surface, C.text2);
       return `Retailer ${fmt(r, 1)} kWh + prosumer ${fmt(q, 1)} kWh = ${DEMAND} kWh. The prosumer records the same ${fmt(q, 1)} kWh as a sale.`;
     });
@@ -115,30 +115,30 @@
       // Forecast generation bars.
       for (let s = 0; s < SLOTS; s++) {
         if (gen[s] < 0.01) continue;
-        P.rect(S.X(s + 0.14), S.Y(gen[s]), 0.72 * S.sx, S.Y(0) - S.Y(gen[s]), C.goldSoft, C.gold, 1);
+        P.rect(S.X(s + 0.14), S.Y(gen[s]), 0.72 * S.sx, S.Y(0) - S.Y(gen[s]), C.accentSoft, C.accent, 1);
       }
       // Slot cells.
       for (let s = 0; s < SLOTS; s++) {
         const x0 = S.X(s) + 2, cw = S.sx - 4;
         let fill = null, stroke = C.border, label = "";
-        if (s < Math.floor(pos)) { fill = C.coralSoft; stroke = C.coral; label = narrow ? "" : "done"; }
+        if (s < Math.floor(pos)) { fill = C.mainSoft; stroke = C.main; label = narrow ? "" : "done"; }
         P.rect(x0, cellTop, cw, cellBot - cellTop, fill, stroke, 1.2);
-        if (label) P.text(label, x0 + cw / 2, (cellTop + cellBot) / 2, { color: C.coral, size: 11, weight: 600, align: "center", halo: false });
+        if (label) P.text(label, x0 + cw / 2, (cellTop + cellBot) / 2, { color: C.main, size: 11, weight: 600, align: "center", halo: false });
         P.text(String(s), x0 + cw / 2, cellBot + 14, { color: C.muted, size: 12, weight: 500, align: "center", mono: true, halo: false });
       }
       // The window: first slot applied, the rest planned.
       const wx0 = S.X(pos) + 2, wx1 = S.X(Math.min(SLOTS, pos + H)) - 2;
-      P.rect(S.X(pos) + 2, cellTop, S.sx - 4, cellBot - cellTop, C.coral, null);
-      for (let j = 1; j < H && pos + j < SLOTS; j++) P.rect(S.X(pos + j) + 2, cellTop, S.sx - 4, cellBot - cellTop, C.goldSoft, C.gold, 2);
+      P.rect(S.X(pos) + 2, cellTop, S.sx - 4, cellBot - cellTop, C.main, null);
+      for (let j = 1; j < H && pos + j < SLOTS; j++) P.rect(S.X(pos + j) + 2, cellTop, S.sx - 4, cellBot - cellTop, C.accentSoft, C.accent, 2);
       if (S.sx > 34) P.text("apply", S.X(pos + 0.5), (cellTop + cellBot) / 2, { color: C.bg, size: narrow ? 10 : 12, weight: 700, align: "center", halo: false });
-      if (S.sx > 34) for (let j = 1; j < H && pos + j < SLOTS; j++) P.text("plan", S.X(pos + j + 0.5), (cellTop + cellBot) / 2, { color: C.gold, size: 12, align: "center", halo: false });
+      if (S.sx > 34) for (let j = 1; j < H && pos + j < SLOTS; j++) P.text("plan", S.X(pos + j + 0.5), (cellTop + cellBot) / 2, { color: C.accent, size: 12, align: "center", halo: false });
       // Bracket above the window.
       const by = S.Y(1.8);
-      P.line([[wx0, by + 7], [wx0, by], [wx1, by], [wx1, by + 7]], C.gold, 1.8);
-      P.text(`horizon H_{t} = {${t}, …, ${t + H - 1}}`, Math.min(Math.max(wx0, pad.l), w - pad.r - 170), by - 12, { color: C.gold, size: 12 });
+      P.line([[wx0, by + 7], [wx0, by], [wx1, by], [wx1, by + 7]], C.accent, 1.8);
+      P.text(`horizon H_{t} = {${t}, …, ${t + H - 1}}`, Math.min(Math.max(wx0, pad.l), w - pad.r - 170), by - 12, { color: C.accent, size: 12 });
       // Measurement at the start of the window.
-      P.line([[S.X(pos), by + 10], [S.X(pos), cellTop - 4]], C.coral, 1.4, [3, 3]);
-      P.text("measure", S.X(pos) + 5, S.Y(1.45), { color: C.coral, size: 12 });
+      P.line([[S.X(pos), by + 10], [S.X(pos), cellTop - 4]], C.main, 1.4, [3, 3]);
+      P.text("measure", S.X(pos) + 5, S.Y(1.45), { color: C.main, size: 12 });
       P.text("slot h", S.right, cellBot + 32, { color: C.muted, size: 13, align: "right" });
       const rest = H === 2 ? `slot ${t + 1} is a plan` : `slots ${t + 1}–${t + H - 1} are a plan`;
       return `t = ${t}: slot ${t} is applied, ${rest} that is recomputed at t = ${t + 1} from new measurements.`;
@@ -215,12 +215,12 @@
       const S = scale({ x: pad.l, y: pad.t, w: w - pad.l - pad.r, h: h - pad.t - pad.b }, [-0.2, 4.4], [-0.2, 4.0], true);
       const X = ([a, b]) => [S.X(a), S.Y(b)];
       P.axes(S, { xt: [0, 1, 2, 3, 4], yt: [0, 1, 2, 3], xlab: "sell s (kWh)", ylab: "store b (kWh)", xAt: 0, yAt: 0 });
-      P.fillPoly([X([0, 0]), X([4, 0]), X([0, 4])], C.goldSoft);
-      P.line([X([4, 0]), X([0, 4])], C.gold, 2.2);
-      P.line([X([0, 0]), X([4, 0])], C.gold, 1.2);
-      P.line([X([0, 0]), X([0, 4])], C.gold, 1.2);
-      P.text("s + b = 4", S.X(3.45) + 9, S.Y(0.55), { color: C.gold, size: 13 });
-      P.text("feasible plans", S.X(0.2), S.Y(2.6), { color: C.gold, size: 13 });
+      P.fillPoly([X([0, 0]), X([4, 0]), X([0, 4])], C.accentSoft);
+      P.line([X([4, 0]), X([0, 4])], C.accent, 2.2);
+      P.line([X([0, 0]), X([4, 0])], C.accent, 1.2);
+      P.line([X([0, 0]), X([0, 4])], C.accent, 1.2);
+      P.text("s + b = 4", S.X(3.45) + 9, S.Y(0.55), { color: C.accent, size: 13 });
+      P.text("feasible plans", S.X(0.2), S.Y(2.6), { color: C.accent, size: 13 });
       P.clip(S, () => {
         for (const r of [0.5, 1, 1.5, 2, 2.5, 3, 3.5]) {
           P.ctx.beginPath(); P.ctx.arc(S.X(TARGET[0]), S.Y(TARGET[1]), r * S.sx, 0, 2 * Math.PI);
@@ -238,14 +238,14 @@
         P.arrow(a[0], a[1], a[0] + (tr[0] - a[0]) * g, a[1] + (tr[1] - a[1]) * g, C.muted, 1.4, 7);
         if (p > 0 && Math.hypot(tr[0] - pr[0], tr[1] - pr[1]) > 0.5) {
           P.dot(tr[0], tr[1], 3.2, C.bg, C.muted, 1.4);
-          P.line([tr, [tr[0] + (pr[0] - tr[0]) * p, tr[1] + (pr[1] - tr[1]) * p]], C.coral, 1.6, [3, 3]);
+          P.line([tr, [tr[0] + (pr[0] - tr[0]) * p, tr[1] + (pr[1] - tr[1]) * p]], C.main, 1.6, [3, 3]);
         }
-        if (k <= full) P.dot(pr[0], pr[1], 4, C.gold);
+        if (k <= full) P.dot(pr[0], pr[1], 4, C.accent);
       }
-      P.dot(...X(START), 4, C.gold);
-      P.text("start", S.X(START[0]) + 8, S.Y(START[1]) + 13, { color: C.gold, size: 12 });
-      P.dot(...X(SOL), 8, null, C.coral, 2.4);
-      P.text(narrow ? "solution" : "QP solution (2.75, 1.25)", S.X(SOL[0]) + 13, S.Y(SOL[1]) + 6, { color: C.coral, size: 13 });
+      P.dot(...X(START), 4, C.accent);
+      P.text("start", S.X(START[0]) + 8, S.Y(START[1]) + 13, { color: C.accent, size: 12 });
+      P.dot(...X(SOL), 8, null, C.main, 2.4);
+      P.text(narrow ? "solution" : "QP solution (2.75, 1.25)", S.X(SOL[0]) + 13, S.Y(SOL[1]) + 6, { color: C.main, size: 13 });
       const x = iterates[n], projected = trials[n] && (trials[n][0] + trials[n][1] > 4 + 1e-12);
       return `step ${n}: (s, b) = (${fmt(x[0])}, ${fmt(x[1])})` + (n ? (projected ? ` · trial point (${fmt(trials[n][0])}, ${fmt(trials[n][1])}) left the triangle and was projected` : " · trial point was feasible, no projection") : "") + ` · distance to the solution: ${fmt(Math.hypot(x[0] - SOL[0], x[1] - SOL[1]), 3)}`;
     }, {

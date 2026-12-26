@@ -89,17 +89,17 @@
       yticks: [[0, "0"], [0.1, "0.1"], [0.2, "0.2"]],
       xLabel: "v₁", yLabel: "v₂", frame: false,
     });
-    fill([[0, 0], [stock, 0], [0, stock]], ink.goldSoft);
+    fill([[0, 0], [stock, 0], [0, stock]], ink.accentSoft);
     path([[stock, 0], [0, 0], [0, stock]], ink.muted, 1.3);
-    path([[0, stock], [stock, 0]], ink.gold, 3.5);
-    text([0.12, 0.08], "full-stock edge v₁ + v₂ = V", { color: ink.gold, dx: 10, dy: -6 });
-    text([0.045, 0.045], "C", { color: ink.gold, size: 15 });
+    path([[0, stock], [stock, 0]], ink.accent, 3.5);
+    text([0.12, 0.08], "full-stock edge v₁ + v₂ = V", { color: ink.accent, dx: 10, dy: -6 });
+    text([0.045, 0.045], "C", { color: ink.accent, size: 15 });
 
     // Unilateral ranges: region 1 moves horizontally, region 2 vertically.
-    path([[0, second], [stock - second, second]], ink.coral, 2, [6, 5]);
-    path([[first, 0], [first, stock - first]], ink.blue, 2, [6, 5]);
-    if (stock - second - first > 0.004) arrow([first, second], [stock - second, second], ink.coral, 2.2);
-    if (stock - first - second > 0.004) arrow([first, second], [first, stock - first], ink.blue, 2.2);
+    path([[0, second], [stock - second, second]], ink.main, 2, [6, 5]);
+    path([[first, 0], [first, stock - first]], ink.third, 2, [6, 5]);
+    if (stock - second - first > 0.004) arrow([first, second], [stock - second, second], ink.main, 2.2);
+    if (stock - first - second > 0.004) arrow([first, second], [first, stock - first], ink.third, 2.2);
 
     ring(star, ink.text, 7);
     text(star, "v⋆", { dx: -10, dy: -10, align: "right" });
@@ -130,7 +130,7 @@
       yticks,
       xLabel: "time t", yLabel: "infectious fraction Iᵢ(t)",
     });
-    const colors = [ink.coral, ink.gold];
+    const colors = [ink.main, ink.accent];
     for (const region of [0, 1]) {
       path(baseline.trace.map((row) => [row[0], row[1 + region]]), colors[region], 1.4, [5, 5]);
       path(cachedRun.trace.map((row) => [row[0], row[1 + region]]), colors[region], 2.8);
@@ -165,14 +165,14 @@
       xLabel: "region 1 share of the stock, v₁/V",
       yLabel: "own marginal benefit −Fᵢ",
     });
-    path(curves[0], ink.coral, 2.8);
-    path(curves[1], ink.gold, 2.8);
-    text([4, curves[0][3][1]], "region 1: −F₁", { color: ink.coral, dy: -14 });
-    text([4, curves[1][3][1]], "region 2: −F₂", { color: ink.gold, dy: 14 });
+    path(curves[0], ink.main, 2.8);
+    path(curves[1], ink.accent, 2.8);
+    text([4, curves[0][3][1]], "region 1: −F₁", { color: ink.main, dy: -14 });
+    text([4, curves[1][3][1]], "region 2: −F₂", { color: ink.accent, dy: 14 });
 
     path([[share, 1.06], [share, Math.max(first, second)]], ink.muted, 1.2, [4, 4]);
-    dot([share, first], ink.coral, 5);
-    dot([share, second], ink.gold, 5);
+    dot([share, first], ink.main, 5);
+    dot([share, second], ink.accent, 5);
     ring([crossingShare, crossingBenefit], ink.text, 7);
     text([crossingShare, crossingBenefit], "v⋆: 53.5%", { dy: 20, align: "center" });
 
