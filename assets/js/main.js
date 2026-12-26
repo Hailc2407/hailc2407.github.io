@@ -165,7 +165,7 @@
         <article class="theme-card reveal">
           <div class="thumb">${(window.ResearchFigures || {})[t.figure] || ""}</div>
           <div class="theme-body">
-            <h3>${t.title}</h3>
+            <h3><a class="card-link" href="research/#${t.id}">${t.title}</a></h3>
             <p>${t.short || t.text}</p>
             ${list(papers.filter((p) => p.status === "preparation" && (t.papers || []).includes(p.slug)), (p) => `
               <ul><li><a href="research/${p.slug}/">${p.title}</a><small>${p.where}</small></li></ul>`)}
@@ -375,7 +375,7 @@
       .join("") +
       list(S.navLinks, (l) => CV && l.url === "cv/"
         ? `<a href="${l.url}" data-target="cv">${l.text}</a>`
-        : `<a href="${l.url}" class="nav-page">${l.text}<span aria-hidden="true">↗</span></a>`);
+        : `<a href="${l.url}" class="nav-page">${l.text}</a>`);
   }
 
   function renderFooter() {

@@ -1266,3 +1266,13 @@ a.btn.primary { color: var(--on-main); }
 .dispatch .hub { fill: var(--bg); stroke: var(--text); stroke-width: 2; }
 .dispatch .pick { fill: none; stroke: var(--text); stroke-width: 2.2; }
 @media (max-width: 720px) { .paper-row .thumb { max-width: 420px; } }
+
+/* The whole research card (picture and text) opens its part of the Research page */
+.theme-card { position: relative; transition: border-color 0.2s; }
+.theme-card:hover { border-color: var(--main); }
+.card-link { color: inherit; }
+.card-link:hover { color: var(--main); text-decoration: none; }
+.card-link::after { content: ""; position: absolute; inset: 0; border-radius: 13px; }
+.theme-card li a { position: relative; z-index: 1; }
+
+.paper-in b, .pub-where b, .paper-where b { color: var(--text); font-weight: 650; }

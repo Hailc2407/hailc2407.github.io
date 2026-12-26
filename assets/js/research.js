@@ -45,12 +45,19 @@
       <div class="main">${list(themes, (t) => {
         const refs = (t.papers || []).map((slug) => papers.find((p) => p.slug === slug)).filter(Boolean);
         return `
-        <section class="section theme">
+        <section class="section theme" id="${t.id}">
           <h2>${t.title}</h2>
           <p>${t.text}</p>
           ${refs.length ? `<ol class="pubs">${list(refs, cite)}</ol>` : ""}
         </section>`;
       })}</div>`;
+    // the sections are drawn after load, so jump to #<id> once they exist
+    const jump = () => {
+      const target = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      if (target) target.scrollIntoView({ behavior: "instant" });
+    };
+    jump();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(jump); // text height settles
   }
 
   /* ---------- Publications ---------- */

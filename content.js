@@ -81,6 +81,7 @@ window.SITE = {
     themes: [
       {
         title: "Algorithms for variational inequalities",
+        id: "variational-inequalities", // research/#<id>
         figure: "vi",
         short: "Projection-type methods with inertial terms and self-adaptive step sizes, their convergence proofs, and applications to traffic and electricity. With Thuy Thu Thi NGUYEN.",
         text: "With Thuy Thu Thi NGUYEN at Hanoi University of Science and Technology, I work on projection-type methods for variational inequalities, with inertial terms and self-adaptive step sizes. We prove convergence and test the methods numerically. One paper treats split variational inequalities, with an application to traffic network equilibrium. Two further papers, both submitted, drop the monotonicity assumption, with applications to demand-side management and to an electricity market.",
@@ -88,6 +89,7 @@ window.SITE = {
       },
       {
         title: "Fishery dynamics",
+        id: "fishery-dynamics",
         figure: "fishery",
         short: "An open-access fishery in which the price rises as fish become scarce: stability, maximum sustainable yield and Hopf bifurcations, with and without a marine reserve. With Ali Moussaoui.",
         text: "With Ali Moussaoui at the COSMOS Lab, I study an open-access fishery model in which the price of fish rises as the stock becomes scarce, with and without a marine reserve: its equilibria and their stability, the maximum sustainable yield, and the Hopf bifurcations at which the steady state gives way to oscillations.",
@@ -200,7 +202,7 @@ window.SITE = {
         summary: "A projection method with adaptive step sizes for variational inequalities without monotonicity. Applied to electricity demand-side management.",
         status: "submitted",
         authors: "Thuy Thu Thi NGUYEN and Hai Canh LE",
-        where: "Submitted to <i>Optimization</i>, 2026",
+        where: "<b>Submitted</b> to <i>Optimization</i>, 2026",
         title: "A Relaxed Golden-Ratio Extragradient Method for Variational Inequalities Beyond Monotonicity",
         people: "Thuy Thu Thi NGUYEN · <b>Hai Canh LE</b>",
         venue: "Submitted to <i>Optimization</i> (Taylor &amp; Francis) · Hanoi University of Science and Technology",
@@ -223,7 +225,7 @@ window.SITE = {
         summary: "A strongly convergent algorithm for variational inequalities without monotonicity assumptions. Applied to dispatch selection in a Nash–Cournot electricity market.",
         status: "submitted",
         authors: "Thuy Thu Thi NGUYEN and Hai Canh LE",
-        where: "Submitted to <i>Journal of Applied Mathematics and Computing</i>, 2026",
+        where: "<b>Submitted</b> to <i>Journal of Applied Mathematics and Computing</i>, 2026",
         title: "Strongly Convergent Relaxed Golden-Ratio Algorithm with Adaptive Step Sizes for Nonmonotone Variational Inequalities",
         links: [],
         bullets: [
