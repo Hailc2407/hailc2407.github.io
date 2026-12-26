@@ -123,6 +123,7 @@
     const OMEGA = 1.1;
     const DT = 0.0065;
     const TRAIL = 24;
+    const FAR = 1.3; // trails farther out than this many circle radii are not drawn
     const parts = [];
     let w = 0, h = 0, cx = 0, cy = 0, sx = 1, sy = 1, raf = 0, colors = [], alpha = 0.3;
 
@@ -131,7 +132,7 @@
 
     function spawn(p, scatter) {
       const a = Math.random() * Math.PI * 2;
-      const r = Math.random() < 0.3 ? 0.05 + Math.random() * 0.55 : 1.2 + Math.random() * 1.2;
+      const r = Math.random() < 0.3 ? 0.05 + Math.random() * 0.55 : 1.05 + Math.random() * 0.3;
       p.x = r * Math.cos(a);
       p.y = r * Math.sin(a);
       p.trail = [];
@@ -166,8 +167,13 @@
         ctx.strokeStyle = colors[p.c];
         ctx.lineWidth = p.wid;
         ctx.beginPath();
-        ctx.moveTo(cx + t[0] * sx, cy + t[1] * sy);
-        for (let i = 2; i < t.length; i += 2) ctx.lineTo(cx + t[i] * sx, cy + t[i + 1] * sy);
+        let pen = false;
+        for (let i = 0; i < t.length; i += 2) {
+          if (Math.hypot(t[i], t[i + 1]) > FAR) { pen = false; continue; }
+          if (pen) ctx.lineTo(cx + t[i] * sx, cy + t[i + 1] * sy);
+          else ctx.moveTo(cx + t[i] * sx, cy + t[i + 1] * sy);
+          pen = true;
+        }
         ctx.stroke();
       }
       ctx.globalAlpha = 1;
@@ -683,7 +689,8 @@
     },
   ];
 
-  function twoCitySVG(id) {
+  // still: a picture without moving dots (homepage)
+  function twoCitySVG(id, still = false) {
     const R = 9;
     const city = (c) => {
       const P = c.nodes;
@@ -695,6 +702,10 @@
       const movers = c.routes.map((route, k) => {
         const tone = route[route.length - 1];
         const stops = route.slice(0, -1).map((n) => P[n]);
+        if (still) {
+          const i = k % (stops.length - 1), f = 0.36 + 0.09 * k, [a, b] = [stops[i], stops[i + 1]];
+          return `<circle class="fill-${tone}" r="3" cx="${(a[0] + (b[0] - a[0]) * f).toFixed(1)}" cy="${(a[1] + (b[1] - a[1]) * f).toFixed(1)}"/>`;
+        }
         let len = 0;
         for (let i = 1; i < stops.length; i++) len += Math.hypot(stops[i][0] - stops[i - 1][0], stops[i][1] - stops[i - 1][1]);
         const dur = len / 36;
@@ -1034,5 +1045,36 @@
       </div>`;
   }
 
-  window.Diagrams = { flow, icon, monogram, heroField, heroLoop, syncSMIL, method: { fishery, svi, golden, cournot } };
+  /* Homepage picture for the electricity-market paper: three plants supply one
+     market, and one of many equilibrium dispatches is selected. A sketch: the
+     bar heights are not data. */
+  function dispatchSVG() {
+    const plant = (y, k) => `
+      <path class="p${k}" d="M20 ${y}h8v13l10-8v8l10-8v8l10-8v23H20Z"/>
+      <text x="39" y="${y + 44}" text-anchor="middle">Plant ${k}</text>`;
+    const mixes = [[108, 24, 33], [91, 16, 58], [74, 33, 58], [50, 57, 58], [33, 74, 58]]; // plants 1, 2, 3 from the bottom
+    const bars = mixes.map((m, i) => {
+      let y = 190;
+      const parts = m.map((h, k) => { y -= h; return `<rect class="p${k + 1}" x="${226 + i * 42}" y="${y}" width="31" height="${h}"/>`; }).join("");
+      return i === 2 ? parts : `<g opacity=".3">${parts}</g>`;
+    }).join("");
+    return `<svg class="dg dispatch" viewBox="0 0 460 226" role="img" aria-label="Three plants supply one electricity market. Several dispatches meet the same demand; one of them is selected.">
+      <path class="w1" d="M58 32C100 32 104 101 134 101"/><path class="w3" d="M58 176C100 176 104 107 134 107"/><path class="w2" d="M58 104H134"/>
+      ${plant(14, 1)}${plant(86, 2)}${plant(158, 3)}
+      <circle class="hub" cx="152" cy="104" r="21"/><path class="fill-text" d="M155 90 144 107h7l-3 12 12-17h-7Z"/>
+      <text x="152" y="144" text-anchor="middle">Market</text>
+      <path class="line" d="M202 14V212"/>
+      ${bars}
+      <path class="line-2" d="M220 191H432"/><path class="line-2 dash" d="M218 25H432"/>
+      <rect class="pick" x="307" y="21.500" width="37" height="171" rx="3"/>
+      <text class="t-strong" x="325.500" y="14" text-anchor="middle">Selected</text>
+      <text x="430" y="14" text-anchor="end">Demand</text>
+      <text x="326" y="212" text-anchor="middle">Equilibrium dispatches</text>
+    </svg>`;
+  }
+
+  // Pictures beside the papers on the homepage
+  const thumb = { traffic: () => twoCitySVG(uid(), true), load: dsmSVG, market: dispatchSVG };
+
+  window.Diagrams = { thumb, flow, icon, monogram, heroField, heroLoop, syncSMIL, method: { fishery, svi, golden, cournot } };
 })();

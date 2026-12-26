@@ -81,18 +81,6 @@
       </div>
     </li>`;
 
-  /* ---------- Small pictures for papers and research directions ---------- */
-  const THUMBS = {
-    // two city networks joined by a transfer map
-    traffic: `<path class="l" d="M34 34 80 24 104 58 60 78ZM34 34 104 58M138 62 182 40 210 74 168 98ZM138 62 210 74"/><path class="a" d="M104 58C116 44 126 48 138 62"/>
-      <g class="n"><circle cx="34" cy="34" r="5"/><circle cx="80" cy="24" r="5"/><circle cx="60" cy="78" r="5"/><circle cx="182" cy="40" r="5"/><circle cx="210" cy="74" r="5"/><circle cx="168" cy="98" r="5"/></g><g class="p"><circle cx="104" cy="58" r="6"/><circle cx="138" cy="62" r="6"/></g>`,
-    // an evening peak (dashed) and a flatter load
-    load: `<g class="b">${[44, 40, 38, 42, 48, 50, 52, 54, 60, 64, 56, 48].map((h, i) => `<rect x="${28 + i * 16}" y="${100 - h}" width="10" height="${h}" rx="1.5"/>`).join("")}</g><path class="a d" d="M28 66 60 74 92 62 124 58 148 52 164 26 184 20 200 40 218 60"/><path class="l" d="M22 100H222"/>`,
-    // companies, one market
-    market: `<path class="l" d="M66 28C98 28 104 54 128 58M66 60H128M66 92C98 92 104 66 128 62M172 60H194"/><g class="x"><rect x="26" y="18" width="40" height="20" rx="4"/><rect x="26" y="50" width="40" height="20" rx="4"/><rect x="26" y="82" width="40" height="20" rx="4"/></g><rect class="q" x="128" y="42" width="44" height="36" rx="6"/><g class="p"><circle cx="203" cy="60" r="8"/></g>`,
-  };
-  const thumb = (name) => `<svg class="thumb-svg" viewBox="0 0 240 120" aria-hidden="true">${THUMBS[name] || ""}</svg>`;
-
   const RENDER = {
     about() {
       const a = S.about;
@@ -193,7 +181,7 @@
         .sort((x, y) => order.indexOf(x.status) - order.indexOf(y.status));
       return list(items, (p) => `
         <article class="paper-row reveal">
-          <a class="thumb" href="research/${p.slug}/" tabindex="-1" aria-hidden="true">${thumb(p.thumb)}</a>
+          <a class="thumb" href="research/${p.slug}/" tabindex="-1" aria-hidden="true">${D && D.thumb[p.thumb] ? D.thumb[p.thumb]() : ""}</a>
           <div>
             <h3><a href="research/${p.slug}/">${p.title}</a></h3>
             <div class="paper-by">${p.authors.replace("Hai Canh LE", "<b>Hai Canh LE</b>")}</div>
