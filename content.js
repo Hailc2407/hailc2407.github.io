@@ -49,9 +49,8 @@ window.SITE = {
     timezone: "Asia/Ho_Chi_Minh",
     email: "hai.lc.math@gmail.com",
     cv: "assets/files/CV_Le_Canh_Hai.pdf", // opened in the on-page viewer, which also offers a download
-    // words that circle the photo, and a one-line status under the name
+    // words that circle the photo, and an optional one-line status under the name
     ring: "Optimization · Dynamical systems · Mathematical modelling · ",
-    status: "Open to graduate study &amp; RA roles",
     // Paste full URLs to show the icons; empty ones stay hidden.
     links: {
       scholar: "", // https://scholar.google.com/citations?user=...

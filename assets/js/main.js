@@ -81,6 +81,12 @@
       </div>
     </li>`;
 
+  // the three numbers: under About on the homepage, at the top of the CV page
+  const metrics = () => {
+    const glance = (S.about && S.about.glance) || [];
+    return has(glance) ? `<div class="metrics reveal">${list(glance, (g) => `<div class="metric"><div class="metric-value">${g.value}</div><div class="metric-label">${g.label}</div></div>`)}</div>` : "";
+  };
+
   const RENDER = {
     about() {
       const a = S.about;
@@ -88,7 +94,7 @@
       const box = a.approach
         ? `<div class="approach reveal"><div class="approach-label">${a.approach.legend}</div>${list(a.approach.paragraphs, (p) => `<p>${p}</p>`)}</div>`
         : "";
-      return `<div class="prose reveal">${list(a.paragraphs, (p) => `<p>${p}</p>`)}</div>${box}`;
+      return `<div class="prose reveal">${list(a.paragraphs, (p) => `<p>${p}</p>`)}</div>${box}${metrics()}`;
     },
 
     prospects() {
@@ -337,12 +343,11 @@
   function renderSections() {
     const out = [];
     if (CV) {
-      const glance = (S.about && S.about.glance) || [];
       out.push(`
         <header class="cv-head">
           <h1>Curriculum Vitae</h1>
           ${S.profile.cv ? `<p><a class="btn primary" href="${S.profile.cv}" target="_blank" rel="noopener">${icon("eye", 16)}Open PDF</a><a class="btn" href="${S.profile.cv}" download>${icon("download", 16)}Download</a></p>` : ""}
-          <div class="metrics">${list(glance, (g) => `<div class="metric"><div class="metric-value">${g.value}</div><div class="metric-label">${g.label}</div></div>`)}</div>
+          ${metrics()}
         </header>`);
     }
     const rendered = new Set();
