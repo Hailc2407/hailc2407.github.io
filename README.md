@@ -19,6 +19,9 @@ notes/<slug>/         one note per folder (index.html); notes/_template/ is the 
 notes/notes.css       extra styles for the Notes pages
 notes/notes.js        menu, theme, note list and prev/next links for the Notes pages,
                       and the Activities list
+research/, publications/ research themes, publication list, one page per paper
+                      (drawn by assets/js/research.js from content.js)
+cv/index.html         CV page: same script as the homepage, sections marked `cv: true`
 activities/index.html Activities page (text in content.js → activities; photos in activities/img/)
 ```
 

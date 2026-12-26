@@ -13,24 +13,26 @@ window.SITE = {
     lastUpdated: "December 2026",
   },
 
-  /* Where each block is shown:
-       homepage      profile, home.bio, education, training, skills,
-                     honors, languages, contact
-       research/     home.themes, and one page per item of research.items
-       publications/ research.items
-       notes/, activities/   notes, activities
-     The blocks hero, about, quotes, news, setbacks, interests,
-     experience and referees belong to the old layout and are
-     not shown anywhere. */
+  /* Homepage sections listed here are hidden (their content below is kept).
+     Section ids, in page order: about, news, setbacks, education, research,
+     publications, contact on the homepage; experience, skills, academic,
+     honors, languages, volunteering on the CV page (cv/), with the
+     numbers in about.glance.
+     The homepage shows short versions of research and publications;
+     the full pages (research/, publications/) are drawn by
+     assets/js/research.js from `home.themes` and `research.items`. */
+  hiddenSections: ["news", "setbacks", "interests"],
 
-  // Menu on every page. Urls are relative to the site root.
-  // cv: true links to profile.cv (the PDF opens in a new tab).
-  nav: [
+  // Optional custom headings for sections, by id
+  sectionTitles: { experience: "Research Experience" },
+
+  // Menu items that open another page instead of scrolling the homepage
+  navLinks: [
     { text: "Research", url: "research/" },
     { text: "Publications", url: "publications/" },
     { text: "Notes", url: "notes/" },
     { text: "Activities", url: "activities/" },
-    { text: "CV", cv: true },
+    { text: "CV", url: "cv/" },
   ],
 
   /* ---------- Left sidebar ---------- */
@@ -43,7 +45,6 @@ window.SITE = {
       "Research Assistant · <a href='https://cei.vinuni.edu.vn/' target='_blank' rel='noopener'>COSMOS Lab</a>, <a href='https://vinuni.edu.vn' target='_blank' rel='noopener'>VinUniversity</a>",
       "B.Sc. Mathematics &amp; Informatics · <a href='https://hust.edu.vn' target='_blank' rel='noopener'>Hanoi University of Science and Technology</a>",
     ],
-    miniRole: "Research Assistant, COSMOS Lab, VinUniversity", // short line in the side profile
     location: "Hanoi, Vietnam",
     timezone: "Asia/Ho_Chi_Minh",
     email: "hai.lc.math@gmail.com",
@@ -74,28 +75,25 @@ window.SITE = {
     footer: "Background: orbits of ṙ = r(1 − r²), θ̇ = ω, all drawn to one limit cycle",
   },
 
-  /* ---------- Homepage (new layout) ----------
-     bio: paragraphs under the name.
-     themes: one short paragraph per research direction (papers: the
-     related slugs in research.items, kept for reference only). */
+  /* ---------- Research page ----------
+     One short paragraph per direction; papers lists slugs from research.items. */
   home: {
-    bio: [
-      "I am a Research Assistant at the <a href='https://cei.vinuni.edu.vn/' target='_blank' rel='noopener'>COSMOS Lab</a>, <a href='https://vinuni.edu.vn' target='_blank' rel='noopener'>VinUniversity</a>. I graduated in 2026 from <a href='https://hust.edu.vn' target='_blank' rel='noopener'>Hanoi University of Science and Technology</a> with a B.Sc. in Mathematics and Informatics, as valedictorian of the <a href='https://fami.hust.edu.vn/en/' target='_blank' rel='noopener'>Faculty of Mathematics and Informatics</a>, and I continue to work there on algorithms for variational inequalities.",
-      "I am looking for a research-oriented Master's programme in applied mathematics, as a step towards a PhD.",
-    ],
     themes: [
       {
         title: "Algorithms for variational inequalities",
+        thumb: "projection",
+        short: "Projection-type methods with inertial terms and self-adaptive step sizes, their convergence proofs, and applications to traffic and electricity. With Thuy Thu Thi NGUYEN.",
         text: "With Thuy Thu Thi NGUYEN at Hanoi University of Science and Technology, I work on projection-type methods for variational inequalities, with inertial terms and self-adaptive step sizes. We prove convergence and test the methods numerically. One paper treats split variational inequalities, with an application to traffic network equilibrium. Two further papers, both submitted, drop the monotonicity assumption, with applications to demand-side management and to an electricity market.",
         papers: ["split-vi-traffic", "golden-ratio-extragradient", "hierarchical-vi-golden-tseng"],
       },
       {
         title: "Fishery dynamics",
+        thumb: "cycle",
+        short: "An open-access fishery in which the price rises as fish become scarce: stability, maximum sustainable yield and Hopf bifurcations, with and without a marine reserve. With Ali Moussaoui.",
         text: "With Ali Moussaoui at the COSMOS Lab, I study an open-access fishery model in which the price of fish rises as the stock becomes scarce, with and without a marine reserve: its equilibria and their stability, the maximum sustainable yield, and the Hopf bifurcations at which the steady state gives way to oscillations.",
         papers: ["fishery-msy-hopf"],
       },
     ],
-    notesIntro: "Notes I write while studying a topic, most with interactive figures.",
   },
 
   /* ---------- 01 About ---------- */
@@ -104,12 +102,11 @@ window.SITE = {
       "I work on optimization and nonlinear dynamical systems. I graduated in 2026 from <a href='https://hust.edu.vn' target='_blank' rel='noopener'>Hanoi University of Science and Technology</a> with a B.Sc. in Mathematics and Informatics, as valedictorian of the <a href='https://fami.hust.edu.vn/en/' target='_blank' rel='noopener'>Faculty of Mathematics and Informatics</a>.",
       "I am a Research Assistant at the <a href='https://cei.vinuni.edu.vn/' target='_blank' rel='noopener'>COSMOS Lab</a>, <a href='https://vinuni.edu.vn' target='_blank' rel='noopener'>VinUniversity</a>, where I study the stability and Hopf bifurcations of fishery models with <span class='hl'>Prof. Ali Moussaoui</span>. At Hanoi University of Science and Technology, I continue to work on algorithms for variational inequalities with <span class='hl'>Assoc. Prof. Thuy Thu Thi NGUYEN</span>.",
       "I am looking for a research-oriented Master's programme in applied mathematics, as a step towards a PhD.",
-      "Outside research, I <a href='activities/#chap-canh'>volunteer as a mathematics teacher</a> for secondary-school students in Mu Cang Chai, a remote mountainous district of northern Vietnam.",
     ],
     glance: [
       { value: "3.89<small>/4</small>", label: "CGPA" },
       { value: "1st<small>/166</small>", label: "In programme · Valedictorian" },
-      { value: "02", label: "Papers · 1 published" },
+      { value: "03", label: "Papers · 1 published" },
     ],
   },
 
@@ -170,25 +167,6 @@ window.SITE = {
     ],
   },
 
-  /* ---------- Training (homepage, under Education) ---------- */
-  // Newest first. Same fields as an education entry.
-  training: [
-    {
-      institution: "Vietnam Institute for Advanced Study in Mathematics",
-      degree: "Summer School on Optimization and Decision Theory",
-      when: "Jul 2026",
-      where: "Quy Nhon, Vietnam",
-      lines: ["Lectures by Prof. Patrick L. Combettes on Krasnosel'skii–Mann iterations, and by Khai T. Nguyen on control theory (<a href='notes/#control'>my notes</a>)."],
-    },
-    {
-      institution: "KAIST",
-      degree: "International Summer School for Advanced Undergraduate Students",
-      when: "Jul 2025",
-      where: "Daejeon, South Korea",
-      lines: ["Fully funded participant. Advanced courses in partial differential equations, stochastic analysis, financial mathematics, algebra and statistics."],
-    },
-  ],
-
   /* ---------- Research ---------- */
   // diagram: "fishery" | "svi" (interactive panels drawn by assets/js/diagrams.js)
   // tags tone: "coral" (primary accent) | "gold" (secondary accent) | "paper"
@@ -199,6 +177,7 @@ window.SITE = {
       {
         year: 2026,
         slug: "fishery-msy-hopf",
+        thumb: "cycle",
         status: "preparation",
         authors: "Hai Canh LE, supervised by Ali Moussaoui",
         where: "Manuscript in preparation, COSMOS Lab, VinUniversity",
@@ -218,6 +197,8 @@ window.SITE = {
       {
         year: 2026,
         slug: "golden-ratio-extragradient",
+        thumb: "load",
+        summary: "A projection method with adaptive step sizes for variational inequalities without monotonicity. Applied to electricity demand-side management.",
         status: "submitted",
         authors: "Thuy Thu Thi NGUYEN and Hai Canh LE",
         where: "Submitted to <i>Optimization</i>, 2026",
@@ -239,6 +220,8 @@ window.SITE = {
         // (no abstract, algorithm or convergence details).
         year: 2026,
         slug: "hierarchical-vi-golden-tseng",
+        thumb: "market",
+        summary: "A strongly convergent algorithm for variational inequalities without monotonicity assumptions. Applied to dispatch selection in a Nash–Cournot electricity market.",
         status: "submitted",
         authors: "Thuy Thu Thi NGUYEN and Hai Canh LE",
         where: "Submitted to <i>Journal of Applied Mathematics and Computing</i>, 2026",
@@ -260,6 +243,8 @@ window.SITE = {
       {
         year: 2026,
         slug: "split-vi-traffic",
+        thumb: "traffic",
+        summary: "An algorithm for split variational inequalities that adapts its own step sizes, so it needs no Lipschitz constant or operator norm. Applied to a time-dependent traffic network joining two cities.",
         status: "published",
         authors: "Hai Canh LE",
         where: "<i>Thang Long Journal of Science: Mathematics and Mathematical Sciences</i> 5(2), 51–82, 2026",
@@ -358,6 +343,7 @@ window.SITE = {
   ],
 
   /* ---------- Experience ---------- */
+  // points: bullet list under an entry
   experience: [
     {
       group: "Research",
@@ -365,33 +351,46 @@ window.SITE = {
         {
           when: "Sep 2026 – Present",
           title: "Research Assistant",
-          org: "<a href='https://cei.vinuni.edu.vn/' target='_blank' rel='noopener'>COSMOS Lab</a>, <a href='https://vinuni.edu.vn' target='_blank' rel='noopener'>VinUniversity</a>",
-          desc: "Fishery models with rarity-dependent prices: equilibria, stability, maximum sustainable yield and Hopf bifurcations. Supervisor: <span class='hl'>Prof. Ali Moussaoui</span>.",
+          org: "<a href='https://cei.vinuni.edu.vn/' target='_blank' rel='noopener'>COSMOS Lab</a>, Center for Environmental Intelligence, VinUniversity · Hanoi, Vietnam",
+          desc: "Bioeconomic fishery model, supervised by Prof. Ali Moussaoui.",
+          points: [
+            "Extending a fishery model with scarcity-driven prices and marine reserves, and analysing its global stability and Hopf bifurcation.",
+            "Running simulations to identify harvesting costs and reserve sizes that achieve maximum sustainable yield or prevent oscillations.",
+          ],
         },
         {
-          when: "Feb 2025 – Present",
-          title: "Research Assistant",
-          org: "<a href='https://fami.hust.edu.vn/en/' target='_blank' rel='noopener'>Faculty of Mathematics and Informatics</a>, Hanoi University of Science and Technology",
-          desc: "Optimization algorithms for variational inequalities: a relaxed golden-ratio extragradient method (submitted to <i>Optimization</i>) and a self-adaptive inertial algorithm for split variational inequalities (published in <i>Thang Long Journal of Science</i>, 2026). Supervisor: <span class='hl'>Assoc. Prof. Thuy Thu Thi NGUYEN</span>.",
+          when: "Feb 2025 – Aug 2026",
+          title: "Student Researcher",
+          org: "<a href='https://fami.hust.edu.vn/en/' target='_blank' rel='noopener'>Faculty of Mathematics and Informatics</a>, Hanoi University of Science and Technology · Hanoi, Vietnam",
+          desc: "Variational inequalities, supervised by Assoc. Prof. Thuy Thu Thi NGUYEN. The collaboration has continued since graduation. I carried out the numerical experiments for all the projects.",
+          points: [
+            "Line-search-free projection method for nonmonotone variational inequalities (manuscript in preparation): proposed the idea, co-developed the algorithm, and proved its strong convergence with my supervisor.",
+            "<a href='research/golden-ratio-extragradient/'>Relaxed golden-ratio extragradient method</a>: co-developed a projection method with adaptive step sizes for problems without monotonicity, and applied it to demand-side management.",
+            "<a href='research/hierarchical-vi-golden-tseng/'>Strongly convergent golden-ratio method</a>: co-developed the algorithm and applied it to dispatch selection in a Nash–Cournot electricity market.",
+            "<a href='research/split-vi-traffic/'>Split variational inequalities</a> (bachelor thesis): designed a self-adaptive inertial Tseng-type algorithm, proved its strong convergence, and applied it to a time-dependent two-city traffic network.",
+          ],
         },
       ],
     },
+  ],
+
+  /* ---------- Conferences and programmes (CV page) ---------- */
+  academic: [
+    { when: "Jul 2026", title: "Summer School on Optimization and Decision Theory", org: "Vietnam Institute for Advanced Study in Mathematics · Quy Nhon, Vietnam", desc: "Lectures by Prof. Patrick L. Combettes on Krasnosel'skii–Mann iterations and their convergence rates, and by Khai T. Nguyen on control theory." },
+    { when: "May 2026", title: "43rd Student Research Conference", org: "Hanoi University of Science and Technology · Hanoi, Vietnam", desc: "Oral presentation of my research on a self-adaptive inertial algorithm for split variational inequalities, with an application to traffic-network equilibrium." },
+    { when: "Nov 2025", title: "“Red Journey” Vietnam–China Youth Cultural &amp; Academic Exchange", org: "Wuhan and Chongqing, China", desc: "Represented Hanoi University of Science and Technology on a visit to Wuhan University of Technology and Chongqing University." },
+    { when: "Jul 2025", title: "Fifth International Summer School for Advanced Undergraduate Students", org: "KAIST · Daejeon, South Korea", desc: "Fully funded participant. Courses in partial differential equations, stochastic analysis, financial mathematics, algebra and statistics." },
+  ],
+
+  /* ---------- Volunteering (CV page) ---------- */
+  volunteering: [
     {
-      group: "Leadership &amp; Service",
-      hidden: true, // not shown on the site; delete this line to show it again
-      items: [
-        {
-          when: "Nov 2025",
-          title: "Hanoi University of Science and Technology Representative",
-          org: "“Red Journey” Vietnam–China Youth Cultural &amp; Academic Exchange",
-          desc: "Represented Hanoi University of Science and Technology in academic and cultural exchanges with Chinese universities and youth organizations in Wuhan and Chongqing.",
-        },
-        {
-          when: "2022 – Present",
-          title: "Volunteer Tutor, then Tutoring Program Coordinator",
-          org: "Chap Canh Bach Khoa Community",
-          desc: "Taught and later coordinated a volunteer program giving free mathematics lessons to more than 50 secondary-school students in Mu Cang Chai, a remote mountainous area of northern Vietnam. As coordinator, organized volunteer tutors, schedules and communication with local schools.",
-        },
+      when: "2023 – Present",
+      title: "Volunteer Tutor and Tutoring Programme Coordinator",
+      org: "Chap Canh Bach Khoa Community, CC Foundation · Mu Cang Chai, Vietnam",
+      points: [
+        "Tutor (2023–present): teach free mathematics classes to more than 50 secondary-school students in Mu Cang Chai, a remote mountainous area of northern Vietnam.",
+        "Coordinator (2024–2025): organised volunteer tutors, schedules and communication with local schools.",
       ],
     },
   ],
@@ -406,37 +405,18 @@ window.SITE = {
   ],
 
   /* ---------- Skills ---------- */
+  // Same four groups as the CV (EM_2027/CV_MATHSDISC_Europass.typ).
   skills: [
-    { group: "Dynamical Systems &amp; Modelling", items: ["ODE models in bioeconomics", "Equilibria and stability analysis", "Hopf bifurcation", "Numerical simulation and phase portraits"] },
-    { group: "Optimisation", items: ["Convex analysis and convex optimisation (optimality conditions, KKT, quadratic programming)", "Variational inequalities, monotone operators and fixed-point methods in Hilbert spaces", "Projection, extragradient, forward–backward and proximal-point methods", "Nash and generalized Nash equilibrium problems", "Convergence analysis and numerical comparison of algorithms"] },
-    { group: "Data Analysis", items: ["Data handling and analysis in Python (pandas, NumPy)", "Data visualisation (Matplotlib)"] },
-    { group: "Programming", items: ["Python (NumPy, SciPy, pandas, Matplotlib)", "MATLAB", "C/C++", "Git", "LaTeX"] },
+    { group: "Optimization", items: ["Convex optimization (KKT conditions, quadratic programming)", "Variational inequalities and monotone operators", "Projection, extragradient and proximal-point methods", "Nash equilibrium problems"] },
+    { group: "Modelling &amp; Simulation", items: ["ODE models in bioeconomics", "Stability and Hopf bifurcation analysis", "Equilibrium models for traffic, smart grids and electricity markets", "Numerical simulation"] },
+    { group: "Machine Learning &amp; Data Science", items: ["Linear and logistic regression", "SVM", "Tree-based methods", "k-means", "PCA", "Model validation", "Time series analysis", "Data visualisation"] },
+    { group: "Programming", items: ["Python (NumPy, SciPy, pandas, scikit-learn, Matplotlib, Jupyter)", "MATLAB", "C/C++", "Git", "LaTeX"] },
   ],
 
   /* ---------- Languages ---------- */
   languages: [
     { name: "Vietnamese", level: "Native" },
     { name: "English", level: "IELTS Academic 6.5 (2026)" },
-  ],
-
-  /* ---------- Referees ---------- */
-  // email is optional: add it only after the referee agrees to have it public.
-  referees: [
-    {
-      name: "Assoc. Prof. Thuy Thu Thi NGUYEN",
-      org: "<a href='https://fami.hust.edu.vn/en/' target='_blank' rel='noopener'>Faculty of Mathematics and Informatics</a>, <a href='https://hust.edu.vn' target='_blank' rel='noopener'>Hanoi University of Science and Technology</a>",
-      relation: "Undergraduate thesis advisor and co-author",
-      email: "thuy.nguyenthithu2@hust.edu.vn",
-    },
-    // Temporarily hidden: Prof. Ali Moussaoui. Remove /* and */ to show again.
-    /*
-    {
-      name: "Prof. Ali Moussaoui",
-      org: "<a href='https://cei.vinuni.edu.vn/' target='_blank' rel='noopener'>COSMOS Lab</a>, <a href='https://vinuni.edu.vn' target='_blank' rel='noopener'>VinUniversity</a>",
-      relation: "Research supervisor since Sep 2026",
-      email: "",
-    },
-    */
   ],
 
   /* ---------- Notes (separate pages under notes/) ---------- */
