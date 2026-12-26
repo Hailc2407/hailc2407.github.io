@@ -1202,17 +1202,14 @@ mark { background: none; color: var(--main); font-weight: 600; }
 .theme-body { padding: 20px 22px 22px; }
 .theme-body h3 { padding-left: 11px; border-left: 3px solid var(--main); font-size: 17.5px; font-weight: 650; }
 .theme-card:nth-child(2) h3 { border-color: var(--main); }
-.theme-body p { margin: 12px 0 16px; color: var(--text-2); font-size: 14.5px; line-height: 1.65; }
-.theme-body ul { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; font-size: 14px; line-height: 1.5; }
-.theme-body li a { color: var(--text); font-weight: 600; }
-.theme-body small { display: block; margin-top: 2px; color: var(--muted); font-size: 12.5px; }
+.theme-body p { margin: 12px 0 0; color: var(--text-2); font-size: 14.5px; line-height: 1.65; }
 
 .paper-row { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 28px; align-items: start; padding: 24px 0; border-top: 1px solid var(--border-soft); }
 .paper-row:first-of-type { padding-top: 0; border-top: 0; }
 .paper-row .thumb { padding: 14px 16px; text-decoration: none; border: 1px solid var(--border-soft); border-radius: 10px; }
 .paper-row h3 { font-size: 17px; font-weight: 650; line-height: 1.4; }
 .paper-row h3 a { color: var(--text); }
-.paper-row h3 a:hover, .theme-body li a:hover { color: var(--main); }
+.paper-row h3 a:hover { color: var(--main); }
 .paper-by { margin-top: 6px; color: var(--text-2); font-size: 14px; }
 .paper-by b { color: var(--text); font-weight: 650; }
 .paper-in { color: var(--muted); font-size: 13.5px; }
@@ -1273,6 +1270,5 @@ a.btn.primary { color: var(--on-main); }
 .card-link { color: inherit; }
 .card-link:hover { color: var(--main); text-decoration: none; }
 .card-link::after { content: ""; position: absolute; inset: 0; border-radius: 13px; }
-.theme-card li a { position: relative; z-index: 1; }
 
 .paper-in b, .pub-where b, .paper-where b { color: var(--text); font-weight: 650; }

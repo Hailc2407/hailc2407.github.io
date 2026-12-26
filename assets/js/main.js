@@ -159,7 +159,6 @@
     // Short version; the full text is on research/
     research() {
       const themes = (S.home && S.home.themes) || [];
-      const papers = (S.research && S.research.items) || [];
       if (!themes.length) return "";
       return `<div class="theme-cards">${list(themes, (t) => `
         <article class="theme-card reveal">
@@ -167,8 +166,6 @@
           <div class="theme-body">
             <h3><a class="card-link" href="research/#${t.id}">${t.title}</a></h3>
             <p>${t.short || t.text}</p>
-            ${list(papers.filter((p) => p.status === "preparation" && (t.papers || []).includes(p.slug)), (p) => `
-              <ul><li><a href="research/${p.slug}/">${p.title}</a><small>${p.where}</small></li></ul>`)}
           </div>
         </article>`)}</div>`;
     },
