@@ -164,9 +164,9 @@ mark { background: none; color: var(--main); font-weight: 600; }
   content: "";
   flex: none;
   width: 31px; height: 27px;
-  background: url("../img/logo.svg?v=53") center / contain no-repeat;
+  background: url("../img/logo.svg?v=54") center / contain no-repeat;
 }
-:root[data-theme="dark"] .brand::before { background-image: url("../img/logo-dark.svg?v=53"); }
+:root[data-theme="dark"] .brand::before { background-image: url("../img/logo-dark.svg?v=54"); }
 
 .nav-links { justify-self: center; display: flex; gap: clamp(14px, 2.1vw, 30px); }
 .nav-links a {

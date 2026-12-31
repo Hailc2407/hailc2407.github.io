@@ -83,7 +83,7 @@ window.SITE = {
         id: "variational-inequalities", // research/#<id>
         figure: "vi",
         short: "Projection-type methods with inertial terms and self-adaptive step sizes, their convergence proofs, and applications to traffic and electricity. With Thuy Thu Thi NGUYEN.",
-        text: "With Thuy Thu Thi NGUYEN at Hanoi University of Science and Technology, I work on projection-type methods for variational inequalities, with inertial terms and self-adaptive step sizes. We prove convergence and test the methods numerically. One paper treats split variational inequalities, with an application to traffic network equilibrium. Two further papers, both submitted, drop the monotonicity assumption, with applications to demand-side management and to an electricity market. A projection method that needs no line search is in preparation.",
+        text: "With Thuy Thu Thi NGUYEN at Hanoi University of Science and Technology, I work on projection-type methods for variational inequalities, with inertial terms and self-adaptive step sizes. We prove convergence and test the methods numerically. One paper treats split variational inequalities, with an application to traffic network equilibrium. Two further papers, both submitted, drop the monotonicity assumption, with applications to demand-side management and to an electricity market. A projection method that requires neither monotonicity nor Lipschitz continuity, and uses no line search, is in preparation.",
         papers: ["split-vi-traffic", "golden-ratio-extragradient", "hierarchical-vi-golden-tseng", "line-search-free-projection"],
       },
       {
@@ -180,7 +180,7 @@ window.SITE = {
       },
       {
         // Unpublished: title, authors, status and general role only
-        // (no assumptions, algorithm or convergence details).
+        // (no list of assumptions, algorithm or convergence details).
         year: 2026,
         slug: "line-search-free-projection",
         status: "preparation",
@@ -189,8 +189,8 @@ window.SITE = {
         title: "Line-Search-Free Projection Method for Nonmonotone Variational Inequalities",
         links: [],
         bullets: [
-          "Proposed the idea and co-developed, with my supervisor, a projection algorithm in Hilbert spaces that avoids the computational cost of line-search procedures.",
-          "Proved, with my supervisor, its strong convergence without monotonicity, and ran numerical experiments to assess its performance.",
+          "Proposed the idea and co-developed, with my supervisor, a projection algorithm in Hilbert spaces that <b>requires neither monotonicity nor Lipschitz continuity</b> of the operator, and uses <b>no line search</b>.",
+          "Proved, with my supervisor, its strong convergence, and ran numerical experiments to assess its performance.",
         ],
       },
       {
@@ -364,7 +364,7 @@ window.SITE = {
           org: "<a href='https://fami.hust.edu.vn/en/' target='_blank' rel='noopener'>Faculty of Mathematics and Informatics</a>, Hanoi University of Science and Technology · Hanoi, Vietnam",
           desc: "Variational inequalities, supervised by Assoc. Prof. Thuy Thu Thi NGUYEN. The collaboration has continued since graduation. I carried out the numerical experiments for all the projects.",
           points: [
-            "Line-search-free projection method for nonmonotone variational inequalities (manuscript in preparation): proposed the idea, co-developed the algorithm, and proved its strong convergence with my supervisor.",
+            "Line-search-free projection method for nonmonotone variational inequalities (manuscript in preparation): proposed the idea, co-developed an algorithm that requires neither monotonicity nor Lipschitz continuity, and proved its strong convergence with my supervisor.",
             "<a href='research/golden-ratio-extragradient/'>Relaxed golden-ratio extragradient method</a>: co-developed a projection method with adaptive step sizes for problems without monotonicity, and applied it to demand-side management.",
             "<a href='research/hierarchical-vi-golden-tseng/'>Strongly convergent golden-ratio method</a>: co-developed the algorithm and applied it to dispatch selection in a Nash–Cournot electricity market.",
             "<a href='research/split-vi-traffic/'>Split variational inequalities</a> (bachelor thesis): designed a self-adaptive inertial Tseng-type algorithm, proved its strong convergence, and applied it to a time-dependent two-city traffic network.",
