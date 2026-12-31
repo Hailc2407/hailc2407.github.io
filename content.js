@@ -336,10 +336,11 @@ window.SITE = {
           when: "Sep 2026 – Present",
           title: "Research Assistant",
           org: "<a href='https://cei.vinuni.edu.vn/' target='_blank' rel='noopener'>COSMOS Lab</a>, Center for Environmental Intelligence, VinUniversity · Hanoi, Vietnam",
-          desc: "Bioeconomic fishery model, supervised by Prof. Ali Moussaoui.",
+          desc: "Bioeconomic fishery model, supervised by Prof. Ali Moussaoui (manuscript in preparation).",
           points: [
-            "Extending a fishery model with scarcity-driven prices and marine reserves, and analysing its global stability and Hopf bifurcation.",
-            "Running simulations to identify harvesting costs and reserve sizes that achieve maximum sustainable yield or prevent oscillations.",
+            "Extended a model proposed by my supervisor to study how prices that rise with scarcity affect open-access fisheries, with and without marine reserves.",
+            "Proved global stability and a supercritical Hopf bifurcation using dynamical systems theory.",
+            "Ran simulations and identified harvesting costs and reserve sizes that achieve maximum sustainable yield or prevent oscillations; drafted the manuscript.",
           ],
         },
         {
@@ -360,7 +361,7 @@ window.SITE = {
 
   /* ---------- Conferences and programmes (CV page) ---------- */
   academic: [
-    { when: "Jul 2026", title: "Summer School on Optimization and Decision Theory", org: "Vietnam Institute for Advanced Study in Mathematics · Quy Nhon, Vietnam", desc: "Lectures by Prof. Patrick L. Combettes on Krasnosel'skii–Mann iterations and their convergence rates, and by Khai T. Nguyen on control theory." },
+    { when: "Jul 2026", title: "Summer School on Optimization and Decision Theory", org: "Vietnam Institute for Advanced Study in Mathematics · Quy Nhon, Vietnam", desc: "Attended lectures by Prof. Patrick L. Combettes on Krasnosel'skii–Mann iterations and their convergence rates, and by Khai T. Nguyen on control theory." },
     { when: "May 2026", title: "43rd Student Research Conference", org: "Hanoi University of Science and Technology · Hanoi, Vietnam", desc: "Oral presentation of my research on a self-adaptive inertial algorithm for split variational inequalities, with an application to traffic-network equilibrium." },
     { when: "Nov 2025", title: "“Red Journey” Vietnam–China Youth Cultural &amp; Academic Exchange", org: "Wuhan and Chongqing, China", desc: "Represented Hanoi University of Science and Technology on a visit to Wuhan University of Technology and Chongqing University." },
     { when: "Jul 2025", title: "Fifth International Summer School for Advanced Undergraduate Students", org: "KAIST · Daejeon, South Korea", desc: "Fully funded participant. Courses in partial differential equations, stochastic analysis, financial mathematics, algebra and statistics." },
