@@ -43,7 +43,7 @@ window.SITE = {
     subtitle: "Applied Mathematics",
     affiliation: [
       "Research Assistant · <a href='https://cei.vinuni.edu.vn/' target='_blank' rel='noopener'>COSMOS Lab</a>, <a href='https://cei.vinuni.edu.vn/' target='_blank' rel='noopener'>Center for Environmental Intelligence (CEI)</a>, <a href='https://vinuni.edu.vn' target='_blank' rel='noopener'>VinUniversity</a>",
-      "B.Sc. Mathematics &amp; Informatics · <a href='https://hust.edu.vn' target='_blank' rel='noopener'>Hanoi University of Science and Technology</a>",
+      "B.Sc. Mathematics &amp; Informatics · <a href='https://hust.edu.vn/en/' target='_blank' rel='noopener'>Hanoi University of Science and Technology</a>",
     ],
     location: "Hanoi, Vietnam",
     timezone: "Asia/Ho_Chi_Minh",
@@ -83,8 +83,8 @@ window.SITE = {
         id: "variational-inequalities", // research/#<id>
         figure: "vi",
         short: "Projection-type methods with inertial terms and self-adaptive step sizes, their convergence proofs, and applications to traffic and electricity. With Thuy Thu Thi NGUYEN.",
-        text: "With Thuy Thu Thi NGUYEN at Hanoi University of Science and Technology, I work on projection-type methods for variational inequalities, with inertial terms and self-adaptive step sizes. We prove convergence and test the methods numerically. One paper treats split variational inequalities, with an application to traffic network equilibrium. Two further papers, both submitted, drop the monotonicity assumption, with applications to demand-side management and to an electricity market.",
-        papers: ["split-vi-traffic", "golden-ratio-extragradient", "hierarchical-vi-golden-tseng"],
+        text: "With Thuy Thu Thi NGUYEN at Hanoi University of Science and Technology, I work on projection-type methods for variational inequalities, with inertial terms and self-adaptive step sizes. We prove convergence and test the methods numerically. One paper treats split variational inequalities, with an application to traffic network equilibrium. Two further papers, both submitted, drop the monotonicity assumption, with applications to demand-side management and to an electricity market. A projection method that needs no line search is in preparation.",
+        papers: ["split-vi-traffic", "golden-ratio-extragradient", "hierarchical-vi-golden-tseng", "line-search-free-projection"],
       },
       {
         title: "Fishery dynamics",
@@ -100,7 +100,7 @@ window.SITE = {
   /* ---------- 01 About ---------- */
   about: {
     paragraphs: [
-      "I work on optimization and nonlinear dynamical systems. I graduated in 2026 from <a href='https://hust.edu.vn' target='_blank' rel='noopener'>Hanoi University of Science and Technology</a> with a B.Sc. in Mathematics and Informatics, as valedictorian of the <a href='https://fami.hust.edu.vn/en/' target='_blank' rel='noopener'>Faculty of Mathematics and Informatics</a>.",
+      "I work on optimization and nonlinear dynamical systems. I graduated in 2026 from <a href='https://hust.edu.vn/en/' target='_blank' rel='noopener'>Hanoi University of Science and Technology</a> with a B.Sc. in Mathematics and Informatics, as valedictorian of the <a href='https://fami.hust.edu.vn/en/' target='_blank' rel='noopener'>Faculty of Mathematics and Informatics</a>.",
       "I am a Research Assistant at the <a href='https://cei.vinuni.edu.vn/' target='_blank' rel='noopener'>COSMOS Lab</a>, <a href='https://vinuni.edu.vn' target='_blank' rel='noopener'>VinUniversity</a>, where I study the stability and Hopf bifurcations of fishery models with <span class='hl'>Prof. Ali Moussaoui</span>. At Hanoi University of Science and Technology, I continue to work on algorithms for variational inequalities with <span class='hl'>Assoc. Prof. Thuy Thu Thi NGUYEN</span>.",
     ],
     glance: [
@@ -177,6 +177,21 @@ window.SITE = {
           "Ran the numerical simulations and drafted the manuscript.",
         ],
         diagram: "fishery",
+      },
+      {
+        // Unpublished: title, authors, status and general role only
+        // (no assumptions, algorithm or convergence details).
+        year: 2026,
+        slug: "line-search-free-projection",
+        status: "preparation",
+        authors: "Thuy Thu Thi NGUYEN and Hai Canh LE",
+        where: "Manuscript in preparation, Hanoi University of Science and Technology",
+        title: "Line-Search-Free Projection Method for Nonmonotone Variational Inequalities",
+        links: [],
+        bullets: [
+          "Proposed the idea and co-developed, with my supervisor, a projection algorithm in Hilbert spaces that avoids the computational cost of line-search procedures.",
+          "Proved, with my supervisor, its strong convergence without monotonicity, and ran numerical experiments to assess its performance.",
+        ],
       },
       {
         year: 2026,
